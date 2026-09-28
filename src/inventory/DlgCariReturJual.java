@@ -1027,11 +1027,11 @@ private void ppHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
 
     public void isCek(){
         BtnPrint.setEnabled(akses.getretur_dari_pembeli());
-        if(akses.getkode().equals("Admin Utama")){
+//        if(akses.getkode().equals("Admin Utama")){
             ppHapus.setEnabled(true);
-        }else{
-            ppHapus.setEnabled(false);
-        }  
+//        }else{
+//            ppHapus.setEnabled(false);
+//        }  
     }
 
     private void runBackground(Runnable task) {

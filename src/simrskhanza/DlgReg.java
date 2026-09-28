@@ -701,6 +701,8 @@ public final class DlgReg extends javax.swing.JDialog {
 
         jPopupMenu1 = new javax.swing.JPopupMenu();
         MnDataRM = new javax.swing.JMenu();
+        MnDataRMPDT = new javax.swing.JMenu();
+        MnPersetujuanUmumPDT = new javax.swing.JMenuItem();
         MnRMRawatJalan = new javax.swing.JMenu();
         MnAwalKeperawatan = new javax.swing.JMenu();
         MnPenilaianAwalKeperawatanRalan = new javax.swing.JMenuItem();
@@ -788,6 +790,7 @@ public final class DlgReg extends javax.swing.JDialog {
         ppCatatanAdimeGizi = new javax.swing.JMenuItem();
         MnTransferAntarRuang = new javax.swing.JMenuItem();
         MnEdukasiPasienKeluarga = new javax.swing.JMenuItem();
+        MnEdukasiPasienKeluargaPDT = new javax.swing.JMenuItem();
         ppResume = new javax.swing.JMenuItem();
         ppRiwayat = new javax.swing.JMenuItem();
         ppDeteksiDIniCorona = new javax.swing.JMenuItem();
@@ -857,7 +860,9 @@ public final class DlgReg extends javax.swing.JDialog {
         MnPersetujuanPenolakanTindakan = new javax.swing.JMenuItem();
         MnPulangAtasPermintaanSendiri = new javax.swing.JMenuItem();
         MnPernyataanPasienUmum = new javax.swing.JMenuItem();
+        MnPernyataanPasienUmumPDT = new javax.swing.JMenuItem();
         MnPersetujuanRawatInap = new javax.swing.JMenuItem();
+        MnPersetujuanRawatInapPDT = new javax.swing.JMenuItem();
         MnPersetujuanPenundaanPelayanan = new javax.swing.JMenuItem();
         MnPenolakanAnjuranMedis = new javax.swing.JMenuItem();
         jMenu8 = new javax.swing.JMenu();
@@ -896,6 +901,7 @@ public final class DlgReg extends javax.swing.JDialog {
         MnBarcode = new javax.swing.JMenuItem();
         MnBarcode1 = new javax.swing.JMenuItem();
         MnBarcode2 = new javax.swing.JMenuItem();
+        MnBarcode2PDT = new javax.swing.JMenuItem();
         MnBarcodeRM9 = new javax.swing.JMenuItem();
         MnGelang1 = new javax.swing.JMenuItem();
         MnGelang2 = new javax.swing.JMenuItem();
@@ -911,8 +917,11 @@ public final class DlgReg extends javax.swing.JDialog {
         MnPoliInternal = new javax.swing.JMenuItem();
         MnBridging = new javax.swing.JMenu();
         MnSEP = new javax.swing.JMenuItem();
+        MnSEPPDT = new javax.swing.JMenuItem();
         ppSuratKontrol = new javax.swing.JMenuItem();
+        ppSuratKontrolPDT = new javax.swing.JMenuItem();
         ppSuratPRI = new javax.swing.JMenuItem();
+        ppSuratPRIPDT = new javax.swing.JMenuItem();
         ppProgramPRB = new javax.swing.JMenuItem();
         ppSuplesiJasaRaharja = new javax.swing.JMenuItem();
         ppDataIndukKecelakaan = new javax.swing.JMenuItem();
@@ -1126,6 +1135,16 @@ public final class DlgReg extends javax.swing.JDialog {
         MnDataRM.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         MnDataRM.setName("MnDataRM"); // NOI18N
         MnDataRM.setPreferredSize(new java.awt.Dimension(200, 26));
+        
+        MnDataRMPDT.setBackground(new java.awt.Color(221, 175, 39));
+        MnDataRMPDT.setForeground(new java.awt.Color(255, 42, 27));
+        MnDataRMPDT.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnDataRMPDT.setText("RM Pendaftaran");
+        MnDataRMPDT.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnDataRMPDT.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnDataRMPDT.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnDataRMPDT.setName("MnDataRMPDT"); // NOI18N
+        MnDataRMPDT.setPreferredSize(new java.awt.Dimension(200, 26));
 
         MnRMRawatJalan.setBackground(new java.awt.Color(255, 255, 254));
         MnRMRawatJalan.setForeground(new java.awt.Color(50, 50, 50));
@@ -2391,6 +2410,21 @@ public final class DlgReg extends javax.swing.JDialog {
             }
         });
         
+        MnEdukasiPasienKeluargaPDT.setBackground(new java.awt.Color(255, 255, 254));
+        MnEdukasiPasienKeluargaPDT.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnEdukasiPasienKeluargaPDT.setForeground(new java.awt.Color(50, 50, 50));
+        MnEdukasiPasienKeluargaPDT.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnEdukasiPasienKeluargaPDT.setText("Asesmen Edukasi Pasien & Keluarga");
+        MnEdukasiPasienKeluargaPDT.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnEdukasiPasienKeluargaPDT.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnEdukasiPasienKeluargaPDT.setName("MnEdukasiPasienKeluargaPDT"); // NOI18N
+        MnEdukasiPasienKeluargaPDT.setPreferredSize(new java.awt.Dimension(230, 26));
+        MnEdukasiPasienKeluargaPDT.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnEdukasiPasienKeluargaActionPerformed(evt);
+            }
+        });
+        
         ppResume.setBackground(new java.awt.Color(255, 255, 254));
         ppResume.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         ppResume.setForeground(new java.awt.Color(50, 50, 50));
@@ -2437,6 +2471,7 @@ public final class DlgReg extends javax.swing.JDialog {
         });
         
         jPopupMenu1.add(MnDataRM);
+        jPopupMenu1.add(MnDataRMPDT);
 
         MnPermintaan.setBackground(new java.awt.Color(255, 255, 254));
         MnPermintaan.setForeground(new java.awt.Color(50, 50, 50));
@@ -3408,6 +3443,21 @@ public final class DlgReg extends javax.swing.JDialog {
             }
         });
         
+        MnPersetujuanUmumPDT.setBackground(new java.awt.Color(255, 255, 254));
+        MnPersetujuanUmumPDT.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnPersetujuanUmumPDT.setForeground(new java.awt.Color(50, 50, 50));
+        MnPersetujuanUmumPDT.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnPersetujuanUmumPDT.setText("Persetujuan Umum");
+        MnPersetujuanUmumPDT.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnPersetujuanUmumPDT.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnPersetujuanUmumPDT.setName("MnPersetujuanUmumPDT"); // NOI18N
+        MnPersetujuanUmumPDT.setPreferredSize(new java.awt.Dimension(230, 26));
+        MnPersetujuanUmumPDT.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnPersetujuanUmumActionPerformed(evt);
+            }
+        });
+        
         MnPersetujuanPenolakanTindakan.setBackground(new java.awt.Color(255, 255, 254));
         MnPersetujuanPenolakanTindakan.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         MnPersetujuanPenolakanTindakan.setForeground(new java.awt.Color(50, 50, 50));
@@ -3452,6 +3502,21 @@ public final class DlgReg extends javax.swing.JDialog {
                 MnPernyataanPasienUmumActionPerformed(evt);
             }
         });
+        
+        MnPernyataanPasienUmumPDT.setBackground(new java.awt.Color(255, 255, 254));
+        MnPernyataanPasienUmumPDT.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnPernyataanPasienUmumPDT.setForeground(new java.awt.Color(50, 50, 50));
+        MnPernyataanPasienUmumPDT.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnPernyataanPasienUmumPDT.setText("Pernyataan Pasien Umum");
+        MnPernyataanPasienUmumPDT.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnPernyataanPasienUmumPDT.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnPernyataanPasienUmumPDT.setName("MnPernyataanPasienUmumPDT"); // NOI18N
+        MnPernyataanPasienUmumPDT.setPreferredSize(new java.awt.Dimension(230, 26));
+        MnPernyataanPasienUmumPDT.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnPernyataanPasienUmumActionPerformed(evt);
+            }
+        });
 
         MnPersetujuanRawatInap.setBackground(new java.awt.Color(255, 255, 254));
         MnPersetujuanRawatInap.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -3463,6 +3528,21 @@ public final class DlgReg extends javax.swing.JDialog {
         MnPersetujuanRawatInap.setName("MnPersetujuanRawatInap"); // NOI18N
         MnPersetujuanRawatInap.setPreferredSize(new java.awt.Dimension(230, 26));
         MnPersetujuanRawatInap.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnPersetujuanRawatInapActionPerformed(evt);
+            }
+        });
+        
+        MnPersetujuanRawatInapPDT.setBackground(new java.awt.Color(255, 255, 254));
+        MnPersetujuanRawatInapPDT.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnPersetujuanRawatInapPDT.setForeground(new java.awt.Color(50, 50, 50));
+        MnPersetujuanRawatInapPDT.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnPersetujuanRawatInapPDT.setText("Persetujuan Rawat Inap");
+        MnPersetujuanRawatInapPDT.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnPersetujuanRawatInapPDT.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnPersetujuanRawatInapPDT.setName("MnPersetujuanRawatInapPDT"); // NOI18N
+        MnPersetujuanRawatInapPDT.setPreferredSize(new java.awt.Dimension(230, 26));
+        MnPersetujuanRawatInapPDT.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 MnPersetujuanRawatInapActionPerformed(evt);
             }
@@ -4065,6 +4145,21 @@ public final class DlgReg extends javax.swing.JDialog {
             }
         });
         MnLabel.add(MnBarcode2);
+        
+        MnBarcode2PDT.setBackground(new java.awt.Color(255, 255, 254));
+        MnBarcode2PDT.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnBarcode2PDT.setForeground(new java.awt.Color(50, 50, 50));
+        MnBarcode2PDT.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnBarcode2PDT.setText("Barcode RM");
+        MnBarcode2PDT.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnBarcode2PDT.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnBarcode2PDT.setName("MnBarcode2PDT"); // NOI18N
+        MnBarcode2PDT.setPreferredSize(new java.awt.Dimension(200, 26));
+        MnBarcode2PDT.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnBarcode2ActionPerformed(evt);
+            }
+        });
 
         MnBarcodeRM9.setBackground(new java.awt.Color(255, 255, 254));
         MnBarcodeRM9.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -4287,6 +4382,21 @@ public final class DlgReg extends javax.swing.JDialog {
                 MnSEPActionPerformed(evt);
             }
         });
+        
+        MnSEPPDT.setBackground(new java.awt.Color(255, 255, 254));
+        MnSEPPDT.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnSEPPDT.setForeground(new java.awt.Color(50, 50, 50));
+        MnSEPPDT.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnSEPPDT.setText("SEP BPJS");
+        MnSEPPDT.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnSEPPDT.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnSEPPDT.setName("MnSEPPDT"); // NOI18N
+        MnSEPPDT.setPreferredSize(new java.awt.Dimension(320, 26));
+        MnSEPPDT.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnSEPActionPerformed(evt);
+            }
+        });
 
         ppSuratKontrol.setBackground(new java.awt.Color(255, 255, 254));
         ppSuratKontrol.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -4302,6 +4412,21 @@ public final class DlgReg extends javax.swing.JDialog {
                 ppSuratKontrolBtnPrintActionPerformed(evt);
             }
         });
+        
+        ppSuratKontrolPDT.setBackground(new java.awt.Color(255, 255, 254));
+        ppSuratKontrolPDT.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        ppSuratKontrolPDT.setForeground(new java.awt.Color(50, 50, 50));
+        ppSuratKontrolPDT.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        ppSuratKontrolPDT.setText("Rencana Kontrol BPJS");
+        ppSuratKontrolPDT.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        ppSuratKontrolPDT.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        ppSuratKontrolPDT.setName("ppSuratKontrolPDT"); // NOI18N
+        ppSuratKontrolPDT.setPreferredSize(new java.awt.Dimension(320, 26));
+        ppSuratKontrolPDT.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ppSuratKontrolBtnPrintActionPerformed(evt);
+            }
+        });
 
         ppSuratPRI.setBackground(new java.awt.Color(255, 255, 254));
         ppSuratPRI.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -4313,6 +4438,21 @@ public final class DlgReg extends javax.swing.JDialog {
         ppSuratPRI.setName("ppSuratPRI"); // NOI18N
         ppSuratPRI.setPreferredSize(new java.awt.Dimension(320, 26));
         ppSuratPRI.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ppSuratPRIBtnPrintActionPerformed(evt);
+            }
+        });
+        
+        ppSuratPRIPDT.setBackground(new java.awt.Color(255, 255, 254));
+        ppSuratPRIPDT.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        ppSuratPRIPDT.setForeground(new java.awt.Color(50, 50, 50));
+        ppSuratPRIPDT.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        ppSuratPRIPDT.setText("Perintah Rawat Inap BPJS");
+        ppSuratPRIPDT.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        ppSuratPRIPDT.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        ppSuratPRIPDT.setName("ppSuratPRIPDT"); // NOI18N
+        ppSuratPRIPDT.setPreferredSize(new java.awt.Dimension(320, 26));
+        ppSuratPRIPDT.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 ppSuratPRIBtnPrintActionPerformed(evt);
             }
@@ -16434,6 +16574,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
     private javax.swing.JMenuItem MnBarcode;
     private javax.swing.JMenuItem MnBarcode1;
     private javax.swing.JMenuItem MnBarcode2;
+    private javax.swing.JMenuItem MnBarcode2PDT;
     private javax.swing.JMenuItem MnBarcodeRM9;
     private javax.swing.JMenuItem MnBatal;
     private javax.swing.JMenuItem MnBelum;
@@ -16479,12 +16620,14 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
     private javax.swing.JMenuItem MnCopyResep;
     private javax.swing.JMenuItem MnDIrawat;
     private javax.swing.JMenu MnDataRM;
+    private javax.swing.JMenu MnDataRMPDT;
     private javax.swing.JMenuItem MnDataTriaseIGD;
     private javax.swing.JMenuItem MnDiagnosa;
     private javax.swing.JMenuItem MnDiagnosa1;
     private javax.swing.JMenuItem MnDirujuk;
     private javax.swing.JMenuItem MnDokumentasiTindakanESWL;
     private javax.swing.JMenuItem MnEdukasiPasienKeluarga;
+    private javax.swing.JMenuItem MnEdukasiPasienKeluargaPDT;
     private javax.swing.JMenuItem MnGabungNoRawat;
     private javax.swing.JMenuItem MnGelang1;
     private javax.swing.JMenuItem MnGelang2;
@@ -16605,6 +16748,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
     private javax.swing.JMenuItem MnPersetujuanPenundaanPelayanan;
     private javax.swing.JMenuItem MnPersetujuanRawatInap;
     private javax.swing.JMenuItem MnPersetujuanUmum;
+    private javax.swing.JMenuItem MnPersetujuanUmumPDT, MnPernyataanPasienUmumPDT, MnPersetujuanRawatInapPDT, MnSEPPDT, ppSuratKontrolPDT, ppSuratPRIPDT;
     private javax.swing.JMenu MnPilihBilling;
     private javax.swing.JMenuItem MnPoliInternal;
     private javax.swing.JMenuItem MnPulangAtasPermintaanSendiri;
@@ -19135,6 +19279,16 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         MnDataRM.add(ppResume);
         MnDataRM.add(ppRiwayat);
         MnDataRM.add(ppDeteksiDIniCorona);
+        
+        MnDataRMPDT.add(MnPersetujuanUmumPDT);
+        MnDataRMPDT.add(MnPernyataanPasienUmumPDT);
+        MnDataRMPDT.add(MnPersetujuanRawatInapPDT);
+        MnDataRMPDT.add(MnEdukasiPasienKeluargaPDT);
+        MnDataRMPDT.add(MnSEPPDT);
+        MnDataRMPDT.add(ppSuratKontrolPDT);
+        MnDataRMPDT.add(ppSuratPRIPDT);
+        MnDataRMPDT.add(MnBarcode2PDT);
+        
         MnRMHCU.add(MnCheckListKriteriaMasukNICU);
         MnRMHCU.add(MnCheckListKriteriaMasukPICU);
     }

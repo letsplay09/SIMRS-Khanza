@@ -271,7 +271,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                 column.setPreferredWidth(340);
             }
         }
-        tbSkala3.getTableHeader().setForeground(new Color(200,200,0));
+        tbSkala3.getTableHeader().setForeground(new Color(102,102,0));
         tbSkala3.setDefaultRenderer(Object.class, new WarnaTable());
         
         tabModeSkala4=new DefaultTableModel(null,new Object[]{
@@ -385,7 +385,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                 ".isi3 td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
                 ".isi4 td{font: 11px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
                 ".isi5 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#AA0000;}"+
-                ".isi6 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#FF0000;}"+
+                ".isi6 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#000000;}"+
                 ".isi7 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#C8C800;}"+
                 ".isi8 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#00AA00;}"+
                 ".isi9 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#969696;}"
@@ -592,7 +592,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
 
         TabPilihan.setBackground(new java.awt.Color(255, 255, 254));
         TabPilihan.setForeground(new java.awt.Color(50, 50, 50));
-        TabPilihan.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         TabPilihan.setName("TabPilihan"); // NOI18N
         TabPilihan.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -611,7 +610,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         TabTriase.setBackground(new java.awt.Color(255, 255, 254));
         TabTriase.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
         TabTriase.setForeground(new java.awt.Color(50, 50, 50));
-        TabTriase.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         TabTriase.setName("TabTriase"); // NOI18N
         TabTriase.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -820,7 +818,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         jLabel28.setBounds(362, 10, 90, 23);
 
         PrimerTanggalTriase.setForeground(new java.awt.Color(50, 70, 50));
-        PrimerTanggalTriase.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "01-08-2023 11:11:45" }));
+        PrimerTanggalTriase.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "21-08-2026 10:43:47" }));
         PrimerTanggalTriase.setDisplayFormat("dd-MM-yyyy HH:mm:ss");
         PrimerTanggalTriase.setName("PrimerTanggalTriase"); // NOI18N
         PrimerTanggalTriase.setOpaque(false);
@@ -853,7 +851,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         internalFrame8.add(PrimerKritis);
         PrimerKritis.setBounds(590, 10, 100, 23);
 
-        label14.setText("Catatan :");
+        label14.setText("Pelayanan :");
         label14.setName("label14"); // NOI18N
         label14.setPreferredSize(new java.awt.Dimension(60, 23));
         internalFrame8.add(label14);
@@ -1024,7 +1022,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         TabSkala1dan2.setBackground(new java.awt.Color(255, 255, 254));
         TabSkala1dan2.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         TabSkala1dan2.setForeground(new java.awt.Color(50, 50, 50));
-        TabSkala1dan2.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         TabSkala1dan2.setName("TabSkala1dan2"); // NOI18N
         TabSkala1dan2.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -1042,7 +1039,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         tbSkala1.setSelectionForeground(new java.awt.Color(0, 255, 0));
         Scroll3.setViewportView(tbSkala1);
 
-        TabSkala1dan2.addTab("Skala 1", Scroll3);
+        TabSkala1dan2.addTab("Red Zone", Scroll3);
 
         Scroll4.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 253)));
         Scroll4.setName("Scroll4"); // NOI18N
@@ -1053,7 +1050,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         tbSkala2.setSelectionForeground(new java.awt.Color(0, 255, 0));
         Scroll4.setViewportView(tbSkala2);
 
-        TabSkala1dan2.addTab("Skala 2", Scroll4);
+        TabSkala1dan2.addTab("Black Zone", Scroll4);
 
         jPanel4.add(TabSkala1dan2, java.awt.BorderLayout.CENTER);
 
@@ -1247,7 +1244,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         jLabel37.setBounds(362, 10, 90, 23);
 
         SekunderTanggalTriase.setForeground(new java.awt.Color(50, 70, 50));
-        SekunderTanggalTriase.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "01-08-2023 11:11:46" }));
+        SekunderTanggalTriase.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "21-08-2026 10:43:49" }));
         SekunderTanggalTriase.setDisplayFormat("dd-MM-yyyy HH:mm:ss");
         SekunderTanggalTriase.setName("SekunderTanggalTriase"); // NOI18N
         SekunderTanggalTriase.setOpaque(false);
@@ -1265,7 +1262,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         jLabel38.setBounds(0, 40, 65, 23);
 
         buttonGroup1.add(SekunderZonaKuning);
-        SekunderZonaKuning.setForeground(new java.awt.Color(200, 200, 0));
+        SekunderZonaKuning.setForeground(new java.awt.Color(102, 102, 0));
         SekunderZonaKuning.setText("Zona Kuning");
         SekunderZonaKuning.setName("SekunderZonaKuning"); // NOI18N
         SekunderZonaKuning.setPreferredSize(new java.awt.Dimension(40, 20));
@@ -1279,7 +1276,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         internalFrame12.add(SekunderZonaHijau);
         SekunderZonaHijau.setBounds(590, 10, 100, 23);
 
-        label15.setText("Catatan :");
+        label15.setText("Pelayanan :");
         label15.setName("label15"); // NOI18N
         label15.setPreferredSize(new java.awt.Dimension(60, 23));
         internalFrame12.add(label15);
@@ -1399,7 +1396,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         panelisi8.setPreferredSize(new java.awt.Dimension(100, 43));
         panelisi8.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 9));
 
-        label13.setForeground(new java.awt.Color(200, 200, 0));
+        label13.setForeground(new java.awt.Color(102, 102, 0));
         label13.setText("Key Word :");
         label13.setName("label13"); // NOI18N
         label13.setPreferredSize(new java.awt.Dimension(60, 23));
@@ -1450,7 +1447,6 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         TabSkala3dan4dan5.setBackground(new java.awt.Color(255, 255, 254));
         TabSkala3dan4dan5.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         TabSkala3dan4dan5.setForeground(new java.awt.Color(50, 50, 50));
-        TabSkala3dan4dan5.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         TabSkala3dan4dan5.setName("TabSkala3dan4dan5"); // NOI18N
         TabSkala3dan4dan5.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -1462,12 +1458,12 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         Scroll6.setName("Scroll6"); // NOI18N
         Scroll6.setOpaque(true);
 
-        tbSkala3.setForeground(new java.awt.Color(200, 200, 0));
+        tbSkala3.setForeground(new java.awt.Color(0, 0, 51));
         tbSkala3.setName("tbSkala3"); // NOI18N
-        tbSkala3.setSelectionForeground(new java.awt.Color(0, 255, 0));
+        tbSkala3.setSelectionForeground(new java.awt.Color(0, 0, 51));
         Scroll6.setViewportView(tbSkala3);
 
-        TabSkala3dan4dan5.addTab("Skala 3", Scroll6);
+        TabSkala3dan4dan5.addTab("Yellow Zone", Scroll6);
 
         Scroll7.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 253)));
         Scroll7.setName("Scroll7"); // NOI18N
@@ -1478,7 +1474,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         tbSkala4.setSelectionForeground(new java.awt.Color(0, 255, 0));
         Scroll7.setViewportView(tbSkala4);
 
-        TabSkala3dan4dan5.addTab("Skala 4", Scroll7);
+        TabSkala3dan4dan5.addTab("Green Zone", Scroll7);
 
         Scroll8.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 253)));
         Scroll8.setName("Scroll8"); // NOI18N
@@ -1489,7 +1485,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         tbSkala5.setSelectionForeground(new java.awt.Color(0, 255, 0));
         Scroll8.setViewportView(tbSkala5);
 
-        TabSkala3dan4dan5.addTab("Skala 5", Scroll8);
+        TabSkala3dan4dan5.addTab("", Scroll8);
 
         jPanel6.add(TabSkala3dan4dan5, java.awt.BorderLayout.CENTER);
 
@@ -1541,7 +1537,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         jLabel18.setBounds(0, 40, 89, 23);
 
         TanggalKunjungan.setForeground(new java.awt.Color(50, 70, 50));
-        TanggalKunjungan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "01-08-2023 11:11:47" }));
+        TanggalKunjungan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "21-08-2026 10:43:49" }));
         TanggalKunjungan.setDisplayFormat("dd-MM-yyyy HH:mm:ss");
         TanggalKunjungan.setName("TanggalKunjungan"); // NOI18N
         TanggalKunjungan.setOpaque(false);
@@ -1700,7 +1696,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         panelGlass9.add(jLabel19);
 
         DTPCari1.setForeground(new java.awt.Color(50, 70, 50));
-        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "01-08-2023" }));
+        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "21-08-2026" }));
         DTPCari1.setDisplayFormat("dd-MM-yyyy");
         DTPCari1.setName("DTPCari1"); // NOI18N
         DTPCari1.setOpaque(false);
@@ -1714,7 +1710,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         panelGlass9.add(jLabel21);
 
         DTPCari2.setForeground(new java.awt.Color(50, 70, 50));
-        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "01-08-2023" }));
+        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "21-08-2026" }));
         DTPCari2.setDisplayFormat("dd-MM-yyyy");
         DTPCari2.setName("DTPCari2"); // NOI18N
         DTPCari2.setOpaque(false);
@@ -2847,7 +2843,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                             ".isi3 td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
                             ".isi4 td{font: 11px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
                             ".isi5 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#AA0000;}"+
-                            ".isi6 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#FF0000;}"+
+                            ".isi6 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#000000;}"+
                             ".isi7 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#C8C800;}"+
                             ".isi8 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#00AA00;}"+
                             ".isi9 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#969696;}"
@@ -3760,8 +3756,8 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
     private void TabSkala3dan4dan5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TabSkala3dan4dan5MouseClicked
         switch (TabSkala3dan4dan5.getSelectedIndex()) {
             case 0:
-                label13.setForeground(new Color(200,200,0));
-                TCariSkala3.setForeground(new Color(200,200,0));
+                label13.setForeground(new Color(102,102,0));
+                TCariSkala3.setForeground(new Color(102,102,0));
                 BtnTambahSkala2.setEnabled(akses.getmaster_triase_skala3());
                 SekunderZonaKuning.setSelected(true);
                 break;
@@ -4028,7 +4024,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                         } 
                     } catch (Exception e) {
                     }
-                }else if(LoadHTML.getText().contains("#FF0000")){
+                }else if(LoadHTML.getText().contains("#000000")){
                     Map<String, Object> param = new HashMap<>(); 
                     param.put("namars",akses.getnamars());
                     param.put("alamatrs",akses.getalamatrs());
@@ -5303,14 +5299,14 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                 htmlContent.append(                             
                                     "<tr class='isi'>"+
                                         "<td valign='middle' bgcolor='#FFFAF8' align='center'>Pemeriksaan</td>"+
-                                        "<td valign='middle' bgcolor='#FF0000' color='ffffff' align='center'>Emergensi</td>"+
+                                        "<td valign='middle' bgcolor='#000000' color='ffffff' align='center'>Black Zone</td>"+
                                     "</tr>");
                                 rs2.beforeFirst();
                                 while(rs2.next()){
                                     htmlContent.append(                             
                                         "<tr class='isi'>"+
                                             "<td valign='middle'>"+rs2.getString("nama_pemeriksaan")+"</td>"+
-                                            "<td valign='middle' bgcolor='#FF0000' color='ffffff'>"+
+                                            "<td valign='middle' bgcolor='#000000' color='ffffff'>"+
                                                 "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0'>"
                                     );
                                     ps3=koneksi.prepareStatement(
@@ -5325,7 +5321,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                         while(rs3.next()){
                                             htmlContent.append(                             
                                                 "<tr class='isi'>"+
-                                                    "<td border='0' valign='middle' bgcolor='#FF0000' color='ffffff' width='100%'>"+rs3.getString("pengkajian_skala2")+"</td>"+
+                                                    "<td border='0' valign='middle' bgcolor='#000000' color='ffffff' width='100%'>"+rs3.getString("pengkajian_skala2")+"</td>"+
                                                 "</tr>"
                                             );
                                         }
@@ -5345,7 +5341,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                                         "</tr>"
                                     );
                                 }
-                                keputusan="#FF0000";
+                                keputusan="#000000";
                             }
                         } catch (Exception e) {
                             System.out.println("Notif : "+e);
@@ -5361,7 +5357,7 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                         htmlContent.append(    
                             "<tr class='isi'>"+
                                 "<td valign='middle'>Plan/Keputusan</td>"+
-                                "<td valign='middle' bgcolor='"+keputusan+"' color='ffffff'>Zona Merah "+rs.getString("plan")+"</td>"+
+                                "<td valign='middle' bgcolor='"+keputusan+"' color='ffffff'> "+rs.getString("plan")+"</td>"+
                             "</tr>"+                       
                             "<tr class='isi'>"+
                                 "<td valign='middle'>&nbsp;</td>"+

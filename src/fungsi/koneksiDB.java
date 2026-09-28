@@ -189,6 +189,46 @@ public class koneksiDB {
         return var;
     }
     
+    public static String TERASURL(){
+        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
+            prop.loadFromXML(fis);
+            var=prop.getProperty("TERASURL");
+        }catch(Exception e){
+            var=""; 
+        }
+        return var;
+    }
+    
+    public static String TERASUSER(){
+        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
+            prop.loadFromXML(fis);
+            var=prop.getProperty("TERASUSER");
+        }catch(Exception e){
+            var=""; 
+        }
+        return var;
+    }
+        
+    public static String TERASSECRET(){
+        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
+            prop.loadFromXML(fis);
+            var=prop.getProperty("TERASSECRET");
+        }catch(Exception e){
+            var=""; 
+        }
+        return var;
+    }
+            
+    public static String TERASCID(){
+        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
+            prop.loadFromXML(fis);
+            var=prop.getProperty("TERASCID");
+        }catch(Exception e){
+            var=""; 
+        }
+        return var;
+    }
+    
     public static String USER(){
         try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
             prop.loadFromXML(fis);

@@ -17,6 +17,7 @@ import keuangan.DlgCariPerawatanRanap;
 import keuangan.DlgCariPerawatanRanap2;
 import inventory.DlgPemberianObat;
 import fungsi.WarnaTable;
+import fungsi.WarnaTableRanap;
 import fungsi.batasInput;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
@@ -511,7 +512,8 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                 column.setPreferredWidth(100);
             }
         }
-        tbPemeriksaan.setDefaultRenderer(Object.class, new WarnaTable());
+//        tbPemeriksaan.setDefaultRenderer(Object.class, new WarnaTable());
+        tbPemeriksaan.setDefaultRenderer(Object.class, new WarnaTableRanap());
         
         tabModeObstetri=new DefaultTableModel(null,new Object[]{
             "P","No.Rawat","No.R.M","Nama Pasien","Tgl.Rawat","Jam Rawat",
@@ -777,6 +779,9 @@ public final class DlgRawatInap extends javax.swing.JDialog {
         BtnAll = new widget.Button();
         jLabel10 = new widget.Label();
         LCount = new widget.Label();
+        BtnRiwayatLab = new widget.Button();
+        BtnRiwayatRad = new widget.Button();
+        BtnEKG = new widget.Button();
         BtnKeluar = new widget.Button();
         panelGlass10 = new widget.panelisi();
         jLabel19 = new widget.Label();
@@ -3071,6 +3076,58 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                 BtnResepObatActionPerformed(evt);
             }
         });
+        
+        BtnRiwayatLab.setForeground(new java.awt.Color(0, 0, 0));
+        BtnRiwayatLab.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Hospital.png"))); // NOI18N
+        BtnRiwayatLab.setMnemonic('4');
+        BtnRiwayatLab.setText("Laboratorium");
+        BtnRiwayatLab.setToolTipText("");
+        BtnRiwayatLab.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        BtnRiwayatLab.setGlassColor(new java.awt.Color(255, 153, 153));
+        BtnRiwayatLab.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        BtnRiwayatLab.setName("BtnRiwayatLab"); // NOI18N
+        BtnRiwayatLab.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnRiwayatLabActionPerformed(evt);
+            }
+        });
+        panelGlass12.add(BtnRiwayatLab);
+        BtnRiwayatLab.setBounds(920, 10, 160, 26);
+        
+        BtnRiwayatRad.setForeground(new java.awt.Color(0, 0, 0));
+        BtnRiwayatRad.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/1358372639_kmenuedit.png"))); // NOI18N
+        BtnRiwayatRad.setMnemonic('4');
+        BtnRiwayatRad.setText("Radiologi");
+        BtnRiwayatRad.setToolTipText("");
+        BtnRiwayatRad.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        BtnRiwayatRad.setGlassColor(new java.awt.Color(255, 153, 153));
+        BtnRiwayatRad.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        BtnRiwayatRad.setName("BtnRiwayatRad"); // NOI18N
+        BtnRiwayatRad.setPreferredSize(new java.awt.Dimension(196, 30));
+        BtnRiwayatRad.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnRiwayatRadActionPerformed(evt);
+            }
+        });
+        panelGlass12.add(BtnRiwayatRad);
+        BtnRiwayatRad.setBounds(920, 40, 160, 26);
+        
+        BtnEKG.setForeground(new java.awt.Color(0, 0, 0));
+        BtnEKG.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Add patient.png"))); // NOI18N
+        BtnEKG.setMnemonic('4');
+        BtnEKG.setText("EKG");
+        BtnEKG.setToolTipText("");
+        BtnEKG.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        BtnEKG.setGlassColor(new java.awt.Color(255, 153, 153));
+        BtnEKG.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        BtnEKG.setName("BtnEKG"); // NOI18N
+        BtnEKG.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnEKGActionPerformed(evt);
+            }
+        });
+        panelGlass12.add(BtnEKG);
+        BtnEKG.setBounds(920, 70, 160, 30);
 
         BtnCopyResep.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/item.png"))); // NOI18N
         BtnCopyResep.setText("Copy Resep");
@@ -8921,6 +8978,9 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private widget.Button BtnRiwayatLab;
+    private widget.Button BtnRiwayatRad;
+    private widget.Button BtnEKG;
     private javax.swing.JTextField BagianRS;
     private javax.swing.JTextField Bhp;
     private widget.Button Btn5Soap;
@@ -9602,6 +9662,55 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     public void setJenisBayar(String jenisbayar) {
         this.jenisbayar=jenisbayar;
     }
+    
+    private void BtnRiwayatLabActionPerformed(java.awt.event.ActionEvent evt) {                                               
+        if(TPasien.getText().trim().equals("")||TNoRw.getText().trim().equals("")){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            TCari.requestFocus();
+        }else{
+            DlgCariPeriksaLab formLab=new DlgCariPeriksaLab(null,false);
+            formLab.isCek();
+            formLab.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            formLab.setLocationRelativeTo(internalFrame1);
+            formLab.setVisible(true);
+            formLab.setNoRm(TNoRM.getText(),TPasien.getText().trim(),"01-01-2025");
+            this.setCursor(Cursor.getDefaultCursor());    
+        }
+    } 
+    
+    private void BtnRiwayatRadActionPerformed(java.awt.event.ActionEvent evt) {                                               
+        if(TPasien.getText().trim().equals("")||TNoRw.getText().trim().equals("")){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            TCari.requestFocus();
+        }else{
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            DlgCariPeriksaRadiologi formRad=new DlgCariPeriksaRadiologi(null,false);
+            formRad.isCek();
+            formRad.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            formRad.setLocationRelativeTo(internalFrame1);
+            formRad.setVisible(true);
+            formRad.setNoRm(TNoRM.getText(),TPasien.getText().trim(),"01-01-2025");
+            this.setCursor(Cursor.getDefaultCursor());   
+        }
+    } 
+    
+    private void BtnEKGActionPerformed(java.awt.event.ActionEvent evt) {                                               
+        if(TPasien.getText().trim().equals("")||TNoRw.getText().trim().equals("")){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            TCari.requestFocus();
+        }else{
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            RMHasilPemeriksaanEKG form=new RMHasilPemeriksaanEKG(null,false);
+            form.isCek();
+            form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            form.setLocationRelativeTo(internalFrame1);
+            form.setVisible(true);
+            form.emptTeks();
+            form.setNoRmTgl(TNoRw.getText(),TNoRM.getText(),"01-01-2025",DTPCari2.getDate());
+            this.setCursor(Cursor.getDefaultCursor());    
+        }
+    } 
+
     
     private void isForm(){
         if(ChkInput.isSelected()==true){

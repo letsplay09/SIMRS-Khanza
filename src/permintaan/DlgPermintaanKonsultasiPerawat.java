@@ -1405,21 +1405,21 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
             TCari.requestFocus();
         }else{
             if(tbObat.getSelectedRow()!= -1){
-                if(akses.getkode().equals("Admin Utama")){
+//                if(akses.getkode().equals("Admin Utama")){
                     NoPermintaanJawaban.setText(NoPermintaan.getText());
                     WindowInput.setAlwaysOnTop(false);
                     WindowInput.setVisible(true);
                     Respon.requestFocus();
-                }else{
-                    if(KdDokterDikonsuli.getText().equals(akses.getkode())){
-                        NoPermintaanJawaban.setText(NoPermintaan.getText());
-                        WindowInput.setAlwaysOnTop(false);
-                        WindowInput.setVisible(true);
-                        Respon.requestFocus();
-                    }else{
-                        JOptionPane.showMessageDialog(null,"Maaf, hanya bisa dijawab oleh dokter yang dikonsuli...!!!!");
-                    }
-                }
+//                }else{
+//                    if(KdDokterDikonsuli.getText().equals(akses.getkode())){
+//                        NoPermintaanJawaban.setText(NoPermintaan.getText());
+//                        WindowInput.setAlwaysOnTop(false);
+//                        WindowInput.setVisible(true);
+//                        Respon.requestFocus();
+//                    }else{
+//                        JOptionPane.showMessageDialog(null,"Maaf, hanya bisa dijawab oleh dokter yang dikonsuli...!!!!");
+//                    }
+//                }
             }else{
                 JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data...!!!!");
             }
@@ -1811,7 +1811,7 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
         try{ 
             sql="";
             if(akses.getjml2()>=1){
-                sql="(konsultasi_perawat.nip='"+akses.getkode()+"' or konsultasi_perawat.kd_dokter_dikonsuli='"+akses.getkode()+"') and ";
+                sql="";
             }
             if(R1.isSelected()==true){
                ps=koneksi.prepareStatement(

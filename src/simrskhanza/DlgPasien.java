@@ -2332,7 +2332,6 @@ public class DlgPasien extends javax.swing.JDialog {
 
         TabRawat.setBackground(new java.awt.Color(255, 255, 254));
         TabRawat.setForeground(new java.awt.Color(50, 50, 50));
-        TabRawat.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         TabRawat.setName("TabRawat"); // NOI18N
         TabRawat.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -2418,7 +2417,7 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(jLabel13);
         jLabel13.setBounds(4, 102, 95, 23);
 
-        DTPLahir.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "05-02-2026" }));
+        DTPLahir.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "02-05-2026" }));
         DTPLahir.setDisplayFormat("dd-MM-yyyy");
         DTPLahir.setName("DTPLahir"); // NOI18N
         DTPLahir.setOpaque(false);
@@ -2550,7 +2549,7 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(TKtp);
         TKtp.setBounds(743, 132, 130, 23);
 
-        DTPDaftar.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "05-02-2026" }));
+        DTPDaftar.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "02-05-2026" }));
         DTPDaftar.setDisplayFormat("dd-MM-yyyy");
         DTPDaftar.setName("DTPDaftar"); // NOI18N
         DTPDaftar.setOpaque(false);
@@ -2775,6 +2774,7 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(PekerjaanPj);
         PekerjaanPj.setBounds(102, 252, 290, 23);
 
+        jLabel26.setForeground(new java.awt.Color(255, 0, 0));
         jLabel26.setText("Pekerjaan P.J. :");
         jLabel26.setName("jLabel26"); // NOI18N
         FormInput.add(jLabel26);
@@ -2977,6 +2977,7 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(jLabel30);
         jLabel30.setBounds(229, 132, 20, 23);
 
+        jLabel32.setForeground(new java.awt.Color(255, 0, 0));
         jLabel32.setText("Suku/Bangsa :");
         jLabel32.setName("jLabel32"); // NOI18N
         FormInput.add(jLabel32);
@@ -3026,11 +3027,13 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(BtnBahasa);
         BtnBahasa.setBounds(364, 312, 28, 23);
 
+        jLabel36.setForeground(new java.awt.Color(255, 0, 0));
         jLabel36.setText("Bahasa Dipakai :");
         jLabel36.setName("jLabel36"); // NOI18N
         FormInput.add(jLabel36);
         jLabel36.setBounds(4, 312, 95, 23);
 
+        jLabel37.setForeground(new java.awt.Color(255, 0, 0));
         jLabel37.setText("Instansi Pasien :");
         jLabel37.setName("jLabel37"); // NOI18N
         FormInput.add(jLabel37);
@@ -3332,6 +3335,7 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(btnPropinsiPj);
         btnPropinsiPj.setBounds(845, 312, 28, 23);
 
+        jLabel38.setForeground(new java.awt.Color(255, 0, 0));
         jLabel38.setText("Cacat Fisik :");
         jLabel38.setName("jLabel38"); // NOI18N
         FormInput.add(jLabel38);
@@ -3374,6 +3378,7 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(EMail);
         EMail.setBounds(712, 72, 161, 23);
 
+        jLabel40.setForeground(new java.awt.Color(255, 0, 0));
         jLabel40.setText("NIP/NRP :");
         jLabel40.setName("jLabel40"); // NOI18N
         FormInput.add(jLabel40);
@@ -3741,8 +3746,8 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
             Valid.textKosong(Propinsi,"Propinsi minimal "+p_propinsi+" karakter dan ");            
         }else if(propinsipj.equals("Yes")&&(PropinsiPj.getText().trim().length()<p_propinsipj)){
             Valid.textKosong(PropinsiPj,"Propinsi P.J. minimal "+p_propinsipj+" karakter dan ");            
-        }else if(pekerjaanpj.equals("Yes")&&(PekerjaanPj.getText().trim().length()<p_pekerjaanpj)){
-            Valid.textKosong(PekerjaanPj,"Pekerjaan P.J. minimal "+p_pekerjaanpj+" karakter dan ");            
+//        }else if(pekerjaanpj.equals("Yes")&&(PekerjaanPj.getText().trim().length()<p_pekerjaanpj)){
+//            Valid.textKosong(PekerjaanPj,"Pekerjaan P.J. minimal "+p_pekerjaanpj+" karakter dan ");            
         }else if(alamatpj.equals("Yes")&&(AlamatPj.getText().trim().length()<p_alamatpj)){
             Valid.textKosong(AlamatPj,"Alamat P.J. minimal "+p_alamatpj+" karakter dan ");            
         }else if(kelurahanpj.equals("Yes")&&(KelurahanPj.getText().trim().length()<p_kelurahanpj)){
@@ -3751,14 +3756,14 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
             Valid.textKosong(KecamatanPj,"Kecamatan P.J. minimal "+p_kecamatanpj+" karakter dan ");            
         }else if(kabupatenpj.equals("Yes")&&(KabupatenPj.getText().trim().length()<p_kabupatenpj)){
             Valid.textKosong(KabupatenPj,"Kabupaten P.J. minimal "+p_kabupatenpj+" karakter dan ");            
-        }else if(nmsukubangsa.getText().trim().equals("")){
-            Valid.textKosong(nmsukubangsa,"Suku/Bangsa");
-        }else if(nmcacat.getText().trim().equals("")){
-            Valid.textKosong(nmcacat,"Cacat Fisik");
-        }else if(nmbahasa.getText().trim().equals("")){
-            Valid.textKosong(nmbahasa,"Bahasa");
-        }else if(nmperusahaan.getText().trim().equals("")){
-            Valid.textKosong(nmperusahaan,"Perusahaan/Instansi");
+//        }else if(nmsukubangsa.getText().trim().equals("")){
+//            Valid.textKosong(nmsukubangsa,"Suku/Bangsa");
+//        }else if(nmcacat.getText().trim().equals("")){
+//            Valid.textKosong(nmcacat,"Cacat Fisik");
+//        }else if(nmbahasa.getText().trim().equals("")){
+//            Valid.textKosong(nmbahasa,"Bahasa");
+//        }else if(nmperusahaan.getText().trim().equals("")){
+//            Valid.textKosong(nmperusahaan,"Perusahaan/Instansi");
         }else if((chkTNI.isSelected()==true)&&nmgolongantni.getText().trim().equals("")){
             Valid.textKosong(nmgolongantni,"Golongan TNI");
         }else if((chkTNI.isSelected()==true)&&nmsatuantni.getText().trim().equals("")){
@@ -9615,7 +9620,7 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
         TKtp.setText("");
         TNoPeserta.setText("");
         Pekerjaan.setText("");
-        PekerjaanPj.setText("");
+        PekerjaanPj.setText("-");
         TTlp.setText("");
         TUmurTh.setText("");
         Saudara.setText("");     
@@ -9629,21 +9634,21 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
         KecamatanPj.setText("KECAMATAN");      
         KabupatenPj.setText("KABUPATEN");  
         PropinsiPj.setText("PROPINSI");
-        kdcacat.setText("");
-        nmcacat.setText("");
-        NIP.setText("");
+        kdcacat.setText("1");
+        nmcacat.setText("-");
+        NIP.setText("-");
         EMail.setText("");
         CmbKeluarga.setSelectedItem("DIRI SENDIRI");
         DTPLahir.setDate(new Date());
         DTPDaftar.setDate(new Date());
         chkPolri.setSelected(false);
         chkTNI.setSelected(false);
-        kdsuku.setText("");
-        nmsukubangsa.setText("");
-        kdbahasa.setText("");
-        nmbahasa.setText("");
-        kdperusahaan.setText("");
-        nmperusahaan.setText("");
+        kdsuku.setText("1");
+        nmsukubangsa.setText("-");
+        kdbahasa.setText("1");
+        nmbahasa.setText("-");
+        kdperusahaan.setText("1");
+        nmperusahaan.setText("-");
         kdgolongantni.setText("");
         nmgolongantni.setText("");
         kdsatuantni.setText("");

@@ -2493,6 +2493,13 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         }
     }
     
+    public void setNoRm(String norm,String nama,String tanggal) {
+        kdmem.setText(norm);
+        nmmem.setText(nama);
+        Tgl1.setSelectedItem(tanggal);
+        runBackground(() -> tampil());
+    }
+    
     public void isCek(){
         MnCetakNota.setEnabled(akses.getperiksa_radiologi());
         BtnHapus.setEnabled(akses.getperiksa_radiologi());

@@ -35,6 +35,10 @@
     <entry key="ALARMPERMINTAANRANAP">yes</entry>
     <entry key="MENUTRANSPARAN">yes</entry>
     <entry key="TANGGALMUNDUR">yes</entry>
+    <entry key="TERASURL">http://192.168.1.205:773/ws/</entry>
+    <entry key="TERASUSER">SIMRS@RSBA</entry>
+    <entry key="TERASSECRET">SIMRS@RSBA</entry>
+    <entry key="TERASCID">1702201907120002</entry>
     <entry key="URLAPIBPJS">https://tanyabpjs.go.id/vclaim-rest-dev</entry>
     <entry key="SECRETKEYAPIBPJS">l4nh5eVYrLAER/I2A4b3Tw==</entry>
     <entry key="CONSIDAPIBPJS">l4nh5eVYrLAER/I2A4b3Tw==</entry>

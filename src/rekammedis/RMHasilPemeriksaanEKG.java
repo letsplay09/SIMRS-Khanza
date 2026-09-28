@@ -1736,6 +1736,16 @@ public final class RMHasilPemeriksaanEKG extends javax.swing.JDialog {
         runBackground(() ->tampil());
     }
     
+    public void setNoRmTgl(String norwt,String norm,String tgl1,Date tgl2) {
+        TNoRw.setText(norwt);
+        TCari.setText(norm);  
+        isRawat();
+        DTPCari1.setSelectedItem(tgl1);
+        DTPCari2.setDate(tgl2);     
+        TabRawat.setSelectedIndex(1);
+        runBackground(() ->tampil());
+    }
+        
     public void isCek(){
         BtnSimpan.setEnabled(akses.gethasil_pemeriksaan_ekg());
         BtnHapus.setEnabled(akses.gethasil_pemeriksaan_ekg());

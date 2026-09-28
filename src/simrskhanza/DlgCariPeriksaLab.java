@@ -2,6 +2,7 @@ package simrskhanza;
 import kepegawaian.DlgCariPetugas;
 import keuangan.Jurnal;
 import fungsi.WarnaTable;
+import fungsi.WarnaTableLab;
 import fungsi.batasInput;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
@@ -95,7 +96,7 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
                 column.setPreferredWidth(200);
             }
         }
-        tbDokter.setDefaultRenderer(Object.class, new WarnaTable());
+        tbDokter.setDefaultRenderer(Object.class, new WarnaTableLab());
             tabMode2=new DefaultTableModel(null,new Object[]{
                 "No.Rawat","Pasien","Tgl.Periksa","Jam","Pemeriksaan",
                 "Item Pemeriksaan","Hasil","Satuan","Nilai Rujukan","Keterangan",
@@ -140,7 +141,7 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
                 column.setPreferredWidth(160);
             }
         }
-        tbDokter2.setDefaultRenderer(Object.class, new WarnaTable());
+        tbDokter2.setDefaultRenderer(Object.class, new WarnaTableLab());
         NoRawat.setDocument(new batasInput((byte)17).getKata(NoRawat));
         kdmem.setDocument(new batasInput((byte)8).getKata(kdmem));
         kdptg.setDocument(new batasInput((byte)25).getKata(kdptg));
@@ -175,6 +176,7 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
 
         Kd2 = new widget.TextBox();
         jPopupMenu1 = new javax.swing.JPopupMenu();
+        MnCetakHasilLab24 = new javax.swing.JMenuItem();
         MnCetakLab = new javax.swing.JMenu();
         MnCetakHasilLab = new javax.swing.JMenuItem();
         MnCetakHasilLab1 = new javax.swing.JMenuItem();
@@ -255,6 +257,21 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         Kd2.setPreferredSize(new java.awt.Dimension(207, 23));
 
         jPopupMenu1.setName("jPopupMenu1"); // NOI18N
+
+        MnCetakHasilLab24.setBackground(new java.awt.Color(255, 255, 254));
+        MnCetakHasilLab24.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnCetakHasilLab24.setForeground(new java.awt.Color(50, 50, 50));
+        MnCetakHasilLab24.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnCetakHasilLab24.setText("Cetak Hasil");
+        MnCetakHasilLab24.setToolTipText("");
+        MnCetakHasilLab24.setName("MnCetakHasilLab24"); // NOI18N
+        MnCetakHasilLab24.setPreferredSize(new java.awt.Dimension(100, 26));
+        MnCetakHasilLab24.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnCetakHasilLab6ActionPerformed(evt);
+            }
+        });
+        jPopupMenu1.add(MnCetakHasilLab24);
 
         MnCetakLab.setBackground(new java.awt.Color(250, 255, 245));
         MnCetakLab.setForeground(new java.awt.Color(50, 50, 50));
@@ -2761,7 +2778,7 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                 System.out.println(ex);
             }            
         }
-        this.setCursor(Cursor.getDefaultCursor());
+        this.setCursor(Cursor.getDefaultCursor()); 
     }//GEN-LAST:event_MnCetakHasilLab5ActionPerformed
 
     private void MnCetakHasilLab6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnCetakHasilLab6ActionPerformed
@@ -6073,6 +6090,7 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     private javax.swing.JMenuItem MnCetakHasilLab21;
     private javax.swing.JMenuItem MnCetakHasilLab22;
     private javax.swing.JMenuItem MnCetakHasilLab23;
+    private javax.swing.JMenuItem MnCetakHasilLab24;
     private javax.swing.JMenuItem MnCetakHasilLab3;
     private javax.swing.JMenuItem MnCetakHasilLab4;
     private javax.swing.JMenuItem MnCetakHasilLab5;
@@ -6127,7 +6145,7 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
 
     private void tampil() {
         try {
-            Valid.tabelKosong(tabMode);  
+            Valid.tabelKosong(tabMode); 
             if(NoRawat.getText().equals("")&&kdmem.getText().equals("")&&kdptg.getText().equals("")&&TCari.getText().equals("")){
                 ps=koneksi.prepareStatement(
                     "select periksa_lab.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,petugas.nama,periksa_lab.tgl_periksa,periksa_lab.jam,"+
@@ -6707,6 +6725,13 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         if(tbDokter.getSelectedRow()!= -1){
             Kd2.setText(tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString());
         }
+    }
+    
+    public void setNoRm(String norm,String nama,String tanggal) {
+        kdmem.setText(norm);
+        nmmem.setText(nama);
+        Tgl1.setSelectedItem(tanggal);
+        runBackground(() -> tampil());
     }
     
     public void isCek(){
