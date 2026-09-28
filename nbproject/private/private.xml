@@ -23,8 +23,12 @@
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/inventory/DlgCariObat.java</file>
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/inventory/DlgCariObat2.java</file>
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/permintaan/DlgPermintaanKonsultasiPerawat.java</file>
+            <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/simrskhanza/DlgRawatInap.java</file>
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/inventory/DlgCariReturBeli.java</file>
+            <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/fungsi/WarnaTable.java</file>
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/permintaan/DlgCariPermintaanLabPA.java</file>
+            <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/fungsi/WarnaTableRanap.java</file>
+            <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/fungsi/WarnaTableRajal.java</file>
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/simrskhanza/frmUtama.java</file>
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/simrskhanza/DlgCariPeriksaLab.java</file>
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/surat/SuratPersetujuanPenolakanTindakan.java</file>
@@ -35,6 +39,7 @@
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/inventory/DlgCariReturJual.java</file>
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/rekammedis/RMTriaseIGD.java</file>
             <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/simrskhanza/DlgKasirRalan.java</file>
+            <file>file:/D:/apk/Khanza2025/SIMRS-Khanza/src/fungsi/WarnaTableKasirRalan.java</file>
         </group>
     </open-files>
 </project-private>

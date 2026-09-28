@@ -486,7 +486,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
         StatusDiagnosa2 = new widget.TextBox();
         StatusDiagnosa3 = new widget.TextBox();
         internalFrame1 = new widget.InternalFrame();
-        TabRawat = new javax.swing.JTabbedPane();
+        TabRawat = new widget.TabPane();
         internalFrame2 = new widget.InternalFrame();
         Scroll1 = new widget.ScrollPane();
         FormInput = new widget.PanelBiasa();
@@ -3467,7 +3467,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                     nameNode = root.path("metaData");
                     if(nameNode.path("message").asText().equals("OK")){
                         response = mapper.readTree(api.Decrypt(root.path("response").asText(),utc));
-                        if(response.path("ketAktif").asText().equals("AKTIF")){
+                        if(response.path("ketAktif").asText().startsWith("AKTIF")){
                             TPasien.setText(response.path("nama").asText());
                             TglLahir.setText(response.path("tglLahir").asText());
                             JK.setText(response.path("sex").asText().replaceAll("L","Laki-Laki").replaceAll("P","Perempuan"));
@@ -4438,7 +4438,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
                         nameNode = root.path("metaData");
                         if(nameNode.path("message").asText().equals("OK")){
                             response = mapper.readTree(api.Decrypt(root.path("response").asText(),utc));
-                            if(response.path("ketAktif").asText().equals("AKTIF")){
+                            if(response.path("ketAktif").asText().startsWith("AKTIF")){
                                 TPasien.setText(response.path("nama").asText());
                                 TglLahir.setText(response.path("tglLahir").asText());
                                 JK.setText(response.path("sex").asText().replaceAll("L","Laki-Laki").replaceAll("P","Perempuan"));
@@ -6232,7 +6232,7 @@ public final class PCareDataPendaftaran extends javax.swing.JDialog {
     private widget.TextBox TNoRw;
     private widget.TextBox TPasien;
     private widget.TextBox TSuhu;
-    private javax.swing.JTabbedPane TabRawat;
+    private widget.TabPane TabRawat;
     private widget.Tanggal TanggalDaftar;
     private widget.Tanggal TanggalEstRujuk;
     private widget.Tanggal TanggalKunjungan;
