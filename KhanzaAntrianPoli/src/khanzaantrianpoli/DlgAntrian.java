@@ -388,7 +388,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         labelantri1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "No.Antrian :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
         labelantri1.setForeground(new java.awt.Color(0, 0, 0));
         labelantri1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        labelantri1.setText("000");
+        labelantri1.setText("001");
         labelantri1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         labelantri1.setFont(new java.awt.Font("Serif", 1, 100)); // NOI18N
         labelantri1.setName("labelantri1"); // NOI18N
@@ -433,7 +433,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         labelantri2.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "No.Antrian :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
         labelantri2.setForeground(new java.awt.Color(0, 0, 0));
         labelantri2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        labelantri2.setText("000");
+        labelantri2.setText("001");
         labelantri2.setToolTipText("");
         labelantri2.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         labelantri2.setFont(new java.awt.Font("Serif", 1, 100)); // NOI18N
@@ -479,7 +479,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         labelantri3.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "No.Antrian :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
         labelantri3.setForeground(new java.awt.Color(0, 0, 0));
         labelantri3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        labelantri3.setText("000");
+        labelantri3.setText("001");
         labelantri3.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         labelantri3.setFont(new java.awt.Font("Serif", 1, 100)); // NOI18N
         labelantri3.setName("labelantri3"); // NOI18N
@@ -524,7 +524,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         labelantri4.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "No.Antrian :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
         labelantri4.setForeground(new java.awt.Color(0, 0, 0));
         labelantri4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        labelantri4.setText("000");
+        labelantri4.setText("001");
         labelantri4.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         labelantri4.setFont(new java.awt.Font("Serif", 1, 100)); // NOI18N
         labelantri4.setName("labelantri4"); // NOI18N
@@ -559,7 +559,6 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         form4.add(jPanel9, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(form4);
-        form4.getAccessibleContext().setAccessibleName(" Antrian Pasien 4");
 
         form5.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(100, 200, 100)), " Antrian Pasien 5", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif", 0, 38), new java.awt.Color(50, 100, 50))); // NOI18N
         form5.setName("form5"); // NOI18N
@@ -571,7 +570,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         labelantri5.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "No.Antrian :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
         labelantri5.setForeground(new java.awt.Color(0, 0, 0));
         labelantri5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        labelantri5.setText("000");
+        labelantri5.setText("001");
         labelantri5.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         labelantri5.setFont(new java.awt.Font("Serif", 1, 100)); // NOI18N
         labelantri5.setName("labelantri5"); // NOI18N
@@ -606,7 +605,6 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         form5.add(jPanel10, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(form5);
-        form5.getAccessibleContext().setAccessibleName(" Antrian Pasien 5");
 
         form6.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(100, 200, 100)), " Antrian Pasien 6", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif", 0, 38), new java.awt.Color(50, 100, 50))); // NOI18N
         form6.setName("form6"); // NOI18N
@@ -618,7 +616,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         labelantri6.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "No.Antrian :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
         labelantri6.setForeground(new java.awt.Color(0, 0, 0));
         labelantri6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        labelantri6.setText("000");
+        labelantri6.setText("001");
         labelantri6.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         labelantri6.setFont(new java.awt.Font("Serif", 1, 100)); // NOI18N
         labelantri6.setName("labelantri6"); // NOI18N
@@ -653,7 +651,6 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         form6.add(jPanel11, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(form6);
-        form6.getAccessibleContext().setAccessibleName(" Antrian Pasien 6");
 
         DlgDisplay.getContentPane().add(jPanel5, java.awt.BorderLayout.CENTER);
 
@@ -1661,7 +1658,6 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         jPanel14.add(panelisi13, java.awt.BorderLayout.PAGE_END);
 
         jPanel1.add(jPanel14);
-        jPanel14.getAccessibleContext().setAccessibleName(".: Antrian Pasien 6 :");
 
         internalFrame1.add(jPanel1, java.awt.BorderLayout.CENTER);
 

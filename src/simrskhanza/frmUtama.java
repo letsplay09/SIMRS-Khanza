@@ -519,6 +519,7 @@ import bridging.SatuSehatMapingVaksin;
 import bridging.SatuSehatKirimAllergyIntollerance;
 import bridging.SatuSehatReferensiPasien;
 import bridging.SatuSehatReferensiPraktisi;
+import bridging.SatuSehatKirimEpisodeOfCare;
 import bridging.SmartKlaimBPJSKirimFHIR;
 import bridging.SmartKlaimBPJSMappingPenyakit;
 import bridging.SmartKlaimBPJSMappingProsedur;
@@ -16511,14 +16512,12 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
     
     private void btnPerawatanPasienCoronaActionPerformed(java.awt.event.ActionEvent evt) {
         isTutup();
-        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        INACBGPerawatanCorona form=new INACBGPerawatanCorona(this,false);
-        form.isCek();
-        form.tampil();
-        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
-        form.setLocationRelativeTo(PanelUtama);
-        form.setVisible(true);
         DlgHome.dispose();
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        SatuSehatKirimEpisodeOfCare aplikasi=new SatuSehatKirimEpisodeOfCare(this,false);
+        aplikasi.setSize(PanelUtama.getWidth(), PanelUtama.getHeight());
+        aplikasi.setLocationRelativeTo(PanelUtama);
+        aplikasi.setVisible(true);
         this.setCursor(Cursor.getDefaultCursor());
     }
     
@@ -20003,7 +20002,8 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         isTutup();
         DlgHome.dispose();
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        SatuSehatKirimAllergyIntollerance aplikasi=new SatuSehatKirimAllergyIntollerance(this,false);
+//        SatuSehatKirimAllergyIntollerance aplikasi=new SatuSehatKirimAllergyIntollerance(this,false);
+        SatuSehatMapingVaksin aplikasi=new SatuSehatMapingVaksin(this,false);
         aplikasi.isCek();
         aplikasi.setSize(PanelUtama.getWidth(), PanelUtama.getHeight());
         aplikasi.setLocationRelativeTo(PanelUtama);
@@ -46472,8 +46472,8 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         btnDiagnosaPasienCorona.addActionListener(this::btnDiagnosaPasienCoronaActionPerformed);
         
         btnPerawatanPasienCorona = new widget.ButtonBig();
-        btnPerawatanPasienCorona.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/iconfinder_Night-sleep-sleeping-health_5994844.png"))); 
-        btnPerawatanPasienCorona.setText("Perawatan Pasien Corona");
+        btnPerawatanPasienCorona.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/satusehat.png")));
+        btnPerawatanPasienCorona.setText("Episode Of Care Satu Sehat");
         btnPerawatanPasienCorona.setIconTextGap(0);
         btnPerawatanPasienCorona.setName("btnPerawatanPasienCorona"); 
         btnPerawatanPasienCorona.setPreferredSize(new java.awt.Dimension(200, 90));
@@ -48881,7 +48881,7 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         
         btnMappingVaksinSatuSehat = new widget.ButtonBig();
         btnMappingVaksinSatuSehat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/satusehat.png")));
-        btnMappingVaksinSatuSehat.setText("Kirim Alergi Satu Sehat");
+        btnMappingVaksinSatuSehat.setText("Mapping Vaksin Satu Sehat");
         btnMappingVaksinSatuSehat.setIconTextGap(0);
         btnMappingVaksinSatuSehat.setName("btnMappingVaksinSatuSehat"); 
         btnMappingVaksinSatuSehat.setPreferredSize(new java.awt.Dimension(200, 90));

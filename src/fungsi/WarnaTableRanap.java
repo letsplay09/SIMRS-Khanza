@@ -21,15 +21,15 @@ public class WarnaTableRanap extends DefaultTableCellRenderer {
         if (row % 2 == 1){
             component.setBackground(new Color(255,244,244));
             component.setForeground(new Color(50,50,50));
-            if(table.getValueAt(row,21).toString().toLowerCase().trim().contains("-verif")){
-                component.setBackground(new Color(219, 235, 219));
+            if(table.getValueAt(row,21).toString().toLowerCase().trim().contains("sudah diverifikasi")){
+                component.setBackground(new Color(220, 222, 245));
                 component.setForeground(new Color(50,50,50));
             }
         }else{
             component.setBackground(new Color(255,255,255));
             component.setForeground(new Color(50,50,50));
-            if(table.getValueAt(row,21).toString().toLowerCase().trim().contains("-verif")){
-                component.setBackground(new Color(229, 248, 229));
+            if(table.getValueAt(row,21).toString().toLowerCase().trim().contains("sudah diverifikasi")){
+                component.setBackground(new Color(200, 202, 225));
                 component.setForeground(new Color(50,50,50));
             }
         } 

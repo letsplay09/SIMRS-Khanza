@@ -11274,7 +11274,8 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
                     formLab.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
                     formLab.setLocationRelativeTo(internalFrame1);
                     formLab.setVisible(true);
-                    formLab.TCari.setText(TNoRMCari.getText());  
+                    formLab.setNoRawat(TNoRwCari.getText(),"01-01-2025");
+                    this.setCursor(Cursor.getDefaultCursor());
 
                 }
             }
@@ -11289,12 +11290,13 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
                     formRad.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
                     formRad.setLocationRelativeTo(internalFrame1);
                     formRad.setVisible(true);
-                    formRad.TCari.setText(TNoRMCari.getText());  
+                    formRad.setNoRawat(TNoRwCari.getText(),"01-01-2025");
+                    this.setCursor(Cursor.getDefaultCursor());  
 
                 }
             }
             
-        
+             
             // resume           
             if(tbKasirRalan.getSelectedRow()!= -1){
                 variabel="Atas Persetujuan Dokter";

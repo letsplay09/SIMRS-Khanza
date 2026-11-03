@@ -35,11 +35,11 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
     private final Connection koneksi=koneksiDB.condb();
     private final Dimension screen=Toolkit.getDefaultToolkit().getScreenSize();   
     private static final Properties prop = new Properties();
-    private String antri="0",loket="0",nol_detik,detik;
+    private String antri="0",loket="0", nm_poli="0", antrian="0", nm_pasien="0", nm_dokter="0", nm_lama="-" ,nol_detik,detik;
     private PreparedStatement pshapus,pssimpan,pscari;
     private ResultSet rs;
     private BackgroundMusic music;
-    private int nilai_detik;
+    private int nilai_detik, panggil = 1, panel = 1;
     private String[] urut={"","./suara/satu.mp3","./suara/dua.mp3","./suara/tiga.mp3","./suara/empat.mp3",
                        "./suara/lima.mp3","./suara/enam.mp3","./suara/tujuh.mp3","./suara/delapan.mp3",
                        "./suara/sembilan.mp3","./suara/sepuluh.mp3","./suara/sebelas.mp3"};
@@ -77,13 +77,16 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
     private void initComponents() {
 
         DlgDisplay = new javax.swing.JDialog();
-        internalFrame5 = new widget.InternalFrame();
-        paneliklan = new usu.widget.glass.PanelGlass();
-        panelruntext = new javax.swing.JPanel();
-        labelruntext = new widget.Label();
         form1 = new widget.InternalFrame();
+        labelPoli1 = new widget.Label();
         labelantri1 = new widget.Label();
-        labelLoket = new widget.Label();
+        labelPasien1 = new widget.Label();
+        labelDokter1 = new widget.Label();
+        form5 = new widget.InternalFrame();
+        labelPoli2 = new widget.Label();
+        labelantri2 = new widget.Label();
+        labelPasien2 = new widget.Label();
+        labelDokter2 = new widget.Label();
         internalFrame1 = new widget.InternalFrame();
         panelisi1 = new widget.panelisi();
         BtnDisplay = new widget.Button();
@@ -100,69 +103,109 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         DlgDisplay.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         DlgDisplay.setModalExclusionType(java.awt.Dialog.ModalExclusionType.APPLICATION_EXCLUDE);
         DlgDisplay.setName("DlgDisplay"); // NOI18N
+        DlgDisplay.getContentPane().setLayout(new java.awt.GridLayout(1, 2));
 
-        internalFrame5.setBackground(new java.awt.Color(250, 255, 250));
-        internalFrame5.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(100, 200, 100)), "::[ Informasi ]::", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 32), new java.awt.Color(50, 100, 50))); // NOI18N
-        internalFrame5.setName("internalFrame5"); // NOI18N
-        internalFrame5.setPreferredSize(new java.awt.Dimension(500, 110));
-        internalFrame5.setWarnaBawah(new java.awt.Color(250, 255, 250));
-        internalFrame5.setLayout(new java.awt.BorderLayout());
-
-        paneliklan.setBackground(new java.awt.Color(250, 255, 250));
-        paneliklan.setBackgroundImage(new javax.swing.ImageIcon(getClass().getResource("/picture/coba.gif"))); // NOI18N
-        paneliklan.setBackgroundImageType(usu.widget.constan.BackgroundConstan.BACKGROUND_IMAGE_STRECT);
-        paneliklan.setPreferredSize(new java.awt.Dimension(200, 140));
-        paneliklan.setRound(false);
-        paneliklan.setWarna(new java.awt.Color(250, 255, 250));
-        paneliklan.setLayout(null);
-        internalFrame5.add(paneliklan, java.awt.BorderLayout.CENTER);
-
-        panelruntext.setBackground(new java.awt.Color(250, 255, 250));
-        panelruntext.setName("panelruntext"); // NOI18N
-        panelruntext.setPreferredSize(new java.awt.Dimension(100, 100));
-        panelruntext.setLayout(new java.awt.BorderLayout());
-
-        labelruntext.setBackground(new java.awt.Color(250, 255, 250));
-        labelruntext.setForeground(new java.awt.Color(50, 100, 50));
-        labelruntext.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        labelruntext.setFont(new java.awt.Font("Tahoma", 0, 35)); // NOI18N
-        labelruntext.setName("labelruntext"); // NOI18N
-        labelruntext.setPreferredSize(new java.awt.Dimension(853, 50));
-        panelruntext.add(labelruntext, java.awt.BorderLayout.CENTER);
-
-        internalFrame5.add(panelruntext, java.awt.BorderLayout.PAGE_END);
-
-        DlgDisplay.getContentPane().add(internalFrame5, java.awt.BorderLayout.CENTER);
-
-        form1.setBackground(new java.awt.Color(250, 255, 250));
-        form1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(100, 200, 100)), " Antrian Registrasi", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 45), new java.awt.Color(50, 100, 50))); // NOI18N
+        form1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(100, 200, 100)), "RS BUDI ASIH", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif", 0, 38), new java.awt.Color(50, 100, 50))); // NOI18N
         form1.setName("form1"); // NOI18N
-        form1.setPreferredSize(new java.awt.Dimension(550, 150));
-        form1.setWarnaBawah(new java.awt.Color(250, 255, 250));
-        form1.setLayout(new java.awt.GridLayout(2, 0));
+        form1.setPreferredSize(new java.awt.Dimension(500, 110));
+        form1.setWarnaAtas(new java.awt.Color(255, 255, 255));
+        form1.setWarnaBawah(new java.awt.Color(102, 204, 255));
+        form1.setLayout(new java.awt.GridLayout(4, 0));
 
-        labelantri1.setBackground(new java.awt.Color(250, 255, 250));
-        labelantri1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "No.Antrian :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 32), new java.awt.Color(50, 100, 50))); // NOI18N
-        labelantri1.setForeground(new java.awt.Color(50, 100, 50));
+        labelPoli1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "Poliklinik :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
+        labelPoli1.setForeground(new java.awt.Color(0, 0, 0));
+        labelPoli1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        labelPoli1.setText("Poli");
+        labelPoli1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        labelPoli1.setFont(new java.awt.Font("Serif", 1, 100)); // NOI18N
+        labelPoli1.setName("labelPoli1"); // NOI18N
+        labelPoli1.setPreferredSize(new java.awt.Dimension(200, 50));
+        form1.add(labelPoli1);
+
+        labelantri1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "No.Antrian :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
+        labelantri1.setForeground(new java.awt.Color(0, 0, 0));
         labelantri1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        labelantri1.setText("1");
-        labelantri1.setFont(new java.awt.Font("Tahoma", 1, 200)); // NOI18N
+        labelantri1.setText("001");
+        labelantri1.setFont(new java.awt.Font("Serif", 1, 150)); // NOI18N
+        labelantri1.setMaximumSize(new java.awt.Dimension(176, 169));
+        labelantri1.setMinimumSize(new java.awt.Dimension(176, 169));
         labelantri1.setName("labelantri1"); // NOI18N
-        labelantri1.setPreferredSize(new java.awt.Dimension(300, 50));
+        labelantri1.setPreferredSize(new java.awt.Dimension(200, 50));
         form1.add(labelantri1);
 
-        labelLoket.setBackground(new java.awt.Color(250, 255, 250));
-        labelLoket.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "Loket :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 32), new java.awt.Color(50, 100, 50))); // NOI18N
-        labelLoket.setForeground(new java.awt.Color(50, 100, 50));
-        labelLoket.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        labelLoket.setText("1");
-        labelLoket.setFocusable(false);
-        labelLoket.setFont(new java.awt.Font("Tahoma", 1, 200)); // NOI18N
-        labelLoket.setName("labelLoket"); // NOI18N
-        labelLoket.setPreferredSize(new java.awt.Dimension(150, 50));
-        form1.add(labelLoket);
+        labelPasien1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "Pasien :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
+        labelPasien1.setForeground(new java.awt.Color(0, 0, 0));
+        labelPasien1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        labelPasien1.setText("Pasien 1");
+        labelPasien1.setFocusable(false);
+        labelPasien1.setFont(new java.awt.Font("Serif", 1, 40)); // NOI18N
+        labelPasien1.setName("labelPasien1"); // NOI18N
+        labelPasien1.setPreferredSize(new java.awt.Dimension(150, 40));
+        form1.add(labelPasien1);
 
-        DlgDisplay.getContentPane().add(form1, java.awt.BorderLayout.LINE_END);
+        labelDokter1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "Dokter :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
+        labelDokter1.setForeground(new java.awt.Color(0, 0, 0));
+        labelDokter1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        labelDokter1.setText("Dokter 1");
+        labelDokter1.setFocusable(false);
+        labelDokter1.setFont(new java.awt.Font("Serif", 1, 40)); // NOI18N
+        labelDokter1.setName("labelDokter1"); // NOI18N
+        labelDokter1.setPreferredSize(new java.awt.Dimension(150, 40));
+        form1.add(labelDokter1);
+
+        DlgDisplay.getContentPane().add(form1);
+
+        form5.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(100, 200, 100)), "RS BUDI ASIH", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif", 0, 38), new java.awt.Color(50, 100, 50))); // NOI18N
+        form5.setName("form5"); // NOI18N
+        form5.setPreferredSize(new java.awt.Dimension(500, 110));
+        form5.setWarnaAtas(new java.awt.Color(255, 255, 255));
+        form5.setWarnaBawah(new java.awt.Color(102, 204, 255));
+        form5.setLayout(new java.awt.GridLayout(4, 0));
+
+        labelPoli2.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "Poliklinik :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
+        labelPoli2.setForeground(new java.awt.Color(0, 0, 0));
+        labelPoli2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        labelPoli2.setText("Poli");
+        labelPoli2.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        labelPoli2.setFont(new java.awt.Font("Serif", 1, 100)); // NOI18N
+        labelPoli2.setName("labelPoli2"); // NOI18N
+        labelPoli2.setPreferredSize(new java.awt.Dimension(200, 50));
+        form5.add(labelPoli2);
+
+        labelantri2.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "No.Antrian :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
+        labelantri2.setForeground(new java.awt.Color(0, 0, 0));
+        labelantri2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        labelantri2.setText("001");
+        labelantri2.setFont(new java.awt.Font("Serif", 1, 150)); // NOI18N
+        labelantri2.setMaximumSize(new java.awt.Dimension(176, 169));
+        labelantri2.setMinimumSize(new java.awt.Dimension(176, 169));
+        labelantri2.setName("labelantri2"); // NOI18N
+        labelantri2.setPreferredSize(new java.awt.Dimension(200, 50));
+        form5.add(labelantri2);
+
+        labelPasien2.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "Pasien :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
+        labelPasien2.setForeground(new java.awt.Color(0, 0, 0));
+        labelPasien2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        labelPasien2.setText("Pasien 1");
+        labelPasien2.setFocusable(false);
+        labelPasien2.setFont(new java.awt.Font("Serif", 1, 40)); // NOI18N
+        labelPasien2.setName("labelPasien2"); // NOI18N
+        labelPasien2.setPreferredSize(new java.awt.Dimension(150, 40));
+        form5.add(labelPasien2);
+
+        labelDokter2.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 250, 150)), "Dokter :", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Serif", 0, 26), new java.awt.Color(50, 100, 50))); // NOI18N
+        labelDokter2.setForeground(new java.awt.Color(0, 0, 0));
+        labelDokter2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        labelDokter2.setText("Dokter 1");
+        labelDokter2.setFocusable(false);
+        labelDokter2.setFont(new java.awt.Font("Serif", 1, 40)); // NOI18N
+        labelDokter2.setName("labelDokter2"); // NOI18N
+        labelDokter2.setPreferredSize(new java.awt.Dimension(150, 40));
+        form5.add(labelDokter2);
+
+        DlgDisplay.getContentPane().add(form5);
+        form5.getAccessibleContext().setAccessibleName("RS BUDI ASIH\n");
+        form5.getAccessibleContext().setAccessibleDescription("");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setModalExclusionType(java.awt.Dialog.ModalExclusionType.APPLICATION_EXCLUDE);
@@ -233,7 +276,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
             }
         });
         panelisi5.add(BtnAntri1);
-        BtnAntri1.setBounds(20, 60, 100, 30);
+        BtnAntri1.setBounds(240, 60, 20, 20);
 
         BtnBatal1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/cross.png"))); // NOI18N
         BtnBatal1.setMnemonic('8');
@@ -248,7 +291,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
             }
         });
         panelisi5.add(BtnBatal1);
-        BtnBatal1.setBounds(130, 60, 100, 30);
+        BtnBatal1.setBounds(240, 80, 20, 20);
 
         label1.setText("Antrian :");
         label1.setName("label1"); // NOI18N
@@ -283,7 +326,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
             }
         });
         panelisi5.add(BtnBatal2);
-        BtnBatal2.setBounds(20, 100, 100, 30);
+        BtnBatal2.setBounds(30, 50, 140, 60);
 
         internalFrame1.add(panelisi5, java.awt.BorderLayout.CENTER);
 
@@ -354,7 +397,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
 
     private void BtnBatal2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnBatal2ActionPerformed
         try {
-            pshapus=koneksi.prepareStatement("delete from antriloket");
+            pshapus=koneksi.prepareStatement("delete from antripoli2");
             try {
                 pshapus.executeUpdate();
             } catch (Exception e) {
@@ -400,37 +443,40 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
     private javax.swing.JDialog DlgDisplay;
     private widget.ComboBox cmbloket;
     private widget.InternalFrame form1;
+    private widget.InternalFrame form5;
     private widget.InternalFrame internalFrame1;
-    private widget.InternalFrame internalFrame5;
     private widget.Label label1;
     private widget.Label label2;
-    private widget.Label labelLoket;
+    private widget.Label labelDokter1;
+    private widget.Label labelDokter2;
+    private widget.Label labelPasien1;
+    private widget.Label labelPasien2;
+    private widget.Label labelPoli1;
+    private widget.Label labelPoli2;
     private widget.Label labelantri1;
-    private widget.Label labelruntext;
-    private usu.widget.glass.PanelGlass paneliklan;
+    private widget.Label labelantri2;
     private widget.panelisi panelisi1;
     private widget.panelisi panelisi5;
-    private javax.swing.JPanel panelruntext;
     // End of variables declaration//GEN-END:variables
     
     
     @Override
     public void actionPerformed(ActionEvent e) {
-        paneliklan.repaint();
-        String oldText = labelruntext.getText();
-        String newText = oldText.substring(1) + oldText.substring(0, 1);
-        labelruntext.setText( newText );
+//        paneliklan.repaint();
+//        String oldText = labelruntext.getText();
+//        String newText = oldText.substring(1) + oldText.substring(0, 1);
+//        labelruntext.setText( newText );
     }
     
     private  void isTampil(){
         try{
             ResultSet rs=koneksi.createStatement().executeQuery("select teks, aktifkan, gambar from runtext");
             while(rs.next()){
-                labelruntext.setText(rs.getString(1));
-                if(rs.getString(2).equals("Yes")){
-                    Blob blob = rs.getBlob(3);
-                    paneliklan.setBackgroundImage(new javax.swing.ImageIcon(blob.getBytes(1, (int) (blob.length()))));                    
-                }
+//                labelruntext.setText(rs.getString(1));
+//                if(rs.getString(2).equals("Yes")){
+//                    Blob blob = rs.getBlob(3);
+//                    paneliklan.setBackgroundImage(new javax.swing.ImageIcon(blob.getBytes(1, (int) (blob.length()))));                    
+//                }
             }
         }catch(SQLException e){
             System.out.println(e+"Error : Silahkan Set Aplikasi");
@@ -520,13 +566,19 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
                 if(detik.equals("05")||detik.equals("10")||detik.equals("15")||detik.equals("20")||detik.equals("25")||detik.equals("30")||detik.equals("35")||detik.equals("40")||detik.equals("45")||detik.equals("50")||detik.equals("55")||detik.equals("00")){                    
                     antri="";
                     loket="";
+                    nm_poli="";
+                    antrian="";
+                    nm_pasien="";
+                    nm_dokter="";
                     try {
-                        pscari=koneksi.prepareStatement("select antrian,loket from antriloket");
+                        pscari=koneksi.prepareStatement("select nm_poli, antrian, nm_dokter, nm_pasien from antripoli2");
                         try {
                             rs=pscari.executeQuery();
                             if(rs.next()){
+                                nm_poli=rs.getString("nm_poli");
                                 antri=rs.getString("antrian");
-                                loket=rs.getString("loket");
+                                nm_dokter=rs.getString("nm_dokter");
+                                nm_pasien=rs.getString("nm_pasien");
                             }
                         } catch (Exception z) {
                             System.out.println("Notif : "+z);
@@ -542,9 +594,24 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
                         System.out.println(ez);
                     }
                     if(!antri.equals("")){
-                        Antrian.setText(antri);                    
-                        labelLoket.setText(loket);
-                        labelantri1.setText(antri);
+                        Antrian.setText(antri);    
+                        if(!nm_pasien.equals(nm_lama)){
+                            panel++;
+                            panggil=1;
+                            nm_lama = nm_pasien;
+                        }
+                        if(panel % 2 == 0) {
+                            labelPoli2.setText(nm_poli);
+                            labelantri2.setText(antri);
+                            labelDokter2.setText(nm_dokter);
+                            labelPasien2.setText(nm_pasien);
+                        }else{
+                            labelPoli1.setText(nm_poli);
+                            labelantri1.setText(antri);
+                            labelDokter1.setText(nm_dokter);
+                            labelPasien1.setText(nm_pasien);
+                        }
+                        
                         if(prop.getProperty("ANTRIAN").equals("player")){
                             try {
                                 music=new BackgroundMusic("./suara/nomor-urut.mp3");
@@ -552,9 +619,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
                                 Thread.sleep(1500);
                                 panggil(Integer.parseInt(antri));
                                 music=new BackgroundMusic("./suara/loket.mp3");
-                                music.start();
-                                Thread.sleep(1500);
-                                panggil(Integer.parseInt(loket));
+                                panggilpoli(nm_poli.toUpperCase());
                             } catch (InterruptedException ex) {
                                System.out.println(e);
                             }
@@ -570,4 +635,90 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         new Timer(1000, taskPerformer).start();
     }
 
+    private void panggilpoli(String poli){
+        if(panggil < 3 ){
+            panggil++;
+        }else{
+            try {
+                pshapus=koneksi.prepareStatement("delete from antripoli2");
+                try {
+                    pshapus.executeUpdate();
+                } catch (Exception e) {
+                    System.out.println("Notif : "+e);
+                } finally{
+                    if(pshapus!=null){
+                        pshapus.close();
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println(e);
+            }  
+            panggil=1;
+        }
+        System.out.println(poli);
+        if(poli.equals("JANTUNG")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-JANTUNG.mp3");
+                bm.start();
+                Thread.sleep(3000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }else if (poli.equals("ANAK")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-ANAK.mp3");
+                bm.start();
+                Thread.sleep(3000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }else if (poli.equals("BEDAH")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-BEDAH.mp3");
+                bm.start();
+                Thread.sleep(3000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }else if (poli.equals("DALAM")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-DALAM.mp3");
+                bm.start();
+                Thread.sleep(3000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }else if (poli.equals("KANDUNGAN")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-KANDUNGAN.mp3");
+                bm.start();
+                Thread.sleep(3000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }else if (poli.equals("PARU")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-PARU.mp3");
+                bm.start();
+                Thread.sleep(3000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }else if (poli.equals("SARAF")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-SARAF.mp3");
+                bm.start();
+                Thread.sleep(3000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }
+    }
 }

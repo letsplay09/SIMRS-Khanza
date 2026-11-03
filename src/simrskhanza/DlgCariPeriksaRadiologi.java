@@ -2573,6 +2573,12 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         runBackground(() -> tampil());
     }
     
+    public void setNoRawat(String norw,String tanggal) {
+        NoRawat.setText(norw);
+        Tgl1.setSelectedItem(tanggal);
+        runBackground(() -> tampil());
+    } 
+    
     public void isCek(){
         MnCetakNota.setEnabled(akses.getperiksa_radiologi());
         BtnHapus.setEnabled(akses.getperiksa_radiologi());

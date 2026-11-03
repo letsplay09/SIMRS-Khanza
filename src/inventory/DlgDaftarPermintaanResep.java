@@ -1,5 +1,6 @@
 package inventory;
 import bridging.ApotekBPJSInputResepObat;
+import java.text.SimpleDateFormat;
 import bridging.BPJSDataSEP;
 import fungsi.BackgroundMusic;
 import fungsi.WarnaTable;
@@ -487,6 +488,7 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
         BtnPiutangObat = new widget.Button();
         BtnCatatanPasien = new widget.Button();
         BtnTelaahResep = new widget.Button();
+        BtnPenyerahanObat = new widget.Button();
         BtnResepAwal = new widget.Button();
         BtnResepLuar = new widget.Button();
         BtnKonselingFarmasi = new widget.Button();
@@ -529,10 +531,9 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
         panelisi2.add(jLabel20);
 
         DTPCari1.setForeground(new java.awt.Color(50, 70, 50));
-        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "03-06-2026" }));
+        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "17-10-2026" }));
         DTPCari1.setDisplayFormat("dd-MM-yyyy");
         DTPCari1.setName("DTPCari1"); // NOI18N
-        DTPCari1.setOpaque(false);
         DTPCari1.setPreferredSize(new java.awt.Dimension(90, 23));
         panelisi2.add(DTPCari1);
 
@@ -543,10 +544,9 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
         panelisi2.add(jLabel21);
 
         DTPCari2.setForeground(new java.awt.Color(50, 70, 50));
-        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "03-06-2026" }));
+        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "17-10-2026" }));
         DTPCari2.setDisplayFormat("dd-MM-yyyy");
         DTPCari2.setName("DTPCari2"); // NOI18N
-        DTPCari2.setOpaque(false);
         DTPCari2.setPreferredSize(new java.awt.Dimension(90, 23));
         panelisi2.add(DTPCari2);
 
@@ -756,7 +756,6 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
         internalFrame1.add(jPanel2, java.awt.BorderLayout.PAGE_END);
 
         TabPilihRawat.setBackground(new java.awt.Color(255, 255, 253));
-        TabPilihRawat.setForeground(new java.awt.Color(50, 50, 50));
         TabPilihRawat.setName("TabPilihRawat"); // NOI18N
         TabPilihRawat.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -769,7 +768,6 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
         internalFrame2.setLayout(new java.awt.BorderLayout());
 
         TabRawatJalan.setBackground(new java.awt.Color(255, 255, 253));
-        TabRawatJalan.setForeground(new java.awt.Color(50, 50, 50));
         TabRawatJalan.setName("TabRawatJalan"); // NOI18N
         TabRawatJalan.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -887,7 +885,6 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
         internalFrame3.setLayout(new java.awt.BorderLayout());
 
         TabRawatInap.setBackground(new java.awt.Color(255, 255, 253));
-        TabRawatInap.setForeground(new java.awt.Color(50, 50, 50));
         TabRawatInap.setName("TabRawatInap"); // NOI18N
         TabRawatInap.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -1204,7 +1201,7 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
         FormMenu.add(BtnCatatanPasien);
 
         BtnTelaahResep.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/item.png"))); // NOI18N
-        BtnTelaahResep.setText("Pengkajian Resep");
+        BtnTelaahResep.setText("Telaah Resep");
         BtnTelaahResep.setFocusPainted(false);
         BtnTelaahResep.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         BtnTelaahResep.setGlassColor(new java.awt.Color(255, 255, 255));
@@ -1219,6 +1216,25 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
             }
         });
         FormMenu.add(BtnTelaahResep);
+
+        BtnPenyerahanObat.setBackground(new java.awt.Color(255, 255, 255));
+        BtnPenyerahanObat.setForeground(new java.awt.Color(153, 0, 0));
+        BtnPenyerahanObat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/item.png"))); // NOI18N
+        BtnPenyerahanObat.setText("Penyerahan");
+        BtnPenyerahanObat.setFocusPainted(false);
+        BtnPenyerahanObat.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        BtnPenyerahanObat.setGlassColor(new java.awt.Color(255, 255, 255));
+        BtnPenyerahanObat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        BtnPenyerahanObat.setMargin(new java.awt.Insets(1, 1, 1, 1));
+        BtnPenyerahanObat.setName("BtnPenyerahanObat"); // NOI18N
+        BtnPenyerahanObat.setPreferredSize(new java.awt.Dimension(135, 23));
+        BtnPenyerahanObat.setRoundRect(false);
+        BtnPenyerahanObat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnPenyerahanObatActionPerformed(evt);
+            }
+        });
+        FormMenu.add(BtnPenyerahanObat);
 
         BtnResepAwal.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/item.png"))); // NOI18N
         BtnResepAwal.setText("Cetak Resep Awal");
@@ -3911,6 +3927,39 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
         }
     }//GEN-LAST:event_BtnCatatanPasienActionPerformed
 
+    private void BtnPenyerahanObatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPenyerahanObatActionPerformed
+        // TODO add your handling code here:
+        if(TabPilihRawat.getSelectedIndex()==0){
+            if(TabRawatJalan.getSelectedIndex()==0){
+                if(akses.getberi_obat()==true){
+                    if(tabMode.getRowCount()==0){
+                        JOptionPane.showMessageDialog(null,"Maaf, data sudah habis...!!!!");
+                        TCari.requestFocus();
+                    }else if(NoRawat.equals("")){
+                        JOptionPane.showMessageDialog(null,"Maaf, Silahkan pilih data resep dokter yang mau diserahkan..!!");
+                    }else{
+                        Date now = Calendar.getInstance().getTime();
+
+                        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
+                        SimpleDateFormat formatWaktu = new SimpleDateFormat("HH:mm:ss");
+
+                        Sequel.queryu("update resep_obat set tgl_penyerahan = '"+formatTanggal.format(now)+"', jam_penyerahan = '"+formatWaktu.format(now)+"' where `no_resep` = '"+NoResep+"'");
+                        pilihTab();
+                    }
+                }else{
+                    JOptionPane.showMessageDialog(null,"Maaf, Anda tidak punya hak akses untuk mengvalidasi...!!!!");
+                    TCari.requestFocus();
+                }
+            }else if(TabRawatJalan.getSelectedIndex()==1){
+                JOptionPane.showMessageDialog(null,"Maaf, silahkan buka Daftar Resep...!!!!");
+                TCari.requestFocus();
+            }
+        }else if(TabPilihRawat.getSelectedIndex()==1){
+            JOptionPane.showMessageDialog(null,"Maaf, Penyerahan resep hanya untuk rawat jalan..!!!!");
+            TCari.requestFocus();
+        }
+    }//GEN-LAST:event_BtnPenyerahanObatActionPerformed
+
     /**
     * @param args the command line arguments
     */
@@ -3939,6 +3988,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     private widget.Button BtnObat23HariBPJS;
     private widget.Button BtnPemberianObat;
     private widget.Button BtnPenyerahan;
+    private widget.Button BtnPenyerahanObat;
     private widget.Button BtnPiutangObat;
     private widget.Button BtnPrint;
     private widget.Button BtnRekap;

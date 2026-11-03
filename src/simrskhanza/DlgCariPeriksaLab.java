@@ -6798,7 +6798,13 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         nmmem.setText(nama);
         Tgl1.setSelectedItem(tanggal);
         runBackground(() -> tampil());
-    }
+    } 
+    
+    public void setNoRawat(String norw,String tanggal) {
+        NoRawat.setText(norw);
+        Tgl1.setSelectedItem(tanggal);
+        runBackground(() -> tampil());
+    } 
     
     public void isCek(){
         MnCetakHasilLab.setEnabled(akses.getperiksa_lab());

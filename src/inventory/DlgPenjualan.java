@@ -749,7 +749,7 @@ public class DlgPenjualan extends javax.swing.JDialog {
         panelisi5.add(BesarPPNObat);
         BesarPPNObat.setBounds(320, 10, 85, 23);
 
-        PersenppnObat.setText("11");
+        PersenppnObat.setText("0");
         PersenppnObat.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         PersenppnObat.setName("PersenppnObat"); // NOI18N
         PersenppnObat.setPreferredSize(new java.awt.Dimension(150, 23));
@@ -990,8 +990,6 @@ public class DlgPenjualan extends javax.swing.JDialog {
 
         TabRawat.setBackground(new java.awt.Color(255, 255, 253));
         TabRawat.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(241, 246, 236)));
-        TabRawat.setForeground(new java.awt.Color(50, 50, 50));
-        TabRawat.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         TabRawat.setName("TabRawat"); // NOI18N
         TabRawat.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -1416,7 +1414,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     ongkir=0;
                     ppnobat=0;
                     if(tampilkan_ppnobat_ralan.equals("Yes")){
-                        PersenppnObat.setText("11");
+                        PersenppnObat.setText("0");
                     }else{
                         PersenppnObat.setText("0");
                     }
