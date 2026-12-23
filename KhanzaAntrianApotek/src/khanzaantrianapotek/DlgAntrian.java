@@ -559,7 +559,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
                                 music=new BackgroundMusic("./suaraapotek/loket.mp3");
                                 music.start();
                                 Thread.sleep(2100);
-                                panggil(Integer.parseInt(loket));
+//                                panggil(Integer.parseInt(loket));
                             } catch (InterruptedException ex) {
                                System.out.println(e);
                             }

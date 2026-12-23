@@ -1,6 +1,10 @@
 package permintaan;
 
 import fungsi.WarnaTable;
+import fungsi.WarnaTableKonsul;
+import java.util.Date;
+import java.util.Calendar;
+import java.text.SimpleDateFormat;
 import fungsi.batasInput;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
@@ -125,7 +129,8 @@ public class DlgPermintaanKonsultasiPerawat extends javax.swing.JDialog {
                 column.setPreferredWidth(200);
             }
         }
-        tbObat.setDefaultRenderer(Object.class, new WarnaTable());
+//        tbObat.setDefaultRenderer(Object.class, new WarnaTable());
+        tbObat.setDefaultRenderer(Object.class, new WarnaTableKonsul());
 
         NoRw.setDocument(new batasInput((byte)17).getKata(NoRw));
         NoPermintaan.setDocument(new batasInput((byte)20).getKata(NoPermintaan));
@@ -180,6 +185,7 @@ public class DlgPermintaanKonsultasiPerawat extends javax.swing.JDialog {
         BtnCloseIn = new widget.Button();
         jLabel19 = new widget.Label();
         BtnSimpanJawaban = new widget.Button();
+        BtnValidasi = new widget.Button();
         BtnBatalJawaban = new widget.Button();
         NoPermintaanJawaban = new widget.TextBox();
         label1 = new widget.Label();
@@ -311,7 +317,25 @@ public class DlgPermintaanKonsultasiPerawat extends javax.swing.JDialog {
             }
         });
         internalFrame2.add(BtnSimpanJawaban);
-        BtnSimpanJawaban.setBounds(14, 195, 100, 30);
+        BtnSimpanJawaban.setBounds(20, 200, 100, 30);
+
+        BtnValidasi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/checked.png"))); // NOI18N
+        BtnValidasi.setMnemonic('S');
+        BtnValidasi.setText("Validasi");
+        BtnValidasi.setToolTipText("Alt+S");
+        BtnValidasi.setName("BtnValidasi"); // NOI18N
+        BtnValidasi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnValidasiActionPerformed(evt);
+            }
+        });
+        BtnValidasi.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                BtnValidasiKeyPressed(evt);
+            }
+        });
+        internalFrame2.add(BtnValidasi);
+        BtnValidasi.setBounds(130, 200, 100, 30);
 
         BtnBatalJawaban.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Cancel-2-16x16.png"))); // NOI18N
         BtnBatalJawaban.setMnemonic('B');
@@ -329,7 +353,7 @@ public class DlgPermintaanKonsultasiPerawat extends javax.swing.JDialog {
             }
         });
         internalFrame2.add(BtnBatalJawaban);
-        BtnBatalJawaban.setBounds(117, 195, 100, 30);
+        BtnBatalJawaban.setBounds(240, 200, 100, 30);
 
         NoPermintaanJawaban.setEditable(false);
         NoPermintaanJawaban.setName("NoPermintaanJawaban"); // NOI18N
@@ -342,10 +366,9 @@ public class DlgPermintaanKonsultasiPerawat extends javax.swing.JDialog {
         label1.setBounds(210, 20, 55, 23);
 
         TanggalJawab.setForeground(new java.awt.Color(50, 70, 50));
-        TanggalJawab.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "29-04-2026 17:59:09" }));
+        TanggalJawab.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-12-2026 08:53:12" }));
         TanggalJawab.setDisplayFormat("dd-MM-yyyy HH:mm:ss");
         TanggalJawab.setName("TanggalJawab"); // NOI18N
-        TanggalJawab.setOpaque(false);
         TanggalJawab.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
                 TanggalJawabKeyPressed(evt);
@@ -665,10 +688,9 @@ public class DlgPermintaanKonsultasiPerawat extends javax.swing.JDialog {
         R2.setPreferredSize(new java.awt.Dimension(170, 23));
         panelCari.add(R2);
 
-        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "29-04-2026" }));
+        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-12-2026" }));
         DTPCari1.setDisplayFormat("dd-MM-yyyy");
         DTPCari1.setName("DTPCari1"); // NOI18N
-        DTPCari1.setOpaque(false);
         DTPCari1.setPreferredSize(new java.awt.Dimension(90, 23));
         DTPCari1.addItemListener(new java.awt.event.ItemListener() {
             public void itemStateChanged(java.awt.event.ItemEvent evt) {
@@ -683,10 +705,9 @@ public class DlgPermintaanKonsultasiPerawat extends javax.swing.JDialog {
         jLabel25.setPreferredSize(new java.awt.Dimension(30, 23));
         panelCari.add(jLabel25);
 
-        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "29-04-2026" }));
+        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-12-2026" }));
         DTPCari2.setDisplayFormat("dd-MM-yyyy");
         DTPCari2.setName("DTPCari2"); // NOI18N
-        DTPCari2.setOpaque(false);
         DTPCari2.setPreferredSize(new java.awt.Dimension(90, 23));
         DTPCari2.addItemListener(new java.awt.event.ItemListener() {
             public void itemStateChanged(java.awt.event.ItemEvent evt) {
@@ -773,10 +794,9 @@ public class DlgPermintaanKonsultasiPerawat extends javax.swing.JDialog {
         NoPermintaan.setBounds(92, 40, 120, 23);
 
         TanggalPermintaan.setForeground(new java.awt.Color(50, 70, 50));
-        TanggalPermintaan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "29-04-2026 17:59:09" }));
+        TanggalPermintaan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-12-2026 08:53:12" }));
         TanggalPermintaan.setDisplayFormat("dd-MM-yyyy HH:mm:ss");
         TanggalPermintaan.setName("TanggalPermintaan"); // NOI18N
-        TanggalPermintaan.setOpaque(false);
         TanggalPermintaan.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
                 TanggalPermintaanKeyPressed(evt);
@@ -1705,6 +1725,28 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
         Valid.pindah2(evt,Instruksi,BtnSimpanJawaban);
     }//GEN-LAST:event_RencanaKeyPressed
 
+    private void BtnValidasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnValidasiActionPerformed
+        Date now = Calendar.getInstance().getTime();
+
+        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat formatWaktu = new SimpleDateFormat("HH:mm:ss");
+
+        if(akses.getkode().equals("Admin Utama")){
+            JOptionPane.showMessageDialog(null,"Hanya bisa diganti oleh Dokter yang bersangkutan..!!");
+        }else if(tbObat.getValueAt(tbObat.getSelectedRow(),20).toString().contains("Validasi")){
+           JOptionPane.showMessageDialog(null,"Sudah Divalidasi");
+        }else if(tbObat.getValueAt(tbObat.getSelectedRow(),11).toString().equals(akses.getkode())){
+            String validasi = tbObat.getValueAt(tbObat.getSelectedRow(),20) + "\nValidasi: " + formatTanggal.format(now) + " " + formatWaktu.format(now) +" Oleh: "+ Sequel.CariPegawai(akses.getkode());
+            Sequel.queryu("update jawaban_konsultasi_perawat set rencana = '"+validasi+"' where `no_permintaan` = '"+NoPermintaanJawaban.getText()+"'");
+            runBackground(() ->tampil());
+            WindowInput.dispose();
+        }
+    }//GEN-LAST:event_BtnValidasiActionPerformed
+
+    private void BtnValidasiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnValidasiKeyPressed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_BtnValidasiKeyPressed
+
     /**
     * @param args the command line arguments
     */
@@ -1740,6 +1782,7 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
     private widget.Button BtnRiwayatPasien;
     private widget.Button BtnSimpan;
     private widget.Button BtnSimpanJawaban;
+    private widget.Button BtnValidasi;
     private widget.CekBox ChkAccor;
     private widget.CekBox ChkInput;
     private widget.Tanggal DTPCari1;

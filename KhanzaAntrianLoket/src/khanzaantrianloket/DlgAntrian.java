@@ -108,7 +108,6 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         form1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(100, 200, 100)), "RS BUDI ASIH", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif", 0, 38), new java.awt.Color(50, 100, 50))); // NOI18N
         form1.setName("form1"); // NOI18N
         form1.setPreferredSize(new java.awt.Dimension(500, 110));
-        form1.setWarnaAtas(new java.awt.Color(255, 255, 255));
         form1.setWarnaBawah(new java.awt.Color(102, 204, 255));
         form1.setLayout(new java.awt.GridLayout(4, 0));
 
@@ -158,7 +157,6 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         form5.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(100, 200, 100)), "RS BUDI ASIH", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif", 0, 38), new java.awt.Color(50, 100, 50))); // NOI18N
         form5.setName("form5"); // NOI18N
         form5.setPreferredSize(new java.awt.Dimension(500, 110));
-        form5.setWarnaAtas(new java.awt.Color(255, 255, 255));
         form5.setWarnaBawah(new java.awt.Color(102, 204, 255));
         form5.setLayout(new java.awt.GridLayout(4, 0));
 
@@ -619,7 +617,7 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
                                 Thread.sleep(1500);
                                 panggil(Integer.parseInt(antri));
                                 music=new BackgroundMusic("./suara/loket.mp3");
-                                panggilpoli(nm_poli.toUpperCase());
+                                panggilpoli(nm_poli.toUpperCase(), nm_dokter.toLowerCase());
                             } catch (InterruptedException ex) {
                                System.out.println(e);
                             }
@@ -635,8 +633,8 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         new Timer(1000, taskPerformer).start();
     }
 
-    private void panggilpoli(String poli){
-        if(panggil < 3 ){
+    private void panggilpoli(String poli, String dokter){
+        if(panggil < 2 ){
             panggil++;
         }else{
             try {
@@ -655,66 +653,93 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
             }  
             panggil=1;
         }
-        System.out.println(poli);
-        if(poli.equals("JANTUNG")){
+        System.out.println(poli);        
+        if(dokter.contains("dedi")){
             try {
-                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-JANTUNG.mp3");
+                BackgroundMusic bm = new BackgroundMusic("./suara/drdedi.mp3");
                 bm.start();
-                Thread.sleep(3000);
+                Thread.sleep(5000);
                 bm.stop();
             } catch (InterruptedException ex) {
                 System.out.println(ex);
             }
-        }else if (poli.equals("ANAK")){
+        }else if(dokter.contains("agus")){
             try {
-                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-ANAK.mp3");
+                BackgroundMusic bm = new BackgroundMusic("./suara/dragus.mp3");
                 bm.start();
-                Thread.sleep(3000);
+                Thread.sleep(5000);
                 bm.stop();
             } catch (InterruptedException ex) {
                 System.out.println(ex);
             }
-        }else if (poli.equals("BEDAH")){
+        }else if(dokter.contains("dana")){
             try {
-                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-BEDAH.mp3");
+                BackgroundMusic bm = new BackgroundMusic("./suara/drdana.mp3");
                 bm.start();
-                Thread.sleep(3000);
+                Thread.sleep(5000);
                 bm.stop();
             } catch (InterruptedException ex) {
                 System.out.println(ex);
             }
-        }else if (poli.equals("DALAM")){
+        }else if(dokter.contains("joko")){
             try {
-                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-DALAM.mp3");
+                BackgroundMusic bm = new BackgroundMusic("./suara/drjoko.mp3");
                 bm.start();
-                Thread.sleep(3000);
+                Thread.sleep(5000);
                 bm.stop();
             } catch (InterruptedException ex) {
                 System.out.println(ex);
             }
-        }else if (poli.equals("KANDUNGAN")){
+        }else if(dokter.contains("mia")){
             try {
-                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-KANDUNGAN.mp3");
+                BackgroundMusic bm = new BackgroundMusic("./suara/drmia.mp3");
                 bm.start();
-                Thread.sleep(3000);
+                Thread.sleep(5000);
                 bm.stop();
             } catch (InterruptedException ex) {
                 System.out.println(ex);
             }
-        }else if (poli.equals("PARU")){
+        }else if(dokter.contains("fajar")){
             try {
-                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-PARU.mp3");
+                BackgroundMusic bm = new BackgroundMusic("./suara/drfajar.mp3");
                 bm.start();
-                Thread.sleep(3000);
+                Thread.sleep(5000);
                 bm.stop();
             } catch (InterruptedException ex) {
                 System.out.println(ex);
             }
-        }else if (poli.equals("SARAF")){
+        }else if(dokter.contains("rina")){
             try {
-                BackgroundMusic bm = new BackgroundMusic("./suara/POLI-SARAF.mp3");
+                BackgroundMusic bm = new BackgroundMusic("./suara/drrina.mp3");
                 bm.start();
-                Thread.sleep(3000);
+                Thread.sleep(5000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }else if(dokter.contains("riza")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/drriza.mp3");
+                bm.start();
+                Thread.sleep(5000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }else if(dokter.contains("rosari")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/drrosari.mp3");
+                bm.start();
+                Thread.sleep(5000);
+                bm.stop();
+            } catch (InterruptedException ex) {
+                System.out.println(ex);
+            }
+        }else if(dokter.contains("mariati")){
+            try {
+                BackgroundMusic bm = new BackgroundMusic("./suara/dratik.mp3");
+                bm.start();
+                Thread.sleep(5000);
                 bm.stop();
             } catch (InterruptedException ex) {
                 System.out.println(ex);

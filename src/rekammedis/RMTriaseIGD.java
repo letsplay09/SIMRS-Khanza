@@ -4797,6 +4797,15 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         TCari.setText(norwt);   
     }
     
+    public void setNoRmTgl(String norwt,String norm,String tgl1,Date tgl2) {
+        TNoRw.setText(norwt);
+        TCari.setText(norm);  
+        DTPCari1.setSelectedItem(tgl1);
+        DTPCari2.setDate(tgl2);     
+        TabPilihan.setSelectedIndex(1);
+        runBackground(() ->tampil());
+    }
+    
     private void tampilPemeriksaan() {        
         Valid.tabelKosong(tabModePemeriksaan);
         try{
