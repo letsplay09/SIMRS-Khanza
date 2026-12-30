@@ -24,12 +24,12 @@
     <body>
 	
    <?php
-        $cari    = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+        $cari    = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
         $cari    = json_decode(encrypt_decrypt($cari,"d"),true);
         $keyword = "";
         if (isset($cari["usere"])) {
-            if(($cari["usere"]==USERHYBRIDWEB)&&($cari["passwordte"]==PASHYBRIDWEB)){
-                $keyword = validTeks($cari["keyword"]);
+            if(($cari["usere"]===USERHYBRIDWEB)&&cekPassHybrid($cari["passwordte"])){
+                $keyword = validTeks(isset($cari["keyword"])?$cari["keyword"]:"");
                 $_sqlthnini  = "SELECT DAY(LAST_DAY('$tahun-$bulan-01')) ";
                 $hasilthnini = bukaquery($_sqlthnini);
                 $datathnini  = mysqli_fetch_array($hasilthnini);        
@@ -62,6 +62,12 @@
                                  <td width='10%'><div align='center'>Rekening</div></td>
                                  <td width='10%'><div align='center'><font color='green'>THR</font></div></td>
                             </tr>";
+                    $ttlgapok=0;
+                    $datatambahjaga = array();
+                    $hasilprefetch  = bukaquery("SELECT tambahjaga.id,sum(tambahjaga.jml) FROM tambahjaga where tambahjaga.tgl between '$thnlalu' and '$thnini' group by tambahjaga.id");
+                    while($barisprefetch = mysqli_fetch_array($hasilprefetch)) {
+                        $datatambahjaga[$barisprefetch[0]] = $barisprefetch[1];
+                    }
                     while($data = mysqli_fetch_array($hasil6)) {   
                         $nik         = $data[0];
                         $nama        = $data[1];
@@ -74,7 +80,6 @@
 
                         $gapok=0;     
                         $wajibmasuk=0;
-                        $ttlgapok=0;
                         if($departemen=="POM"){
                             $wajibmasuk=24; 
                         }elseif($departemen=="RNP"){
@@ -115,17 +120,13 @@
                             $wajibmasuk=26; 
                         }
 
-                        $_sql3     = "SELECT sum(jml) FROM tambahjaga where id='$id' and tgl between '$thnlalu' and '$thnini' ";
-                        $hasil3    = bukaquery($_sql3);
-                        $data3     = mysqli_fetch_array($hasil3);
-                        $tmbhn     = $data3[0];
+                        $tmbhn     = isset($datatambahjaga[$id])?$datatambahjaga[$id]:null;
                         $nmasuk    = $tmbhn/12;
 
                         if(($status=="FT")||($status=="T")||($status=="CPT")||($status=="CK")||($status=="CT")){
                             $_sqlgp    = "SELECT `gapok1`, `kenaikan`, `maksimal`
-                                        from pendidikan  where tingkat like '%".$pendidikan."%' order by gapok1 desc limit 1 ";
-                            $hasilgp   = bukaquery($_sqlgp);
-                            $barisgp   = mysqli_fetch_array($hasilgp);
+                                        from pendidikan  where tingkat='".$pendidikan."' ";
+                            $barisgp = getBarisCache($_sqlgp);
                             $gapokgp    = 0;
                             @$gapok1    = $barisgp["gapok1"];
                             @$kenaikan  = $barisgp["kenaikan"];
@@ -142,9 +143,8 @@
                             }
                         }else if($status=="PT"){
                             $_sqlgp    = "SELECT `gapok1`, `kenaikan`, `maksimal`
-                                        from pendidikan  where tingkat like '%".$pendidikan."%' order by gapok1 desc limit 1 ";
-                            $hasilgp   = bukaquery($_sqlgp);
-                            $barisgp   = mysqli_fetch_array($hasilgp);
+                                        from pendidikan  where tingkat='".$pendidikan."' ";
+                            $barisgp = getBarisCache($_sqlgp);
                             $gapokgp    = 0;
                             @$gapok1    = $barisgp["gapok1"];
                             @$kenaikan  = $barisgp["kenaikan"];

@@ -1,3 +1,8 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
 <div class="block-header">
     <h2><center>RINGKASAN HUTANG NON MEDIS</center></h2>
 </div>
@@ -21,8 +26,8 @@
                                     $totalHutang   = 0;
                                     $dataPieHutang = [];
                                     $queryHutang = bukaquery(
-                                        "select ipsrspemesanan.kode_suplier,ipsrssuplier.nama_suplier,(ipsrspemesanan.tagihan-(select ifnull(sum(besar_bayar),0) from bayar_pemesanan_non_medis where bayar_pemesanan_non_medis.no_faktur=ipsrspemesanan.no_faktur)) as sisahutang from ipsrspemesanan ".
-                                        "inner join ipsrssuplier on ipsrspemesanan.kode_suplier=ipsrssuplier.kode_suplier where (ipsrspemesanan.status='Belum Dibayar' or ipsrspemesanan.status='Belum Lunas') group by ipsrspemesanan.kode_suplier order by ipsrspemesanan.kode_suplier asc"
+                                        "select ipsrspemesanan.kode_suplier,ipsrssuplier.nama_suplier,sum(ipsrspemesanan.tagihan-(SELECT ifnull(SUM(bayar_pemesanan_non_medis.besar_bayar),0) FROM bayar_pemesanan_non_medis where bayar_pemesanan_non_medis.no_faktur=ipsrspemesanan.no_faktur)) as sisahutang from ipsrspemesanan ".
+                                        "inner join ipsrssuplier on ipsrspemesanan.kode_suplier=ipsrssuplier.kode_suplier where ipsrspemesanan.status in ('Belum Dibayar','Belum Lunas') group by ipsrspemesanan.kode_suplier order by ipsrspemesanan.kode_suplier asc"
                                     );
                                     while($rshutang = mysqli_fetch_array($queryHutang)) {
                                         $totalHutang += $rshutang["sisahutang"];
@@ -57,10 +62,6 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataPieHutang = <?= json_encode($dataPieHutang) ?>;

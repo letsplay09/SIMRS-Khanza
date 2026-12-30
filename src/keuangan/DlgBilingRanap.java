@@ -34,7 +34,6 @@ import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -62,6 +61,8 @@ import simrskhanza.DlgInputResepPulang;
 import simrskhanza.DlgPeriksaLaboratoriumMB;
 import simrskhanza.DlgPeriksaLaboratoriumPA;
 import simrskhanza.DlgTagihanOperasi;
+import java.awt.event.WindowAdapter;
+import javax.swing.WindowConstants;
 
 /**
  *
@@ -227,6 +228,11 @@ public class DlgBilingRanap extends javax.swing.JDialog {
     private JsonNode root;
     private JsonNode response;
     private FileReader myObj;
+    private DlgCariPerawatanRanap perawatan;
+    private DlgCariObat2 dlgobt;
+    private DlgCariCaraBayar carabayar;
+    private DlgDeposit deposit;
+    private DlgPemberianObat beriobat;
 
     /** Creates new form DlgBiling
      * @param parent
@@ -258,6 +264,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
              }
         };
         tbBilling.setModel(tabModeRwJlDr);
+        tbBilling.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
 
         //tbPetugas.setDefaultRenderer(Object.class, new WarnaTable(panelJudul.getBackground(),tbPetugas.getBackground()));
         tbBilling.setPreferredScrollableViewportSize(new Dimension(800,800));
@@ -303,6 +310,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
              }
         };
         tbTambahan.setModel(tabModeTambahan);
+        tbTambahan.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
 
         tbTambahan.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbTambahan.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -331,6 +339,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
              }
         };
         tbPotongan.setModel(tabModePotongan);
+        tbPotongan.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
 
         tbPotongan.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbPotongan.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -366,6 +375,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
              }
         };
         tbUbahLama.setModel(tabModeKamIn);
+        tbUbahLama.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
 
         tbUbahLama.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbUbahLama.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -404,6 +414,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
              }
         };
         tbAkunBayar.setModel(tabModeAkunBayar);
+        tbAkunBayar.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
 
         tbAkunBayar.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbAkunBayar.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -445,6 +456,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
              }
         };
         tbAkunPiutang.setModel(tabModeAkunPiutang);
+        tbAkunPiutang.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
 
         tbAkunPiutang.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbAkunPiutang.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -568,44 +580,44 @@ public class DlgBilingRanap extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jPopupMenu1 = new javax.swing.JPopupMenu();
-        MnRawatJalan = new javax.swing.JMenuItem();
-        MnRawatInap = new javax.swing.JMenuItem();
-        MnInputObat = new javax.swing.JMenuItem();
-        MnInputResepPulang = new javax.swing.JMenuItem();
-        MnPeriksaLab = new javax.swing.JMenuItem();
-        MnPeriksaLabPA = new javax.swing.JMenuItem();
-        MnPeriksaLabMB = new javax.swing.JMenuItem();
-        MnPeriksaRadiologi = new javax.swing.JMenuItem();
-        MnTagihanOperasi = new javax.swing.JMenuItem();
-        MnTambahan = new javax.swing.JMenuItem();
-        MnPotongan = new javax.swing.JMenuItem();
-        MnUbahLamaInap = new javax.swing.JMenuItem();
-        MnObatLangsung = new javax.swing.JMenuItem();
-        MnReturJual = new javax.swing.JMenuItem();
-        MnPenjab = new javax.swing.JMenuItem();
-        MnDataObat = new javax.swing.JMenuItem();
-        MnDataResepPulang = new javax.swing.JMenuItem();
-        MnCariPeriksaLab = new javax.swing.JMenuItem();
-        MnCariPeriksaLabPA = new javax.swing.JMenuItem();
-        MnCariPeriksaLabMB = new javax.swing.JMenuItem();
-        MnCariRadiologi = new javax.swing.JMenuItem();
-        MnBayi = new javax.swing.JMenu();
-        MnRawatJalan1 = new javax.swing.JMenuItem();
-        MnRawatInap1 = new javax.swing.JMenuItem();
-        MnInputObat1 = new javax.swing.JMenuItem();
-        MnInputResepPulang1 = new javax.swing.JMenuItem();
-        MnPeriksaRadiologi1 = new javax.swing.JMenuItem();
-        MnPeriksaLab1 = new javax.swing.JMenuItem();
-        MnTambahan1 = new javax.swing.JMenuItem();
-        MnPotongan1 = new javax.swing.JMenuItem();
-        MnObatLangsung1 = new javax.swing.JMenuItem();
-        MnDataObat1 = new javax.swing.JMenuItem();
-        MnDataResepPulang1 = new javax.swing.JMenuItem();
-        MnReturJual1 = new javax.swing.JMenuItem();
-        MnCariPeriksaLab1 = new javax.swing.JMenuItem();
-        MnCariRadiologi1 = new javax.swing.JMenuItem();
-        MnHapusTagihan = new javax.swing.JMenuItem();
+        jPopupMenu1 = new widget.PopupMenu();
+        MnRawatJalan = new widget.MenuItem();
+        MnRawatInap = new widget.MenuItem();
+        MnInputObat = new widget.MenuItem();
+        MnInputResepPulang = new widget.MenuItem();
+        MnPeriksaLab = new widget.MenuItem();
+        MnPeriksaLabPA = new widget.MenuItem();
+        MnPeriksaLabMB = new widget.MenuItem();
+        MnPeriksaRadiologi = new widget.MenuItem();
+        MnTagihanOperasi = new widget.MenuItem();
+        MnTambahan = new widget.MenuItem();
+        MnPotongan = new widget.MenuItem();
+        MnUbahLamaInap = new widget.MenuItem();
+        MnObatLangsung = new widget.MenuItem();
+        MnReturJual = new widget.MenuItem();
+        MnPenjab = new widget.MenuItem();
+        MnDataObat = new widget.MenuItem();
+        MnDataResepPulang = new widget.MenuItem();
+        MnCariPeriksaLab = new widget.MenuItem();
+        MnCariPeriksaLabPA = new widget.MenuItem();
+        MnCariPeriksaLabMB = new widget.MenuItem();
+        MnCariRadiologi = new widget.MenuItem();
+        MnBayi = new widget.Menu();
+        MnRawatJalan1 = new widget.MenuItem();
+        MnRawatInap1 = new widget.MenuItem();
+        MnInputObat1 = new widget.MenuItem();
+        MnInputResepPulang1 = new widget.MenuItem();
+        MnPeriksaRadiologi1 = new widget.MenuItem();
+        MnPeriksaLab1 = new widget.MenuItem();
+        MnTambahan1 = new widget.MenuItem();
+        MnPotongan1 = new widget.MenuItem();
+        MnObatLangsung1 = new widget.MenuItem();
+        MnDataObat1 = new widget.MenuItem();
+        MnDataResepPulang1 = new widget.MenuItem();
+        MnReturJual1 = new widget.MenuItem();
+        MnCariPeriksaLab1 = new widget.MenuItem();
+        MnCariRadiologi1 = new widget.MenuItem();
+        MnHapusTagihan = new widget.MenuItem();
         WindowInput = new javax.swing.JDialog();
         internalFrame2 = new widget.InternalFrame();
         TotalObat = new widget.TextBox();
@@ -654,10 +666,10 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         nmpenjab = new widget.TextBox();
         btnPenjab = new widget.Button();
         panelGlass8 = new widget.panelisi();
-        PopupPiutang = new javax.swing.JPopupMenu();
-        ppBersihkanPiutang = new javax.swing.JMenuItem();
-        PopupBayar = new javax.swing.JPopupMenu();
-        ppBersihkanBayar = new javax.swing.JMenuItem();
+        PopupPiutang = new widget.PopupMenu();
+        ppBersihkanPiutang = new widget.MenuItem();
+        PopupBayar = new widget.PopupMenu();
+        ppBersihkanBayar = new widget.MenuItem();
         internalFrame1 = new widget.InternalFrame();
         panelGlass1 = new widget.panelisi();
         jLabel3 = new widget.Label();
@@ -2431,13 +2443,14 @@ public class DlgBilingRanap extends javax.swing.JDialog {
                         pilih=2;
                         break;
                     case "Data Pembayaran HtH BPD Jateng":
-                        i=3;
+                        pilih=3;
                         break;
                     case "Data Pembayaran HtH BPD Papua":
                         pilih=4;
                         break;
                     case "Data Pembayaran HtH BPD Jabar":
                         pilih=5;
+                        break;
                     case "Data Pembayaran HtH Mandiri":
                         pilih=6;
                         break;
@@ -2520,30 +2533,32 @@ private void tbBillingMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:e
                                     JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                                     BtnNota.requestFocus();
                                 }else{
-                                    DlgCariPerawatanRanap perawatan=new DlgCariPerawatanRanap(null,false);
-                                    perawatan.addWindowListener(new WindowListener() {
-                                        @Override
-                                        public void windowOpened(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosing(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosed(WindowEvent e) {isRawat();}
-                                        @Override
-                                        public void windowIconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeiconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowActivated(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeactivated(WindowEvent e) {}
-                                    });
-                                    perawatan.setNoRm(TNoRw.getText(),"rawat_inap_dr",DTPTgl.getDate(),"00","00","00",true,TPasien.getText());
-                                    perawatan.setPetugas("","","","");
-                                    perawatan.isCek();
-                                    perawatan.tampil3();
-                                    perawatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                                    perawatan.setLocationRelativeTo(internalFrame1);
-                                    perawatan.setVisible(true);
+                                    if (perawatan == null || !perawatan.isDisplayable()) {
+                                        perawatan=new DlgCariPerawatanRanap(null,false);
+                                        perawatan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                                        perawatan.addWindowListener(new WindowAdapter() {
+                                            @Override
+                                            public void windowClosed(WindowEvent e) {
+                                                isRawat();
+                                                perawatan=null;
+                                            }
+                                        });
+
+                                        perawatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                                        perawatan.setLocationRelativeTo(internalFrame1);
+                                    }
+                                    if (!perawatan.isVisible()) {
+                                        perawatan.setNoRm(TNoRw.getText(),"rawat_inap_dr",DTPTgl.getDate(),"00","00","00",true,TPasien.getText());
+                                        perawatan.setPetugas("","","","");
+                                        perawatan.isCek();
+                                        perawatan.tampil3();
+                                    }
+
+                                    if (perawatan.isVisible()) {
+                                        perawatan.toFront();
+                                    }else{
+                                        perawatan.setVisible(true);
+                                    }
                                 }
                             }                        
                         }else if(tbBilling.getValueAt(tbBilling.getSelectedRow(), kolom).toString().contains("Resep Pulang")){
@@ -2568,29 +2583,31 @@ private void tbBillingMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:e
                                     JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                                     BtnNota.requestFocus();
                                 }else{
-                                    DlgCariObat2 dlgobt=new DlgCariObat2(null,false);
-                                    dlgobt.addWindowListener(new WindowListener() {
-                                        @Override
-                                        public void windowOpened(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosing(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosed(WindowEvent e) {isRawat();}
-                                        @Override
-                                        public void windowIconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeiconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowActivated(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeactivated(WindowEvent e) {}
-                                    });
-                                    dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
-                                    dlgobt.isCek();
-                                    dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                                    dlgobt.tampil();
-                                    dlgobt.setLocationRelativeTo(internalFrame1);
-                                    dlgobt.setVisible(true);
+                                    if (dlgobt == null || !dlgobt.isDisplayable()) {
+                                        dlgobt=new DlgCariObat2(null,false);
+                                        dlgobt.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                                        dlgobt.addWindowListener(new WindowAdapter() {
+                                            @Override
+                                            public void windowClosed(WindowEvent e) {
+                                                isRawat();
+                                                dlgobt=null;
+                                            }
+                                        });
+
+                                        dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                                        dlgobt.setLocationRelativeTo(internalFrame1);
+                                    }
+                                    if (!dlgobt.isVisible()) {
+                                        dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
+                                        dlgobt.isCek();
+                                        dlgobt.tampil();
+                                    }
+
+                                    if (dlgobt.isVisible()) {
+                                        dlgobt.toFront();
+                                    }else{
+                                        dlgobt.setVisible(true);
+                                    }
                                 }
                             }                        
                         }else if(tbBilling.getValueAt(tbBilling.getSelectedRow(), kolom).toString().contains("Tambahan Biaya")){
@@ -2611,30 +2628,32 @@ private void tbBillingMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:e
                                         JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                                         BtnNota.requestFocus();
                                     }else{
-                                        DlgCariPerawatanRanap perawatan=new DlgCariPerawatanRanap(null,false);
-                                        perawatan.addWindowListener(new WindowListener() {
-                                            @Override
-                                            public void windowOpened(WindowEvent e) {}
-                                            @Override
-                                            public void windowClosing(WindowEvent e) {}
-                                            @Override
-                                            public void windowClosed(WindowEvent e) {isRawat();}
-                                            @Override
-                                            public void windowIconified(WindowEvent e) {}
-                                            @Override
-                                            public void windowDeiconified(WindowEvent e) {}
-                                            @Override
-                                            public void windowActivated(WindowEvent e) {}
-                                            @Override
-                                            public void windowDeactivated(WindowEvent e) {}
-                                        });
-                                        perawatan.setNoRm(TNoRw.getText(),"rawat_inap_dr",DTPTgl.getDate(),"00","00","00",true,TPasien.getText());
-                                        perawatan.setPetugas("","","","");
-                                        perawatan.isCek();
-                                        perawatan.tampil3();
-                                        perawatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                                        perawatan.setLocationRelativeTo(internalFrame1);
-                                        perawatan.setVisible(true);
+                                        if (perawatan == null || !perawatan.isDisplayable()) {
+                                            perawatan=new DlgCariPerawatanRanap(null,false);
+                                            perawatan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                                            perawatan.addWindowListener(new WindowAdapter() {
+                                                @Override
+                                                public void windowClosed(WindowEvent e) {
+                                                    isRawat();
+                                                    perawatan=null;
+                                                }
+                                            });
+
+                                            perawatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                                            perawatan.setLocationRelativeTo(internalFrame1);
+                                        }
+                                        if (!perawatan.isVisible()) {
+                                            perawatan.setNoRm(TNoRw.getText(),"rawat_inap_dr",DTPTgl.getDate(),"00","00","00",true,TPasien.getText());
+                                            perawatan.setPetugas("","","","");
+                                            perawatan.isCek();
+                                            perawatan.tampil3();
+                                        }
+
+                                        if (perawatan.isVisible()) {
+                                            perawatan.toFront();
+                                        }else{
+                                            perawatan.setVisible(true);
+                                        }
                                     }
                                 }                        
                             }else if(tbBilling.getValueAt(tbBilling.getSelectedRow(), kolom).toString().contains("Resep Pulang")){
@@ -2659,29 +2678,31 @@ private void tbBillingMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:e
                                         JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                                         BtnNota.requestFocus();
                                     }else{
-                                        DlgCariObat2 dlgobt=new DlgCariObat2(null,false);
-                                        dlgobt.addWindowListener(new WindowListener() {
-                                            @Override
-                                            public void windowOpened(WindowEvent e) {}
-                                            @Override
-                                            public void windowClosing(WindowEvent e) {}
-                                            @Override
-                                            public void windowClosed(WindowEvent e) {isRawat();}
-                                            @Override
-                                            public void windowIconified(WindowEvent e) {}
-                                            @Override
-                                            public void windowDeiconified(WindowEvent e) {}
-                                            @Override
-                                            public void windowActivated(WindowEvent e) {}
-                                            @Override
-                                            public void windowDeactivated(WindowEvent e) {}
-                                        });
-                                        dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
-                                        dlgobt.isCek();
-                                        dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                                        dlgobt.tampil();
-                                        dlgobt.setLocationRelativeTo(internalFrame1);
-                                        dlgobt.setVisible(true);
+                                        if (dlgobt == null || !dlgobt.isDisplayable()) {
+                                            dlgobt=new DlgCariObat2(null,false);
+                                            dlgobt.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                                            dlgobt.addWindowListener(new WindowAdapter() {
+                                                @Override
+                                                public void windowClosed(WindowEvent e) {
+                                                    isRawat();
+                                                    dlgobt=null;
+                                                }
+                                            });
+
+                                            dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                                            dlgobt.setLocationRelativeTo(internalFrame1);
+                                        }
+                                        if (!dlgobt.isVisible()) {
+                                            dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
+                                            dlgobt.isCek();
+                                            dlgobt.tampil();
+                                        }
+
+                                        if (dlgobt.isVisible()) {
+                                            dlgobt.toFront();
+                                        }else{
+                                            dlgobt.setVisible(true);
+                                        }
                                     }
                                 }                        
                             }else if(tbBilling.getValueAt(tbBilling.getSelectedRow(), kolom).toString().contains("Tambahan Biaya")){
@@ -2763,30 +2784,32 @@ private void tbBillingKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                                     JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                                     BtnNota.requestFocus();
                                 }else{
-                                    DlgCariPerawatanRanap perawatan=new DlgCariPerawatanRanap(null,false);
-                                    perawatan.addWindowListener(new WindowListener() {
-                                        @Override
-                                        public void windowOpened(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosing(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosed(WindowEvent e) {isRawat();}
-                                        @Override
-                                        public void windowIconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeiconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowActivated(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeactivated(WindowEvent e) {}
-                                    });
-                                    perawatan.setNoRm(TNoRw.getText(),"rawat_inap_dr",DTPTgl.getDate(),"00","00","00",true,TPasien.getText());
-                                    perawatan.setPetugas("","","","");
-                                    perawatan.isCek();
-                                    perawatan.tampil3();
-                                    perawatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                                    perawatan.setLocationRelativeTo(internalFrame1);
-                                    perawatan.setVisible(true);    
+                                    if (perawatan == null || !perawatan.isDisplayable()) {
+                                        perawatan=new DlgCariPerawatanRanap(null,false);
+                                        perawatan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                                        perawatan.addWindowListener(new WindowAdapter() {
+                                            @Override
+                                            public void windowClosed(WindowEvent e) {
+                                                isRawat();
+                                                perawatan=null;
+                                            }
+                                        });
+
+                                        perawatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                                        perawatan.setLocationRelativeTo(internalFrame1);
+                                    }
+                                    if (!perawatan.isVisible()) {
+                                        perawatan.setNoRm(TNoRw.getText(),"rawat_inap_dr",DTPTgl.getDate(),"00","00","00",true,TPasien.getText());
+                                        perawatan.setPetugas("","","","");
+                                        perawatan.isCek();
+                                        perawatan.tampil3();
+                                    }
+
+                                    if (perawatan.isVisible()) {
+                                        perawatan.toFront();
+                                    }else{
+                                        perawatan.setVisible(true);
+                                    }
                                 }                        
                             }                        
                         }else if(tbBilling.getValueAt(tbBilling.getSelectedRow(), kolom).toString().contains("Resep Pulang")){
@@ -2811,29 +2834,31 @@ private void tbBillingKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                                     JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                                     BtnNota.requestFocus();
                                 }else{
-                                    DlgCariObat2 dlgobt=new DlgCariObat2(null,false);
-                                    dlgobt.addWindowListener(new WindowListener() {
-                                        @Override
-                                        public void windowOpened(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosing(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosed(WindowEvent e) {isRawat();}
-                                        @Override
-                                        public void windowIconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeiconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowActivated(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeactivated(WindowEvent e) {}
-                                    });
-                                    dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
-                                    dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                                    dlgobt.isCek();
-                                    dlgobt.tampil();
-                                    dlgobt.setLocationRelativeTo(internalFrame1);
-                                    dlgobt.setVisible(true);
+                                    if (dlgobt == null || !dlgobt.isDisplayable()) {
+                                        dlgobt=new DlgCariObat2(null,false);
+                                        dlgobt.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                                        dlgobt.addWindowListener(new WindowAdapter() {
+                                            @Override
+                                            public void windowClosed(WindowEvent e) {
+                                                isRawat();
+                                                dlgobt=null;
+                                            }
+                                        });
+
+                                        dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                                        dlgobt.setLocationRelativeTo(internalFrame1);
+                                    }
+                                    if (!dlgobt.isVisible()) {
+                                        dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
+                                        dlgobt.isCek();
+                                        dlgobt.tampil();
+                                    }
+
+                                    if (dlgobt.isVisible()) {
+                                        dlgobt.toFront();
+                                    }else{
+                                        dlgobt.setVisible(true);
+                                    }
                                 }
                             }                        
                         }else if(tbBilling.getValueAt(tbBilling.getSelectedRow(), kolom).toString().contains("Tambahan Biaya")){
@@ -2853,30 +2878,32 @@ private void tbBillingKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                                     JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                                     BtnNota.requestFocus();
                                 }else{
-                                    DlgCariPerawatanRanap perawatan=new DlgCariPerawatanRanap(null,false);
-                                    perawatan.addWindowListener(new WindowListener() {
-                                        @Override
-                                        public void windowOpened(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosing(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosed(WindowEvent e) {isRawat();}
-                                        @Override
-                                        public void windowIconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeiconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowActivated(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeactivated(WindowEvent e) {}
-                                    });
-                                    perawatan.setNoRm(TNoRw.getText(),"rawat_inap_dr",DTPTgl.getDate(),"00","00","00",true,TPasien.getText());
-                                    perawatan.setPetugas("","","","");
-                                    perawatan.isCek();
-                                    perawatan.tampil3();
-                                    perawatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                                    perawatan.setLocationRelativeTo(internalFrame1);
-                                    perawatan.setVisible(true);     
+                                    if (perawatan == null || !perawatan.isDisplayable()) {
+                                        perawatan=new DlgCariPerawatanRanap(null,false);
+                                        perawatan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                                        perawatan.addWindowListener(new WindowAdapter() {
+                                            @Override
+                                            public void windowClosed(WindowEvent e) {
+                                                isRawat();
+                                                perawatan=null;
+                                            }
+                                        });
+
+                                        perawatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                                        perawatan.setLocationRelativeTo(internalFrame1);
+                                    }
+                                    if (!perawatan.isVisible()) {
+                                        perawatan.setNoRm(TNoRw.getText(),"rawat_inap_dr",DTPTgl.getDate(),"00","00","00",true,TPasien.getText());
+                                        perawatan.setPetugas("","","","");
+                                        perawatan.isCek();
+                                        perawatan.tampil3();
+                                    }
+
+                                    if (perawatan.isVisible()) {
+                                        perawatan.toFront();
+                                    }else{
+                                        perawatan.setVisible(true);
+                                    }
                                 }                       
                             }                        
                         }else if(tbBilling.getValueAt(tbBilling.getSelectedRow(), kolom).toString().contains("Resep Pulang")){
@@ -2901,29 +2928,31 @@ private void tbBillingKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                                     JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                                     BtnNota.requestFocus();
                                 }else{
-                                    DlgCariObat2 dlgobt=new DlgCariObat2(null,false);
-                                    dlgobt.addWindowListener(new WindowListener() {
-                                        @Override
-                                        public void windowOpened(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosing(WindowEvent e) {}
-                                        @Override
-                                        public void windowClosed(WindowEvent e) {isRawat();}
-                                        @Override
-                                        public void windowIconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeiconified(WindowEvent e) {}
-                                        @Override
-                                        public void windowActivated(WindowEvent e) {}
-                                        @Override
-                                        public void windowDeactivated(WindowEvent e) {}
-                                    });
-                                    dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
-                                    dlgobt.isCek();
-                                    dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                                    dlgobt.tampil();
-                                    dlgobt.setLocationRelativeTo(internalFrame1);
-                                    dlgobt.setVisible(true);
+                                    if (dlgobt == null || !dlgobt.isDisplayable()) {
+                                        dlgobt=new DlgCariObat2(null,false);
+                                        dlgobt.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                                        dlgobt.addWindowListener(new WindowAdapter() {
+                                            @Override
+                                            public void windowClosed(WindowEvent e) {
+                                                isRawat();
+                                                dlgobt=null;
+                                            }
+                                        });
+
+                                        dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                                        dlgobt.setLocationRelativeTo(internalFrame1);
+                                    }
+                                    if (!dlgobt.isVisible()) {
+                                        dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
+                                        dlgobt.isCek();
+                                        dlgobt.tampil();
+                                    }
+
+                                    if (dlgobt.isVisible()) {
+                                        dlgobt.toFront();
+                                    }else{
+                                        dlgobt.setVisible(true);
+                                    }
                                 }
                             }                        
                         }else if(tbBilling.getValueAt(tbBilling.getSelectedRow(), kolom).toString().contains("Tambahan Biaya")){
@@ -3002,29 +3031,31 @@ private void MnInputObatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                 JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                 BtnNota.requestFocus();
             }else{
-                DlgCariObat2 dlgobt=new DlgCariObat2(null,false);
-                dlgobt.addWindowListener(new WindowListener() {
-                    @Override
-                    public void windowOpened(WindowEvent e) {}
-                    @Override
-                    public void windowClosing(WindowEvent e) {}
-                    @Override
-                    public void windowClosed(WindowEvent e) {isRawat();}
-                    @Override
-                    public void windowIconified(WindowEvent e) {}
-                    @Override
-                    public void windowDeiconified(WindowEvent e) {}
-                    @Override
-                    public void windowActivated(WindowEvent e) {}
-                    @Override
-                    public void windowDeactivated(WindowEvent e) {}
-                });
-                dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
-                dlgobt.isCek();
-                dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                dlgobt.tampil();
-                dlgobt.setLocationRelativeTo(internalFrame1);
-                dlgobt.setVisible(true);         
+                if (dlgobt == null || !dlgobt.isDisplayable()) {
+                    dlgobt=new DlgCariObat2(null,false);
+                    dlgobt.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                    dlgobt.addWindowListener(new WindowAdapter() {
+                        @Override
+                        public void windowClosed(WindowEvent e) {
+                            isRawat();
+                            dlgobt=null;
+                        }
+                    });
+
+                    dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                    dlgobt.setLocationRelativeTo(internalFrame1);
+                }
+                if (!dlgobt.isVisible()) {
+                    dlgobt.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
+                    dlgobt.isCek();
+                    dlgobt.tampil();
+                }
+
+                if (dlgobt.isVisible()) {
+                    dlgobt.toFront();
+                }else{
+                    dlgobt.setVisible(true);
+                }
             }                 
         }
 }//GEN-LAST:event_MnInputObatActionPerformed
@@ -3369,10 +3400,14 @@ private void BtnSimpan3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FI
 }//GEN-LAST:event_BtnSimpan3ActionPerformed
 
 private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
-    Sequel.queryu("delete from tambahan_biaya where no_rawat='"+norawattambahan.getText()+
-            "' and nama_biaya='"+tbTambahan.getValueAt(tbTambahan.getSelectedRow(),0).toString() +"'");
-    tabModeTambahan.removeRow(tbTambahan.getSelectedRow());
-    isRawat();
+    if(tbTambahan.getSelectedRow()!= -1){
+        Sequel.queryu("delete from tambahan_biaya where no_rawat='"+norawattambahan.getText()+
+                "' and nama_biaya='"+tbTambahan.getValueAt(tbTambahan.getSelectedRow(),0).toString() +"'");
+        tabModeTambahan.removeRow(tbTambahan.getSelectedRow());
+        isRawat();
+    }else{
+        JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data terlebih dahulu...!!!!");
+    }
 }//GEN-LAST:event_BtnHapusActionPerformed
 
 private void BtnKeluar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKeluar1ActionPerformed
@@ -3434,10 +3469,14 @@ private void BtnSimpanPotonganActionPerformed(java.awt.event.ActionEvent evt) {/
 }//GEN-LAST:event_BtnSimpanPotonganActionPerformed
 
 private void BtnHapusPotonganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusPotonganActionPerformed
-    Sequel.queryu("delete from pengurangan_biaya where no_rawat='"+norawatpotongan.getText()+
-            "' and nama_pengurangan='"+tbPotongan.getValueAt(tbPotongan.getSelectedRow(),0).toString() +"'");
-    tabModePotongan.removeRow(tbPotongan.getSelectedRow());
-    isRawat();
+    if(tbPotongan.getSelectedRow()!= -1){
+        Sequel.queryu("delete from pengurangan_biaya where no_rawat='"+norawatpotongan.getText()+
+                "' and nama_pengurangan='"+tbPotongan.getValueAt(tbPotongan.getSelectedRow(),0).toString() +"'");
+        tabModePotongan.removeRow(tbPotongan.getSelectedRow());
+        isRawat();
+    }else{
+        JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data terlebih dahulu...!!!!");
+    }
 }//GEN-LAST:event_BtnHapusPotonganActionPerformed
 
 private void BtnKeluarPotonganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKeluarPotonganActionPerformed
@@ -3604,105 +3643,107 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     }//GEN-LAST:event_kdpenjabKeyPressed
 
     private void btnPenjabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPenjabActionPerformed
-        DlgCariCaraBayar carabayar=new DlgCariCaraBayar(null,false);
-        carabayar.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(carabayar.getTable().getSelectedRow()!= -1){
-                    kdpenjab.setText(carabayar.getTable().getValueAt(carabayar.getTable().getSelectedRow(),1).toString());
-                    nmpenjab.setText(carabayar.getTable().getValueAt(carabayar.getTable().getSelectedRow(),2).toString());
-                } 
-                kdpenjab.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        
-        carabayar.getTable().addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode()==KeyEvent.VK_SPACE){
-                    carabayar.dispose();
+        if (carabayar == null || !carabayar.isDisplayable()) {
+            carabayar=new DlgCariCaraBayar(null,false);
+            carabayar.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            carabayar.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(carabayar.getTable().getSelectedRow()!= -1){
+                        kdpenjab.setText(carabayar.getTable().getValueAt(carabayar.getTable().getSelectedRow(),1).toString());
+                        nmpenjab.setText(carabayar.getTable().getValueAt(carabayar.getTable().getSelectedRow(),2).toString());
+                    }
+                    kdpenjab.requestFocus();
+                    carabayar=null;
                 }
-            }
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        }); 
-        carabayar.isCek();
-        carabayar.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        carabayar.setLocationRelativeTo(internalFrame1);
-        carabayar.setAlwaysOnTop(false);
+            });
+
+            carabayar.getTable().addKeyListener(new KeyListener() {
+                @Override
+                public void keyTyped(KeyEvent e) {}
+                @Override
+                public void keyPressed(KeyEvent e) {
+                    if(e.getKeyCode()==KeyEvent.VK_SPACE){
+                        carabayar.dispose();
+                    }
+                }
+                @Override
+                public void keyReleased(KeyEvent e) {}
+            });
+            carabayar.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            carabayar.setLocationRelativeTo(internalFrame1);
+        }
+        if (carabayar == null) return;
+        if (!carabayar.isVisible()) {
+            carabayar.isCek();
+        }
+
+        if (carabayar.isVisible()) {
+            carabayar.toFront();
+            return;
+        }
         carabayar.setVisible(true);
     }//GEN-LAST:event_btnPenjabActionPerformed
 
     private void BtnSeek2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeek2ActionPerformed
-            DlgDeposit deposit=new DlgDeposit(null,false);
-            deposit.addWindowListener(new WindowListener() {
-                @Override
-                public void windowOpened(WindowEvent e) {}
-                @Override
-                public void windowClosing(WindowEvent e) {}
-                @Override
-                public void windowClosed(WindowEvent e) {
-                    if(status.equals("belum")){
-                        uangdeposit=Sequel.cariIsiAngka("select ifnull(sum(deposit.besar_deposit),0) from deposit where deposit.no_rawat=?",TNoRw.getText());                  
-                    }else{
-                        uangdeposit=Sequel.cariIsiAngka("select ifnull(sum(nota_inap.Uang_Muka),0) from nota_inap where nota_inap.no_rawat=?",TNoRw.getText());
+            if (deposit == null || !deposit.isDisplayable()) {
+                deposit=new DlgDeposit(null,false);
+                deposit.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                deposit.addWindowListener(new WindowAdapter() {
+                    @Override
+                    public void windowClosed(WindowEvent e) {
+                        if(status.equals("belum")){
+                            uangdeposit=Sequel.cariIsiAngka("select ifnull(sum(deposit.besar_deposit),0) from deposit where deposit.no_rawat=?",TNoRw.getText());
+                        }else{
+                            uangdeposit=Sequel.cariIsiAngka("select ifnull(sum(nota_inap.Uang_Muka),0) from nota_inap where nota_inap.no_rawat=?",TNoRw.getText());
+                        }
+                        Deposit.setText(Valid.SetAngka(uangdeposit));
+                        isKembali();
+                        deposit=null;
                     }
-                    Deposit.setText(Valid.SetAngka(uangdeposit));
-                    isKembali();
-                }
-                @Override
-                public void windowIconified(WindowEvent e) {}
-                @Override
-                public void windowDeiconified(WindowEvent e) {}
-                @Override
-                public void windowActivated(WindowEvent e) {}
-                @Override
-                public void windowDeactivated(WindowEvent e) {}
-            });
-            deposit.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-            deposit.setLocationRelativeTo(internalFrame1);
-            deposit.isCek();
-            deposit.setNoRm(TNoRw.getText(),Valid.SetTgl2(tgl_registrasi),DTPTgl.getDate());
-            deposit.setAlwaysOnTop(false);
+                });
+
+                deposit.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                deposit.setLocationRelativeTo(internalFrame1);
+            }
+            if (deposit == null) return;
+            if (!deposit.isVisible()) {
+                deposit.isCek();
+                deposit.setNoRm(TNoRw.getText(),Valid.SetTgl2(tgl_registrasi),DTPTgl.getDate());
+            }
+
+            if (deposit.isVisible()) {
+                deposit.toFront();
+                return;
+            }
             deposit.setVisible(true);
     }//GEN-LAST:event_BtnSeek2ActionPerformed
 
     private void MnDataObatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnDataObatActionPerformed
-        DlgPemberianObat beriobat=new DlgPemberianObat(null,false);
-        beriobat.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {isRawat();}
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        beriobat.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        beriobat.setLocationRelativeTo(internalFrame1); 
-        beriobat.isCek();
-        beriobat.setNoRm(TNoRw.getText(),DTPTgl.getDate(),new Date(),"ranap"); 
+        if (beriobat == null || !beriobat.isDisplayable()) {
+            beriobat=new DlgPemberianObat(null,false);
+            beriobat.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            beriobat.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    isRawat();
+                    beriobat=null;
+                }
+            });
+
+            beriobat.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            beriobat.setLocationRelativeTo(internalFrame1);
+        }
+        if (beriobat == null) return;
+        if (!beriobat.isVisible()) {
+            beriobat.isCek();
+            beriobat.setNoRm(TNoRw.getText(),DTPTgl.getDate(),new Date(),"ranap");
+        }
+
+        if (beriobat.isVisible()) {
+            beriobat.toFront();
+            return;
+        }
         beriobat.setVisible(true);
     }//GEN-LAST:event_MnDataObatActionPerformed
 
@@ -3963,28 +4004,31 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                 JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                 TCari.requestFocus();
             }else{
-                DlgCariObat2 dlgobt=new DlgCariObat2(null,false);
-                dlgobt.addWindowListener(new WindowListener() {
-                    @Override
-                    public void windowOpened(WindowEvent e) {}
-                    @Override
-                    public void windowClosing(WindowEvent e) {}
-                    @Override
-                    public void windowClosed(WindowEvent e) {isRawat();}
-                    @Override
-                    public void windowIconified(WindowEvent e) {}
-                    @Override
-                    public void windowDeiconified(WindowEvent e) {}
-                    @Override
-                    public void windowActivated(WindowEvent e) {}
-                    @Override
-                    public void windowDeactivated(WindowEvent e) {}
-                });
-                dlgobt.isCek();
-                dlgobt.setNoRm(norawatbayi,"-","By.Ny."+TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
-                dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                dlgobt.tampil();
-                dlgobt.setLocationRelativeTo(internalFrame1);
+                if (dlgobt == null || !dlgobt.isDisplayable()) {
+                    dlgobt=new DlgCariObat2(null,false);
+                    dlgobt.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                    dlgobt.addWindowListener(new WindowAdapter() {
+                        @Override
+                        public void windowClosed(WindowEvent e) {
+                            isRawat();
+                            dlgobt=null;
+                        }
+                    });
+
+                    dlgobt.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                    dlgobt.setLocationRelativeTo(internalFrame1);
+                }
+                if (dlgobt == null) return;
+                if (!dlgobt.isVisible()) {
+                    dlgobt.isCek();
+                    dlgobt.setNoRm(norawatbayi,"-","By.Ny."+TPasien.getText(),DTPTgl.getDate(),"00","00","00",true);
+                    dlgobt.tampil();
+                }
+
+                if (dlgobt.isVisible()) {
+                    dlgobt.toFront();
+                    return;
+                }
                 dlgobt.setVisible(true);
             }                
         }
@@ -4100,27 +4144,30 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
             TCari.requestFocus();
         }else{
-            DlgPemberianObat beriobat=new DlgPemberianObat(null,false);
-            beriobat.addWindowListener(new WindowListener() {
-                @Override
-                public void windowOpened(WindowEvent e) {}
-                @Override
-                public void windowClosing(WindowEvent e) {}
-                @Override
-                public void windowClosed(WindowEvent e) {isRawat();}
-                @Override
-                public void windowIconified(WindowEvent e) {}
-                @Override
-                public void windowDeiconified(WindowEvent e) {}
-                @Override
-                public void windowActivated(WindowEvent e) {}
-                @Override
-                public void windowDeactivated(WindowEvent e) {}
-            });
-            beriobat.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-            beriobat.setLocationRelativeTo(internalFrame1);
-            beriobat.isCek();
-            beriobat.setNoRm(norawatbayi,DTPTgl.getDate(),new Date(),"ranap");
+            if (beriobat == null || !beriobat.isDisplayable()) {
+                beriobat=new DlgPemberianObat(null,false);
+                beriobat.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                beriobat.addWindowListener(new WindowAdapter() {
+                    @Override
+                    public void windowClosed(WindowEvent e) {
+                        isRawat();
+                        beriobat=null;
+                    }
+                });
+
+                beriobat.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                beriobat.setLocationRelativeTo(internalFrame1);
+            }
+            if (beriobat == null) return;
+            if (!beriobat.isVisible()) {
+                beriobat.isCek();
+                beriobat.setNoRm(norawatbayi,DTPTgl.getDate(),new Date(),"ranap");
+            }
+
+            if (beriobat.isVisible()) {
+                beriobat.toFront();
+                return;
+            }
             beriobat.setVisible(true);
         }            
     }//GEN-LAST:event_MnDataObat1ActionPerformed
@@ -4752,45 +4799,45 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.CekBox ChkPiutang;
     private widget.Tanggal DTPTgl;
     public widget.TextBox Deposit;
-    private javax.swing.JMenu MnBayi;
-    private javax.swing.JMenuItem MnCariPeriksaLab;
-    private javax.swing.JMenuItem MnCariPeriksaLab1;
-    private javax.swing.JMenuItem MnCariPeriksaLabMB;
-    private javax.swing.JMenuItem MnCariPeriksaLabPA;
-    private javax.swing.JMenuItem MnCariRadiologi;
-    private javax.swing.JMenuItem MnCariRadiologi1;
-    private javax.swing.JMenuItem MnDataObat;
-    private javax.swing.JMenuItem MnDataObat1;
-    private javax.swing.JMenuItem MnDataResepPulang;
-    private javax.swing.JMenuItem MnDataResepPulang1;
-    private javax.swing.JMenuItem MnHapusTagihan;
-    private javax.swing.JMenuItem MnInputObat;
-    private javax.swing.JMenuItem MnInputObat1;
-    private javax.swing.JMenuItem MnInputResepPulang;
-    private javax.swing.JMenuItem MnInputResepPulang1;
-    private javax.swing.JMenuItem MnObatLangsung;
-    private javax.swing.JMenuItem MnObatLangsung1;
-    private javax.swing.JMenuItem MnPenjab;
-    private javax.swing.JMenuItem MnPeriksaLab;
-    private javax.swing.JMenuItem MnPeriksaLab1;
-    private javax.swing.JMenuItem MnPeriksaLabMB;
-    private javax.swing.JMenuItem MnPeriksaLabPA;
-    private javax.swing.JMenuItem MnPeriksaRadiologi;
-    private javax.swing.JMenuItem MnPeriksaRadiologi1;
-    private javax.swing.JMenuItem MnPotongan;
-    private javax.swing.JMenuItem MnPotongan1;
-    private javax.swing.JMenuItem MnRawatInap;
-    private javax.swing.JMenuItem MnRawatInap1;
-    private javax.swing.JMenuItem MnRawatJalan;
-    private javax.swing.JMenuItem MnRawatJalan1;
-    private javax.swing.JMenuItem MnReturJual;
-    private javax.swing.JMenuItem MnReturJual1;
-    private javax.swing.JMenuItem MnTagihanOperasi;
-    private javax.swing.JMenuItem MnTambahan;
-    private javax.swing.JMenuItem MnTambahan1;
-    private javax.swing.JMenuItem MnUbahLamaInap;
-    private javax.swing.JPopupMenu PopupBayar;
-    private javax.swing.JPopupMenu PopupPiutang;
+    private widget.Menu MnBayi;
+    private widget.MenuItem MnCariPeriksaLab;
+    private widget.MenuItem MnCariPeriksaLab1;
+    private widget.MenuItem MnCariPeriksaLabMB;
+    private widget.MenuItem MnCariPeriksaLabPA;
+    private widget.MenuItem MnCariRadiologi;
+    private widget.MenuItem MnCariRadiologi1;
+    private widget.MenuItem MnDataObat;
+    private widget.MenuItem MnDataObat1;
+    private widget.MenuItem MnDataResepPulang;
+    private widget.MenuItem MnDataResepPulang1;
+    private widget.MenuItem MnHapusTagihan;
+    private widget.MenuItem MnInputObat;
+    private widget.MenuItem MnInputObat1;
+    private widget.MenuItem MnInputResepPulang;
+    private widget.MenuItem MnInputResepPulang1;
+    private widget.MenuItem MnObatLangsung;
+    private widget.MenuItem MnObatLangsung1;
+    private widget.MenuItem MnPenjab;
+    private widget.MenuItem MnPeriksaLab;
+    private widget.MenuItem MnPeriksaLab1;
+    private widget.MenuItem MnPeriksaLabMB;
+    private widget.MenuItem MnPeriksaLabPA;
+    private widget.MenuItem MnPeriksaRadiologi;
+    private widget.MenuItem MnPeriksaRadiologi1;
+    private widget.MenuItem MnPotongan;
+    private widget.MenuItem MnPotongan1;
+    private widget.MenuItem MnRawatInap;
+    private widget.MenuItem MnRawatInap1;
+    private widget.MenuItem MnRawatJalan;
+    private widget.MenuItem MnRawatJalan1;
+    private widget.MenuItem MnReturJual;
+    private widget.MenuItem MnReturJual1;
+    private widget.MenuItem MnTagihanOperasi;
+    private widget.MenuItem MnTambahan;
+    private widget.MenuItem MnTambahan1;
+    private widget.MenuItem MnUbahLamaInap;
+    private widget.PopupMenu PopupBayar;
+    private widget.PopupMenu PopupPiutang;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
     private widget.TextBox TCari1;
@@ -4826,7 +4873,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.Label jLabel5;
     private widget.Label jLabel6;
     private widget.Label jLabel8;
-    private javax.swing.JPopupMenu jPopupMenu1;
+    private widget.PopupMenu jPopupMenu1;
     private widget.TextBox kdpenjab;
     private widget.Label label15;
     private widget.Label label16;
@@ -4844,8 +4891,8 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.panelisi panelisi1;
     private widget.panelisi panelisi2;
     private widget.panelisi panelisi3;
-    private javax.swing.JMenuItem ppBersihkanBayar;
-    private javax.swing.JMenuItem ppBersihkanPiutang;
+    private widget.MenuItem ppBersihkanBayar;
+    private widget.MenuItem ppBersihkanPiutang;
     private widget.ScrollPane scrollPane1;
     private widget.ScrollPane scrollPane2;
     private widget.ScrollPane scrollPane3;
@@ -6859,7 +6906,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                  rsakunbayar=psakunbayar.executeQuery();
                  while(rsakunbayar.next()){      
                      tabModeAkunBayar.addRow(new Object[]{rsakunbayar.getString(1),rsakunbayar.getString(2),"",rsakunbayar.getDouble(3),""});
-                     iyembuilder.append("{\"NamaAkun\":\"").append(rsakunbayar.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(rsakunbayar.getString(2)).append("\",\"PPN\":\"").append(rsakunbayar.getDouble(3)).append("\"},");
+                     iyembuilder.append("{\"NamaAkun\":\"").append(rsakunbayar.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(String.valueOf(rsakunbayar.getString(2)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"PPN\":\"").append(rsakunbayar.getDouble(3)).append("\"},");
                  }
              }catch (Exception e) {
                  System.out.println("Notifikasi : "+e);
@@ -6960,7 +7007,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
              try{
                  rsakunbayar=psakunbayar.executeQuery();
                  while(rsakunbayar.next()){      
-                     iyembuilder.append("{\"NamaAkun\":\"").append(rsakunbayar.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(rsakunbayar.getString(2)).append("\",\"PPN\":\"").append(rsakunbayar.getDouble(3)).append("\"},");
+                     iyembuilder.append("{\"NamaAkun\":\"").append(rsakunbayar.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(String.valueOf(rsakunbayar.getString(2)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"PPN\":\"").append(rsakunbayar.getDouble(3)).append("\"},");
                  }
              }catch (Exception e) {
                  System.out.println("Notifikasi : "+e);
@@ -7030,7 +7077,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                  rsakunpiutang=psakunpiutang.executeQuery();
                  while(rsakunpiutang.next()){                    
                      tabModeAkunPiutang.addRow(new Object[]{rsakunpiutang.getString(1),rsakunpiutang.getString(2),rsakunpiutang.getString(3),"",DTPTgl.getSelectedItem().toString().substring(0,10)});
-                     iyembuilder.append("{\"NamaAkun\":\""+rsakunpiutang.getString(1).replaceAll("\"","")+"\",\"KodeRek\":\""+rsakunpiutang.getString(2)+"\",\"KdPJ\":\""+rsakunpiutang.getString(3)+"\"},");
+                     iyembuilder.append("{\"NamaAkun\":\"").append(rsakunpiutang.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(rsakunpiutang.getString(2)).append("\",\"KdPJ\":\"").append(rsakunpiutang.getString(3)).append("\"},");
                  } 
              }catch (Exception e) {
                  System.out.println("Notifikasi : "+e);
@@ -7131,7 +7178,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
              try{
                  rsakunpiutang=psakunpiutang.executeQuery();
                  while(rsakunpiutang.next()){                    
-                     iyembuilder.append("{\"NamaAkun\":\"").append(rsakunpiutang.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(rsakunpiutang.getString(2)).append("\",\"KdPJ\":\"").append(rsakunpiutang.getString(3)).append("\"},");
+                     iyembuilder.append("{\"NamaAkun\":\"").append(rsakunpiutang.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(String.valueOf(rsakunpiutang.getString(2)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"KdPJ\":\"").append(String.valueOf(rsakunpiutang.getString(3)).replace("\\","\\\\").replace("\"","\\\"")).append("\"},");
                  } 
              }catch (Exception e) {
                  System.out.println("Notifikasi : "+e);
@@ -7210,6 +7257,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                     no_nota=Valid.autoNomer3("select ifnull(MAX(CONVERT(RIGHT(nota_inap.no_nota,4),signed)),0) from nota_inap where nota_inap.tanggal='"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,10)+"' ",Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,10).replaceAll("-","/")+"/RI",4);
                     Sequel.meghapus("nota_inap","no_rawat",TNoRw.getText());               
                     tbBilling.setValueAt(": "+no_nota,0,2);
+                    psnota.close();
                     psnota=koneksi.prepareStatement(sqlpsnota);
                     try {
                         psnota.setString(1,TNoRw.getText());
@@ -7524,7 +7572,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         if(Sequel.menyimpantf("tampjurnal","'"+akunbillingranap.getRetur_Obat_Ranap()+"','Retur Obat Ranap','"+(-1*ttlRetur_Obat)+"','0'","debet=debet+'"+(-1*ttlRetur_Obat)+"'","kd_rek='"+akunbillingranap.getRetur_Obat_Ranap()+"'")==false){
                             sukses=false;
                         }    
-                        if(Sequel.menyimpantf("tampjurnal","'"+akunbillingranap.getHPP_Obat_Rawat_Inap()+"','HPP Persediaan Obat Rawat Inap','0','"+(-1*ttlRetur_Obat)+"'","kredit=kredit+'"+(-1*ttlRetur_Obat)+"'","kd_rek='"+akunbillingranap.getPersediaan_Obat_Rawat_Inap()+"'")==false){
+                        if(Sequel.menyimpantf("tampjurnal","'"+akunbillingranap.getHPP_Obat_Rawat_Inap()+"','HPP Persediaan Obat Rawat Inap','0','"+(-1*ttlRetur_Obat)+"'","kredit=kredit+'"+(-1*ttlRetur_Obat)+"'","kd_rek='"+akunbillingranap.getHPP_Obat_Rawat_Inap()+"'")==false){
                             sukses=false;
                         }    
                         if(Sequel.menyimpantf("tampjurnal","'"+akunbillingranap.getPersediaan_Obat_Rawat_Inap()+"','Persediaan Obat Rawat Inap','"+(-1*ttlRetur_Obat)+"','0'","debet=debet+'"+(-1*ttlRetur_Obat)+"'","kd_rek='"+akunbillingranap.getPersediaan_Obat_Rawat_Inap()+"'")==false){

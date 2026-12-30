@@ -1,3 +1,8 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
 <div id="post">
     <div class="entry"> 
         <div align="center" class="link">
@@ -7,8 +12,8 @@
         </div>   
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                    $action  = isset($_GET['action'])?$_GET['action']:NULL;
-                    $keyword = trim(isset($_POST['keyword']))?trim($_POST['keyword']):NULL;
+                    $action  = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                    $keyword = isset($_POST['keyword'])?trim($_POST['keyword']):NULL;
                     $keyword = validTeks($keyword);
                     echo "<input type=hidden name=keyword value=$keyword><input type=hidden name=action value=$action>";
             ?>
@@ -27,7 +32,7 @@
             $_sql   = "SELECT stts_kerja.stts,stts_kerja.ktg,stts_kerja.indek,stts_kerja.hakcuti FROM stts_kerja ".(!empty($keyword)?"where stts_kerja.stts like '%".$keyword."%' or stts_kerja.ktg like '%".$keyword."%'":"")." ORDER BY stts_kerja.indek desc";
             $hasil  = bukaquery($_sql);
             $jumlah = mysqli_num_rows($hasil);
-            if(mysqli_num_rows($hasil)!=0) {
+            if($jumlah!=0) {
                 echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                         <tr class='head'>					   
                             <td width='12%'><div align='center'>Proses</div></td>
@@ -40,8 +45,8 @@
                             echo "<tr class='isi'>
                                     <td>
                                         <center>
-                                            <a href=?act=InputSttskerja&action=UBAH&stts=".str_replace(" ","_",$baris[0]).">[edit]</a>
-                                            <a href=?act=ListSttskerja&action=HAPUS&stts=".str_replace(" ","_",$baris[0]).">[hapus]</a>
+                                            <a href=?act=InputSttskerja&action=UBAH&stts=".urlencode(str_replace(" ","_",$baris[0])).">[edit]</a>
+                                            <a href=?act=ListSttskerja&action=HAPUS&stts=".urlencode(str_replace(" ","_",$baris[0])).">[hapus]</a>
                                     </center>
                                     </td>
                                     <td>$baris[0]</td>
@@ -66,7 +71,7 @@
             $aksi=isset($_GET['action'])?$_GET['action']:NULL;
             if ($aksi=="HAPUS") {
                 try {
-                    Hapus(" stts_kerja "," stts ='".validTeks(str_replace("_"," ",$_GET['stts']))."' ","?act=ListSttskerja");
+                    Hapus(" stts_kerja "," stts ='".validTeks(str_replace("_"," ",(isset($_GET['stts'])?$_GET['stts']:"")))."' ","?act=ListSttskerja");
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }
@@ -76,7 +81,7 @@
         <?php
             echo("<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
-                        <td><div align='left'>Data : $jumlah | <a target=_blank href=../penggajian/pages/statuskerja/LaporanStatusKerja.php?&keyword=$keyword>Laporan</a> | <a target=_blank href=../penggajian/pages/statuskerja/LaporanStatusKerjaExel.php?&keyword=$keyword>Excel</a> |</div></td>                        
+                        <td><div align='left'>Data : $jumlah | <a target=_blank href=../penggajian/pages/statuskerja/LaporanStatusKerja.php?&keyword=".urlencode($keyword).">Laporan</a> | <a target=_blank href=../penggajian/pages/statuskerja/LaporanStatusKerjaExel.php?&keyword=".urlencode($keyword).">Excel</a> |</div></td>                        
                     </tr>     
                  </table>");
         ?>

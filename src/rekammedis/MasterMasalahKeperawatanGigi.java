@@ -132,7 +132,7 @@ public class MasterMasalahKeperawatanGigi extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbSpesialis.setAutoCreateRowSorter(true);
+        tbSpesialis.setAutoCreateRowSorter(false);
         tbSpesialis.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
         tbSpesialis.setName("tbSpesialis"); // NOI18N
         tbSpesialis.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -633,7 +633,7 @@ public class MasterMasalahKeperawatanGigi extends javax.swing.JDialog {
         TNm.setText("");
         TCari.setText("");
         TKd.requestFocus();
-        Valid.autoNomer(tabMode,"",3,TKd);
+        Valid.autoNomer("master_masalah_keperawatan_gigi","",3,TKd);
         TKd.requestFocus();
     }
 

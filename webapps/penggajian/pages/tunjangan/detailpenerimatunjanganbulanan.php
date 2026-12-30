@@ -1,22 +1,30 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
 <div id="post">
     <div class="entry">
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $action      = isset($_GET['action'])?$_GET['action']:NULL;
+                $action      = isset($_GET['action'])?validTeks($_GET['action']):NULL;
 		$id          = validTeks(isset($_GET['id'])?$_GET['id']:NULL);
                 $id_tnj      = validTeks(isset($_GET['id_tnj'])?$_GET['id_tnj']:NULL);
                 echo "<input type=hidden name=id  value=$id><input type=hidden name=action value=$action>";
 		$_sql        = "SELECT pegawai.nik,pegawai.nama FROM pegawai where pegawai.id='$id'";
                 $hasil       = bukaquery($_sql);
                 $baris       = mysqli_fetch_row($hasil);
+                if(!$baris){
+                    $baris = array_fill(0,4,"");
+                }
                 $_sqlnext    = "SELECT pegawai.id FROM pegawai WHERE pegawai.id>'$id' order by pegawai.id asc limit 1";
                 $hasilnext   = bukaquery($_sqlnext);
                 $barisnext   = mysqli_fetch_row($hasilnext);
-                @$next       = $barisnext[0];
+                $next       = isset($barisnext[0])?$barisnext[0]:0;
                 $_sqlprev    = "SELECT pegawai.id FROM pegawai WHERE pegawai.id<'$id' order by pegawai.id desc limit 1";
                 $hasilprev   = bukaquery($_sqlprev);
                 $barisprev   = mysqli_fetch_row($hasilprev);
-                @$prev       = $barisprev[0];
+                $prev       = isset($barisprev[0])?$barisprev[0]:0;
                 if(empty($prev)){
                     $prev=$next;
                 }
@@ -59,8 +67,8 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-		    $id     = validTeks(trim(isset($_POST['id']))?trim($_POST['id']):NULL);
-                    $id_tnj = validTeks(trim(isset($_POST['id_tnj']))?trim($_POST['id_tnj']):NULL);
+		    $id     = validTeks(isset($_POST['id'])?trim($_POST['id']):NULL);
+                    $id_tnj = validTeks(isset($_POST['id_tnj'])?trim($_POST['id_tnj']):NULL);
                     if ((isset($id))&&(isset($id_tnj))) {
                         switch($action) {
                             case "TAMBAH":
@@ -86,7 +94,7 @@
                 $_sql   = "SELECT pnm_tnj_bulanan.id,pnm_tnj_bulanan.id_tnj,master_tunjangan_bulanan.nama,master_tunjangan_bulanan.tnj from master_tunjangan_bulanan inner join pnm_tnj_bulanan on pnm_tnj_bulanan.id_tnj=master_tunjangan_bulanan.id where pnm_tnj_bulanan.id='$id' ORDER BY master_tunjangan_bulanan.nama ASC ";
                 $hasil  = bukaquery($_sql);
                 $jumlah = mysqli_num_rows($hasil);
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='10%'><div align='center'>Proses</div></td>

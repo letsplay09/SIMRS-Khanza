@@ -158,7 +158,7 @@ public class DlgPilihPoli extends javax.swing.JDialog {
 
         jScrollPane1.setDebugGraphicsOptions(javax.swing.DebugGraphics.NONE_OPTION);
 
-        tbAdmin.setAutoCreateRowSorter(true);
+        tbAdmin.setAutoCreateRowSorter(false);
         tbAdmin.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {},
@@ -390,6 +390,8 @@ public class DlgPilihPoli extends javax.swing.JDialog {
                     "where jadwal.hari_kerja=? and poliklinik.kd_poli like ? or "+
                     "jadwal.hari_kerja=? and poliklinik.nm_poli like ? group by poliklinik.kd_poli order by poliklinik.nm_poli "); 
             try{                
+                cal=Calendar.getInstance();
+                day=cal.get(Calendar.DAY_OF_WEEK);
                 if(day==1){
                     hari="AKHAD";
                 }else if(day==2){

@@ -1,4 +1,8 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+
    $_sql         = "SELECT * FROM set_tahun";
    $hasil        = bukaquery($_sql);
    $baris        = mysqli_fetch_row($hasil);
@@ -14,23 +18,22 @@
     <div class="entry">
         <form name="frm_pelatihan" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $action            = isset($_GET['action'])?$_GET['action']:NULL;
-                $pendapatan_warung = validTeks(str_replace("_"," ",isset($_GET['pendapatan_warung']))?str_replace("_"," ",$_GET['pendapatan_warung']):NULL);
-                if($action == "TAMBAH"){
-                    $pendapatan_warung = validTeks(str_replace("_"," ",isset($_GET['pendapatan_warung']))?str_replace("_"," ",$_GET['pendapatan_warung']):NULL);
+                $action            = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $pendapatan_warung = validTeks(isset($_GET['pendapatan_warung'])?str_replace("_"," ",$_GET['pendapatan_warung']):NULL);
+                if($action != "UBAH"){
                     $persen_rs       = "";
 		    $bagian_rs       = "";
                     $persen_kry      = "";
 		    $bagian_kry      = "";
-                }else if($action == "UBAH"){
+                }else{
                     $_sql              = "SELECT set_warung.pendapatan_warung,set_warung.persen_rs,set_warung.bagian_rs,set_warung.persen_kry,set_warung.bagian_kry FROM set_warung WHERE set_warung.tahun='$tahun' and set_warung.bulan='$bulan'";
                     $hasil             = bukaquery($_sql);
                     $baris             = mysqli_fetch_row($hasil);
-                    $pendapatan_warung = $baris[0];
-                    $persen_rs         = $baris[1];
-		    $bagian_rs         = $baris[2];
-                    $persen_kry        = $baris[3];
-		    $bagian_kry        = $baris[4];
+                    $pendapatan_warung = isset($baris[0])?$baris[0]:"";
+                    $persen_rs         = isset($baris[1])?$baris[1]:"";
+		    $bagian_rs         = isset($baris[2])?$baris[2]:"";
+                    $persen_kry        = isset($baris[3])?$baris[3]:"";
+		    $bagian_kry        = isset($baris[4])?$baris[4]:"";
                 }
                 echo"<input type=hidden name=pendapatan_warung value=$pendapatan_warung><input type=hidden name=action value=$action>";
             ?>
@@ -61,10 +64,10 @@
             <?php
                 $BtnSimpan = isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;    
                 if (isset($BtnSimpan)) {
-                    $pendapatan_warung = validangka(trim($_POST['pendapatan_warung']));
-                    $persen_rs         = validangka(trim($_POST['persen_rs']));
+                    $pendapatan_warung = validangka(trim(isset($_POST['pendapatan_warung'])?$_POST['pendapatan_warung']:""));
+                    $persen_rs         = validangka(trim(isset($_POST['persen_rs'])?$_POST['persen_rs']:""));
 		    $bagian_rs         = ($persen_rs/100)*$pendapatan_warung;
-                    $persen_kry        = validangka(trim($_POST['persen_kry']));
+                    $persen_kry        = validangka(trim(isset($_POST['persen_kry'])?$_POST['persen_kry']:""));
 		    $bagian_kry        = ($persen_kry/100)*$pendapatan_warung;
                     if ((isset($pendapatan_warung))&&(isset($persen_rs))&&(isset($persen_kry))) {
                         switch($action) {

@@ -122,7 +122,7 @@ public class DlgSetEmbalase extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbAdmin.setAutoCreateRowSorter(true);
+        tbAdmin.setAutoCreateRowSorter(false);
         tbAdmin.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
         tbAdmin.setName("tbAdmin"); // NOI18N
         tbAdmin.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -283,9 +283,14 @@ public class DlgSetEmbalase extends javax.swing.JDialog {
         }else if(Tuslah.getText().trim().equals("")){
             Valid.textKosong(Tuslah,"Tuslah");
         }else if(tabMode.getRowCount()==0){
-            Sequel.menyimpan("set_embalase","'"+Embalase.getText()+"','"+Tuslah.getText()+"'","Embalase & Tuslah");
-            runBackground(() ->tampil());
-            emptTeks();
+            if(Sequel.menyimpantf("set_embalase","?,?","Embalase & Tuslah",2,new String[]{
+                Embalase.getText(),Tuslah.getText()
+            })==true){
+                tabMode.addRow(new Object[]{
+                    Embalase.getText(),Tuslah.getText()
+                });
+                emptTeks();
+            }
         }else if(tabMode.getRowCount()>0){
             JOptionPane.showMessageDialog(null,"Maaf, Hanya diijinkan satu Set Embalase & Tuslah ...!!!!");
             Embalase.requestFocus();

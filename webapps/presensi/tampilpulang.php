@@ -1,3 +1,8 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"tampilpulang.php")){
+        exit(header("Location:index.php"));
+    }
+?>
 
 
 <div id="post">
@@ -65,26 +70,26 @@
         $barisbar       = mysqli_fetch_array($hasilbar);  
         $tgl          = $barisbar[0];
         
-        $keyword=trim(isset($_POST['keyword']))?trim($_POST['keyword']):NULL;
+        $keyword=isset($_POST['keyword'])?trim($_POST['keyword']):NULL;
         $keyword= validTeks($keyword);
         $_sql = "SELECT pegawai.id, pegawai.nik, pegawai.nama, rekap_presensi.shift,
                 rekap_presensi.jam_datang, rekap_presensi.jam_pulang, rekap_presensi.status, 
                 rekap_presensi.keterlambatan, rekap_presensi.durasi,rekap_presensi.keterangan,
                 rekap_presensi.photo  from pegawai 
                 inner join rekap_presensi on pegawai.id=rekap_presensi.id                 
-                where  rekap_presensi.jam_datang like '$tgl' and pegawai.nik like '%".$keyword."%' or
-                rekap_presensi.jam_datang like '%$tgl%' and pegawai.nama like '%".$keyword."%' or
-                rekap_presensi.jam_datang like '%$tgl%' and rekap_presensi.shift like '%".$keyword."%' or
-                rekap_presensi.jam_datang like '%$tgl%' and rekap_presensi.jam_datang like '%".$keyword."%' or
-                rekap_presensi.jam_datang like '%$tgl%' and rekap_presensi.status like '%".$keyword."%' or
-                rekap_presensi.jam_datang like '%$tgl%' and rekap_presensi.keterlambatan like '%".$keyword."%' 
+                where rekap_presensi.jam_datang between '$tgl 00:00:00' and '$tgl 23:59:59' and (pegawai.nik like '%".$keyword."%' or
+                pegawai.nama like '%".$keyword."%' or
+                rekap_presensi.shift like '%".$keyword."%' or
+                rekap_presensi.jam_datang like '%".$keyword."%' or
+                rekap_presensi.status like '%".$keyword."%' or
+                rekap_presensi.keterlambatan like '%".$keyword."%') 
                 order by $urut ";                 
 
        
         $hasil=bukaquery($_sql);
         $jumlah=mysqli_num_rows($hasil);
         
-        if(mysqli_num_rows($hasil)!=0) { 
+        if($jumlah!=0) { 
             $i=1;
             
             echo "<table width='1600px' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
@@ -118,10 +123,10 @@
                                 <td valign='Top'>$baris[6]</td>         
                                 <td valign='Top'>$baris[7]</td>         
                                 <td valign='Top'>$baris[8]</td>        
-                                <td valign='Top'>$baris[9]<br/>
-                                    <a href=?page=GantiKeterangan&pageion=UBAH&id=".str_replace(" ","_",$baris[0])."&jam_datang=".str_replace(" ","_",$baris[4]).">[Ubah]</a>
+                                <td valign='Top'>$baris[9]".(cekSessiPresensi()?"<br/>
+                                    <a href=?page=GantiKeterangan&action=UBAH&id=".str_replace(" ","_",$baris[0])."&jam_datang=".str_replace(" ","_",$baris[4]).">[Ubah]</a>":"")."
                                 </td>       
-                                <td valign='Top' align='center'>$gb</a></td>                          
+                                <td valign='Top' align='center'>$gb</td>                          
                              </tr>";$i++;
                     }
             echo "</table>";

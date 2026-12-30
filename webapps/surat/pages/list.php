@@ -1,6 +1,6 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
-        if(!strpos($_SERVER['REQUEST_URI'],"pages/upload/")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        if(!strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages/upload/")){
             exit(header("Location:../index.php"));
         }
     }
@@ -12,10 +12,10 @@
             $tgl1     = validTeks(isset($_GET['tgl1'])?$_GET['tgl1']:NULL);
             $tgl2     = validTeks(isset($_GET['tgl2'])?$_GET['tgl2']:NULL);
             $action   = validTeks(isset($_GET['action'])?$_GET['action']:NULL);
-            $keyword  = validTeks(str_replace("_"," ",isset($_GET['keyword']))?str_replace("_"," ",$_GET['keyword']):NULL);
-            $ruang    = validTeks(str_replace("_"," ",isset($_GET['ruang']))?str_replace("_"," ",$_GET['ruang']):NULL);
-            $sttssurat= validTeks(str_replace("_"," ",isset($_GET['sttssurat']))?str_replace("_"," ",$_GET['sttssurat']):NULL);
-            $sttsbalas= validTeks(str_replace("_"," ",isset($_GET['sttsbalas']))?str_replace("_"," ",$_GET['sttsbalas']):NULL);
+            $keyword  = validTeks(isset($_GET['keyword'])?str_replace("_"," ",$_GET['keyword']):NULL);
+            $ruang    = validTeks(isset($_GET['ruang'])?str_replace("_"," ",$_GET['ruang']):NULL);
+            $sttssurat= validTeks(isset($_GET['sttssurat'])?str_replace("_"," ",$_GET['sttssurat']):NULL);
+            $sttsbalas= validTeks(isset($_GET['sttsbalas'])?str_replace("_"," ",$_GET['sttsbalas']):NULL);
         ?>
     <div style="width: 100%; height: 99.9%; overflow: auto;">
     <?php        
@@ -42,7 +42,7 @@
                 surat_status.status like '%".$sttssurat."%' and  surat_ruang.ruang like '%".$ruang."%' and surat_balas.balas like '%".$sttsbalas."%' and surat_masuk.tgl_terima between '".$tgl1."' and '".$tgl2."' and  surat_klasifikasi.klasifikasi like '%".$keyword."%' order by surat_masuk.tgl_terima desc ";
         $hasil=bukaquery($_sql);
         $jumlah=mysqli_num_rows($hasil);
-        if(mysqli_num_rows($hasil)!=0) {
+        if($jumlah!=0) {
             echo "<table width='2500px' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head2'>
                         <td width='100px'><div align='center'>Proses</div></td>
@@ -69,7 +69,7 @@
                     while($baris = mysqli_fetch_array($hasil)) {                        
                         echo "<tr class='isi'>
                                 <td align='center'>
-                                   <a href=?act=List&action=HAPUS&no_urut=".$baris["no_urut"]."&file_url=".$baris["file_url"]."&tgl1=".validTeks($_GET["tgl1"])."&tgl2=".validTeks($_GET["tgl2"])."&ruang=".validTeks($_GET["ruang"])."&sttssurat=".validTeks($_GET["sttssurat"])."&sttsbalas=".validTeks($_GET["sttsbalas"])."&keyword=".validTeks($_GET["keyword"]).">[Hapus]</a>
+                                   <a href=?act=List&action=HAPUS&no_urut=".$baris["no_urut"]."&tgl1=".validTeks(isset($_GET["tgl1"])?$_GET["tgl1"]:"")."&tgl2=".validTeks(isset($_GET["tgl2"])?$_GET["tgl2"]:"")."&ruang=".urlencode(validTeks(isset($_GET["ruang"])?$_GET["ruang"]:""))."&sttssurat=".validTeks(isset($_GET["sttssurat"])?$_GET["sttssurat"]:"")."&sttsbalas=".validTeks(isset($_GET["sttsbalas"])?$_GET["sttsbalas"]:"")."&keyword=".urlencode(validTeks(isset($_GET["keyword"])?$_GET["keyword"]:"")).">[Hapus]</a>
                                    <a target=_blank href=../surat/pages/upload/".$baris["file_url"].">[Berkas]</a>
                                 </td>
                                 <td align='left'>".$baris["no_urut"]."</td>
@@ -122,8 +122,12 @@
         
         if ($action=="HAPUS") {
             try {
-                unlink($_GET['file_url']);
-                Hapus(" surat_masuk "," no_urut ='".validTeks($_GET['no_urut'])."' ","?act=List&tgl1=".validTeks($_GET['tgl1'])."&tgl2=".validTeks($_GET['tgl2'])."&ruang=".validTeks($_GET['ruang'])."&sttssurat=".validTeks($_GET['sttssurat'])."&sttsbalas=".validTeks($_GET['sttsbalas'])."&keyword=".validTeks($_GET['keyword']));
+                $kondisihapus = "no_urut ='".validTeks(isset($_GET['no_urut'])?$_GET['no_urut']:"")."'";
+                $filehapus    = getOne("select surat_masuk.file_url from surat_masuk where $kondisihapus");
+                Hapus(" surat_masuk ",$kondisihapus,"?act=List&tgl1=".validTeks(isset($_GET['tgl1'])?$_GET['tgl1']:"")."&tgl2=".validTeks(isset($_GET['tgl2'])?$_GET['tgl2']:"")."&ruang=".urlencode(validTeks(isset($_GET['ruang'])?$_GET['ruang']:""))."&sttssurat=".validTeks(isset($_GET['sttssurat'])?$_GET['sttssurat']:"")."&sttsbalas=".validTeks(isset($_GET['sttsbalas'])?$_GET['sttsbalas']:"")."&keyword=".validTeks(isset($_GET['keyword'])?$_GET['keyword']:""));
+                if((!empty($filehapus))&&is_file($filehapus)){
+                    unlink($filehapus);
+                }
             } catch(mysqli_sql_exception $e) {
                 echo "<b style='color:red'>Gagal menghapus</b>";
             }

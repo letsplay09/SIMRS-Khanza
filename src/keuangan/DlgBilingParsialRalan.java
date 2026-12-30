@@ -17,7 +17,6 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -29,6 +28,8 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
 import kepegawaian.DlgCariDokter;
 import kepegawaian.DlgCariPetugas;
+import java.awt.event.WindowAdapter;
+import javax.swing.WindowConstants;
 
 
 /**
@@ -50,7 +51,7 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     private String[] Nama_Akun_Bayar,Kode_Rek_Bayar,Bayar,PPN_Persen,PPN_Besar;
     private boolean[] pilih; 
     private boolean statushapus=false;
-    private String[] kode,nama,kategori,tanggal,jam,noorder;
+    private String[] kode,nama,kategori,tanggal,jam,noorder,kodejenis;
     private double[] totaltnd,bagianrs,bhp,jmdokter,jmperawat,kso,menejemen,tarif_perujuk;
     private PreparedStatement psakunbayar,pstindakan,psset_tarif,psreg,
             pscaripoli,pscarialamat,psdokterralan,psrekening,psbiling;
@@ -102,6 +103,8 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
             Jasa_Medik_Petugas_Radiologi_Ralan=0,Kso_Radiologi_Ralan=0,Persediaan_Radiologi_Rawat_Jalan=0,Jasa_Sarana_Radiologi_Ralan=0,
             Jasa_Perujuk_Radiologi_Ralan=0,Jasa_Menejemen_Radiologi_Ralan=0,Obat_Rawat_Jalan=0,Suspen_Tindakan_Ralan;
     private boolean sukses=false;
+    private DlgCariDokter dokter;
+    private DlgCariPetugas petugas;
     
     /**
      * Creates new form DlgBillingParsialRalan
@@ -135,6 +138,7 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
              }
         };
         tbAkunBayar.setModel(tabModeAkunBayar);
+        tbAkunBayar.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
         tbAkunBayar.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbAkunBayar.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
@@ -947,6 +951,7 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
              }
         };
         tbBilling.setModel(tabModeBilling);
+        tbBilling.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
         tbBilling.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbBilling.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         
@@ -1096,48 +1101,48 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        PopupTindakanDr = new javax.swing.JPopupMenu();
-        ppBersihkanTindakanDr = new javax.swing.JMenuItem();
-        ppSemuaTindakanDr = new javax.swing.JMenuItem();
-        PopupTindakanDrBayar = new javax.swing.JPopupMenu();
-        ppBersihkanTindakanDrBayar = new javax.swing.JMenuItem();
-        ppSemuaTindakanDrBayar = new javax.swing.JMenuItem();
-        PopupTindakanPr = new javax.swing.JPopupMenu();
-        ppBersihkanTindakanPr = new javax.swing.JMenuItem();
-        ppSemuaTindakanPr = new javax.swing.JMenuItem();
-        PopupTindakanPrBayar = new javax.swing.JPopupMenu();
-        ppBersihkanTindakanPrBayar = new javax.swing.JMenuItem();
-        ppSemuaTindakanPrBayar = new javax.swing.JMenuItem();
-        PopupTindakanDrPr = new javax.swing.JPopupMenu();
-        ppBersihkanTindakanDrPr = new javax.swing.JMenuItem();
-        ppSemuaTindakanDrPr = new javax.swing.JMenuItem();
-        PopupTindakanDrPrBayar = new javax.swing.JPopupMenu();
-        ppBersihkanTindakanDrPrBayar = new javax.swing.JMenuItem();
-        ppSemuaTindakanDrPrBayar = new javax.swing.JMenuItem();
-        PopupRadiologi = new javax.swing.JPopupMenu();
-        ppBersihkanRadiologi = new javax.swing.JMenuItem();
-        ppSemuaRadiologi = new javax.swing.JMenuItem();
-        PopupRadiologiBayar = new javax.swing.JPopupMenu();
-        ppBersihkanRadiologiBayar = new javax.swing.JMenuItem();
-        ppSemuaRadiologiBayar = new javax.swing.JMenuItem();
-        PopupLaborat = new javax.swing.JPopupMenu();
-        ppBersihkanLaborat = new javax.swing.JMenuItem();
-        ppSemuaLaborat = new javax.swing.JMenuItem();
-        PopupDetailLaborat = new javax.swing.JPopupMenu();
-        ppBersihkanDetailLaborat = new javax.swing.JMenuItem();
-        ppSemuaDetailLaborat = new javax.swing.JMenuItem();
-        PopupLaboratBayar = new javax.swing.JPopupMenu();
-        ppBersihkanLaboratBayar = new javax.swing.JMenuItem();
-        ppSemuaLaboratBayar = new javax.swing.JMenuItem();
-        PopupDetailLaboratBayar = new javax.swing.JPopupMenu();
-        ppBersihkanDetailLaboratBayar = new javax.swing.JMenuItem();
-        ppSemuaDetailLaboratBayar = new javax.swing.JMenuItem();
-        PopupObat = new javax.swing.JPopupMenu();
-        ppBersihkanObat = new javax.swing.JMenuItem();
-        ppSemuaObat = new javax.swing.JMenuItem();
-        PopupObatBayar = new javax.swing.JPopupMenu();
-        ppBersihkanObatBayar = new javax.swing.JMenuItem();
-        ppSemuaObatBayar = new javax.swing.JMenuItem();
+        PopupTindakanDr = new widget.PopupMenu();
+        ppBersihkanTindakanDr = new widget.MenuItem();
+        ppSemuaTindakanDr = new widget.MenuItem();
+        PopupTindakanDrBayar = new widget.PopupMenu();
+        ppBersihkanTindakanDrBayar = new widget.MenuItem();
+        ppSemuaTindakanDrBayar = new widget.MenuItem();
+        PopupTindakanPr = new widget.PopupMenu();
+        ppBersihkanTindakanPr = new widget.MenuItem();
+        ppSemuaTindakanPr = new widget.MenuItem();
+        PopupTindakanPrBayar = new widget.PopupMenu();
+        ppBersihkanTindakanPrBayar = new widget.MenuItem();
+        ppSemuaTindakanPrBayar = new widget.MenuItem();
+        PopupTindakanDrPr = new widget.PopupMenu();
+        ppBersihkanTindakanDrPr = new widget.MenuItem();
+        ppSemuaTindakanDrPr = new widget.MenuItem();
+        PopupTindakanDrPrBayar = new widget.PopupMenu();
+        ppBersihkanTindakanDrPrBayar = new widget.MenuItem();
+        ppSemuaTindakanDrPrBayar = new widget.MenuItem();
+        PopupRadiologi = new widget.PopupMenu();
+        ppBersihkanRadiologi = new widget.MenuItem();
+        ppSemuaRadiologi = new widget.MenuItem();
+        PopupRadiologiBayar = new widget.PopupMenu();
+        ppBersihkanRadiologiBayar = new widget.MenuItem();
+        ppSemuaRadiologiBayar = new widget.MenuItem();
+        PopupLaborat = new widget.PopupMenu();
+        ppBersihkanLaborat = new widget.MenuItem();
+        ppSemuaLaborat = new widget.MenuItem();
+        PopupDetailLaborat = new widget.PopupMenu();
+        ppBersihkanDetailLaborat = new widget.MenuItem();
+        ppSemuaDetailLaborat = new widget.MenuItem();
+        PopupLaboratBayar = new widget.PopupMenu();
+        ppBersihkanLaboratBayar = new widget.MenuItem();
+        ppSemuaLaboratBayar = new widget.MenuItem();
+        PopupDetailLaboratBayar = new widget.PopupMenu();
+        ppBersihkanDetailLaboratBayar = new widget.MenuItem();
+        ppSemuaDetailLaboratBayar = new widget.MenuItem();
+        PopupObat = new widget.PopupMenu();
+        ppBersihkanObat = new widget.MenuItem();
+        ppSemuaObat = new widget.MenuItem();
+        PopupObatBayar = new widget.PopupMenu();
+        ppBersihkanObatBayar = new widget.MenuItem();
+        ppSemuaObatBayar = new widget.MenuItem();
         internalFrame1 = new widget.InternalFrame();
         panelGlass1 = new widget.panelisi();
         jLabel3 = new widget.Label();
@@ -2550,33 +2555,34 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     }//GEN-LAST:event_KdDokKeyPressed
 
     private void BtnSeekDokterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeekDokterActionPerformed
-        DlgCariDokter dokter=new DlgCariDokter(null,false);
-        dokter.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(dokter.getTable().getSelectedRow()!= -1){
-                    KdDok.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
-                    TDokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
-                    KdDok.requestFocus();                    
-                } 
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        dokter.emptTeks();
-        dokter.isCek();
-        dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        dokter.setLocationRelativeTo(internalFrame1);
+        if (dokter == null || !dokter.isDisplayable()) {
+            dokter=new DlgCariDokter(null,false);
+            dokter.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            dokter.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(dokter.getTable().getSelectedRow()!= -1){
+                        KdDok.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
+                        TDokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
+                        KdDok.requestFocus();
+                    }
+                    dokter=null;
+                }
+            });
+
+            dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            dokter.setLocationRelativeTo(internalFrame1);
+        }
+        if (dokter == null) return;
+        if (!dokter.isVisible()) {
+            dokter.emptTeks();
+            dokter.isCek();
+        }
+
+        if (dokter.isVisible()) {
+            dokter.toFront();
+            return;
+        }
         dokter.setVisible(true);
     }//GEN-LAST:event_BtnSeekDokterActionPerformed
 
@@ -2585,33 +2591,34 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     }//GEN-LAST:event_kdptgKeyPressed
 
     private void BtnSeekPetugasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeekPetugasActionPerformed
-        DlgCariPetugas petugas=new DlgCariPetugas(null,false);
-        petugas.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(petugas.getTable().getSelectedRow()!= -1){   
-                    kdptg.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),0).toString());
-                    TPerawat.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),1).toString());
-                    kdptg.requestFocus();
+        if (petugas == null || !petugas.isDisplayable()) {
+            petugas=new DlgCariPetugas(null,false);
+            petugas.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            petugas.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(petugas.getTable().getSelectedRow()!= -1){
+                        kdptg.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),0).toString());
+                        TPerawat.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),1).toString());
+                        kdptg.requestFocus();
+                    }
+                    petugas=null;
                 }
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        petugas.emptTeks();
-        petugas.isCek();
-        petugas.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        petugas.setLocationRelativeTo(internalFrame1);
+            });
+
+            petugas.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            petugas.setLocationRelativeTo(internalFrame1);
+        }
+        if (petugas == null) return;
+        if (!petugas.isVisible()) {
+            petugas.emptTeks();
+            petugas.isCek();
+        }
+
+        if (petugas.isVisible()) {
+            petugas.toFront();
+            return;
+        }
         petugas.setVisible(true);
     }//GEN-LAST:event_BtnSeekPetugasActionPerformed
 
@@ -2620,33 +2627,34 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     }//GEN-LAST:event_kdptg2KeyPressed
 
     private void BtnSeekPetugas2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeekPetugas2ActionPerformed
-        DlgCariPetugas petugas=new DlgCariPetugas(null,false);
-        petugas.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(petugas.getTable().getSelectedRow()!= -1){   
-                    kdptg2.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),0).toString());
-                    TPerawat2.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),1).toString());
-                    kdptg2.requestFocus();   
+        if (petugas == null || !petugas.isDisplayable()) {
+            petugas=new DlgCariPetugas(null,false);
+            petugas.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            petugas.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(petugas.getTable().getSelectedRow()!= -1){
+                        kdptg2.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),0).toString());
+                        TPerawat2.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),1).toString());
+                        kdptg2.requestFocus();
+                    }
+                    petugas=null;
                 }
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        petugas.emptTeks();
-        petugas.isCek();
-        petugas.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        petugas.setLocationRelativeTo(internalFrame1);
+            });
+
+            petugas.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            petugas.setLocationRelativeTo(internalFrame1);
+        }
+        if (petugas == null) return;
+        if (!petugas.isVisible()) {
+            petugas.emptTeks();
+            petugas.isCek();
+        }
+
+        if (petugas.isVisible()) {
+            petugas.toFront();
+            return;
+        }
         petugas.setVisible(true);
     }//GEN-LAST:event_BtnSeekPetugas2ActionPerformed
 
@@ -2655,33 +2663,34 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     }//GEN-LAST:event_KdDok2KeyPressed
 
     private void BtnSeekDokter2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeekDokter2ActionPerformed
-        DlgCariDokter dokter=new DlgCariDokter(null,false);
-        dokter.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(dokter.getTable().getSelectedRow()!= -1){
-                    KdDok2.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
-                    TDokter2.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
-                    KdDok2.requestFocus();                    
-                } 
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        dokter.emptTeks();
-        dokter.isCek();
-        dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        dokter.setLocationRelativeTo(internalFrame1);
+        if (dokter == null || !dokter.isDisplayable()) {
+            dokter=new DlgCariDokter(null,false);
+            dokter.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            dokter.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(dokter.getTable().getSelectedRow()!= -1){
+                        KdDok2.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
+                        TDokter2.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
+                        KdDok2.requestFocus();
+                    }
+                    dokter=null;
+                }
+            });
+
+            dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            dokter.setLocationRelativeTo(internalFrame1);
+        }
+        if (dokter == null) return;
+        if (!dokter.isVisible()) {
+            dokter.emptTeks();
+            dokter.isCek();
+        }
+
+        if (dokter.isVisible()) {
+            dokter.toFront();
+            return;
+        }
         dokter.setVisible(true);
     }//GEN-LAST:event_BtnSeekDokter2ActionPerformed
 
@@ -2995,33 +3004,34 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     }//GEN-LAST:event_KdDokPerujukRadKeyPressed
 
     private void BtnSeekDokter1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeekDokter1ActionPerformed
-        DlgCariDokter dokter=new DlgCariDokter(null,false);
-        dokter.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(dokter.getTable().getSelectedRow()!= -1){
+        if (dokter == null || !dokter.isDisplayable()) {
+            dokter=new DlgCariDokter(null,false);
+            dokter.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            dokter.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(dokter.getTable().getSelectedRow()!= -1){
                         KdDokPerujukRad.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
                         TDokterPerujukRad.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
-                        KdDokPerujukRad.requestFocus();                  
-                } 
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        dokter.emptTeks();
-        dokter.isCek();
-        dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        dokter.setLocationRelativeTo(internalFrame1);
+                        KdDokPerujukRad.requestFocus();
+                    }
+                    dokter=null;
+                }
+            });
+
+            dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            dokter.setLocationRelativeTo(internalFrame1);
+        }
+        if (dokter == null) return;
+        if (!dokter.isVisible()) {
+            dokter.emptTeks();
+            dokter.isCek();
+        }
+
+        if (dokter.isVisible()) {
+            dokter.toFront();
+            return;
+        }
         dokter.setVisible(true);
     }//GEN-LAST:event_BtnSeekDokter1ActionPerformed
 
@@ -3030,33 +3040,34 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     }//GEN-LAST:event_KdDokPerujukLabKeyPressed
 
     private void BtnSeekDokter3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeekDokter3ActionPerformed
-        DlgCariDokter dokter=new DlgCariDokter(null,false);
-        dokter.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(dokter.getTable().getSelectedRow()!= -1){
-                    KdDokPerujukLab.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
-                    TDokterPerujukLab.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
-                    KdDokPerujukLab.requestFocus();
-                } 
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        dokter.emptTeks();
-        dokter.isCek();
-        dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        dokter.setLocationRelativeTo(internalFrame1);
+        if (dokter == null || !dokter.isDisplayable()) {
+            dokter=new DlgCariDokter(null,false);
+            dokter.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            dokter.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(dokter.getTable().getSelectedRow()!= -1){
+                        KdDokPerujukLab.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
+                        TDokterPerujukLab.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
+                        KdDokPerujukLab.requestFocus();
+                    }
+                    dokter=null;
+                }
+            });
+
+            dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            dokter.setLocationRelativeTo(internalFrame1);
+        }
+        if (dokter == null) return;
+        if (!dokter.isVisible()) {
+            dokter.emptTeks();
+            dokter.isCek();
+        }
+
+        if (dokter.isVisible()) {
+            dokter.toFront();
+            return;
+        }
         dokter.setVisible(true);
     }//GEN-LAST:event_BtnSeekDokter3ActionPerformed
 
@@ -3408,20 +3419,20 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     private widget.TextBox KdDok2;
     private widget.TextBox KdDokPerujukLab;
     private widget.TextBox KdDokPerujukRad;
-    private javax.swing.JPopupMenu PopupDetailLaborat;
-    private javax.swing.JPopupMenu PopupDetailLaboratBayar;
-    private javax.swing.JPopupMenu PopupLaborat;
-    private javax.swing.JPopupMenu PopupLaboratBayar;
-    private javax.swing.JPopupMenu PopupObat;
-    private javax.swing.JPopupMenu PopupObatBayar;
-    private javax.swing.JPopupMenu PopupRadiologi;
-    private javax.swing.JPopupMenu PopupRadiologiBayar;
-    private javax.swing.JPopupMenu PopupTindakanDr;
-    private javax.swing.JPopupMenu PopupTindakanDrBayar;
-    private javax.swing.JPopupMenu PopupTindakanDrPr;
-    private javax.swing.JPopupMenu PopupTindakanDrPrBayar;
-    private javax.swing.JPopupMenu PopupTindakanPr;
-    private javax.swing.JPopupMenu PopupTindakanPrBayar;
+    private widget.PopupMenu PopupDetailLaborat;
+    private widget.PopupMenu PopupDetailLaboratBayar;
+    private widget.PopupMenu PopupLaborat;
+    private widget.PopupMenu PopupLaboratBayar;
+    private widget.PopupMenu PopupObat;
+    private widget.PopupMenu PopupObatBayar;
+    private widget.PopupMenu PopupRadiologi;
+    private widget.PopupMenu PopupRadiologiBayar;
+    private widget.PopupMenu PopupTindakanDr;
+    private widget.PopupMenu PopupTindakanDrBayar;
+    private widget.PopupMenu PopupTindakanDrPr;
+    private widget.PopupMenu PopupTindakanDrPrBayar;
+    private widget.PopupMenu PopupTindakanPr;
+    private widget.PopupMenu PopupTindakanPrBayar;
     private widget.ScrollPane Scroll10;
     private widget.ScrollPane Scroll11;
     private widget.ScrollPane Scroll12;
@@ -3490,34 +3501,34 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
     private widget.panelisi panelGlass7;
     private widget.panelisi panelGlass8;
     private widget.panelisi panelGlass9;
-    private javax.swing.JMenuItem ppBersihkanDetailLaborat;
-    private javax.swing.JMenuItem ppBersihkanDetailLaboratBayar;
-    private javax.swing.JMenuItem ppBersihkanLaborat;
-    private javax.swing.JMenuItem ppBersihkanLaboratBayar;
-    private javax.swing.JMenuItem ppBersihkanObat;
-    private javax.swing.JMenuItem ppBersihkanObatBayar;
-    private javax.swing.JMenuItem ppBersihkanRadiologi;
-    private javax.swing.JMenuItem ppBersihkanRadiologiBayar;
-    private javax.swing.JMenuItem ppBersihkanTindakanDr;
-    private javax.swing.JMenuItem ppBersihkanTindakanDrBayar;
-    private javax.swing.JMenuItem ppBersihkanTindakanDrPr;
-    private javax.swing.JMenuItem ppBersihkanTindakanDrPrBayar;
-    private javax.swing.JMenuItem ppBersihkanTindakanPr;
-    private javax.swing.JMenuItem ppBersihkanTindakanPrBayar;
-    private javax.swing.JMenuItem ppSemuaDetailLaborat;
-    private javax.swing.JMenuItem ppSemuaDetailLaboratBayar;
-    private javax.swing.JMenuItem ppSemuaLaborat;
-    private javax.swing.JMenuItem ppSemuaLaboratBayar;
-    private javax.swing.JMenuItem ppSemuaObat;
-    private javax.swing.JMenuItem ppSemuaObatBayar;
-    private javax.swing.JMenuItem ppSemuaRadiologi;
-    private javax.swing.JMenuItem ppSemuaRadiologiBayar;
-    private javax.swing.JMenuItem ppSemuaTindakanDr;
-    private javax.swing.JMenuItem ppSemuaTindakanDrBayar;
-    private javax.swing.JMenuItem ppSemuaTindakanDrPr;
-    private javax.swing.JMenuItem ppSemuaTindakanDrPrBayar;
-    private javax.swing.JMenuItem ppSemuaTindakanPr;
-    private javax.swing.JMenuItem ppSemuaTindakanPrBayar;
+    private widget.MenuItem ppBersihkanDetailLaborat;
+    private widget.MenuItem ppBersihkanDetailLaboratBayar;
+    private widget.MenuItem ppBersihkanLaborat;
+    private widget.MenuItem ppBersihkanLaboratBayar;
+    private widget.MenuItem ppBersihkanObat;
+    private widget.MenuItem ppBersihkanObatBayar;
+    private widget.MenuItem ppBersihkanRadiologi;
+    private widget.MenuItem ppBersihkanRadiologiBayar;
+    private widget.MenuItem ppBersihkanTindakanDr;
+    private widget.MenuItem ppBersihkanTindakanDrBayar;
+    private widget.MenuItem ppBersihkanTindakanDrPr;
+    private widget.MenuItem ppBersihkanTindakanDrPrBayar;
+    private widget.MenuItem ppBersihkanTindakanPr;
+    private widget.MenuItem ppBersihkanTindakanPrBayar;
+    private widget.MenuItem ppSemuaDetailLaborat;
+    private widget.MenuItem ppSemuaDetailLaboratBayar;
+    private widget.MenuItem ppSemuaLaborat;
+    private widget.MenuItem ppSemuaLaboratBayar;
+    private widget.MenuItem ppSemuaObat;
+    private widget.MenuItem ppSemuaObatBayar;
+    private widget.MenuItem ppSemuaRadiologi;
+    private widget.MenuItem ppSemuaRadiologiBayar;
+    private widget.MenuItem ppSemuaTindakanDr;
+    private widget.MenuItem ppSemuaTindakanDrBayar;
+    private widget.MenuItem ppSemuaTindakanDrPr;
+    private widget.MenuItem ppSemuaTindakanDrPrBayar;
+    private widget.MenuItem ppSemuaTindakanPr;
+    private widget.MenuItem ppSemuaTindakanPrBayar;
     private widget.ScrollPane scrollPane3;
     private widget.Table tbAkunBayar;
     private widget.Table tbBilling;
@@ -5020,11 +5031,11 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
                     "template_laboratorium.bagian_rs,template_laboratorium.bhp,template_laboratorium.bagian_perujuk,"+
                     "template_laboratorium.bagian_dokter,template_laboratorium.bagian_laborat,"+
                     "template_laboratorium.kso,template_laboratorium.menejemen,permintaan_labmb.tgl_permintaan,"+
-                    "permintaan_labmb.jam_permintaan,permintaan_labmb.noorder,permintaan_detail_permintaan_labmbmb.kd_jenis_prw "+
-                    "from template_laboratorium inner join permintaan_labmb inner join permintaan_detail_permintaan_labmbmb "+
-                    "on template_laboratorium.id_template=permintaan_detail_permintaan_labmbmb.id_template and "+
-                    "permintaan_labmb.noorder=permintaan_detail_permintaan_labmbmb.noorder where "+
-                    "permintaan_labmb.no_rawat=? and permintaan_detail_permintaan_labmbmb.stts_bayar='Belum' order by template_laboratorium.urut");
+                    "permintaan_labmb.jam_permintaan,permintaan_labmb.noorder,permintaan_detail_permintaan_labmb.kd_jenis_prw "+
+                    "from template_laboratorium inner join permintaan_labmb inner join permintaan_detail_permintaan_labmb "+
+                    "on template_laboratorium.id_template=permintaan_detail_permintaan_labmb.id_template and "+
+                    "permintaan_labmb.noorder=permintaan_detail_permintaan_labmb.noorder where "+
+                    "permintaan_labmb.no_rawat=? and permintaan_detail_permintaan_labmb.stts_bayar='Belum' order by template_laboratorium.urut");
                 try {
                     pstindakan.setString(1,TNoRw.getText());
                     rstindakan=pstindakan.executeQuery();
@@ -5083,6 +5094,8 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
                 jam=new String[jml];
                 noorder=null;
                 noorder=new String[jml];
+                kodejenis=null;
+                kodejenis=new String[jml];
 
                 index=0; 
                 for(i=0;i<tbDetailLaborat.getRowCount();i++){
@@ -5101,13 +5114,14 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
                         tanggal[index]=tbDetailLaborat.getValueAt(i,11).toString();
                         jam[index]=tbDetailLaborat.getValueAt(i,12).toString();
                         noorder[index]=tbDetailLaborat.getValueAt(i,13).toString();
+                        kodejenis[index]=tbDetailLaborat.getValueAt(i,14).toString();
                         index++;
                     }
                 }
 
                 Valid.tabelKosong(TabModeDetailLaborat);
                 for(i=0;i<jml;i++){                
-                    TabModeDetailLaborat.addRow(new Object[] {pilih[i],kode[i],nama[i],totaltnd[i],bagianrs[i],bhp[i],tarif_perujuk[i],jmdokter[i],jmperawat[i],kso[i],menejemen[i],tanggal[i],jam[i],noorder[i]});
+                    TabModeDetailLaborat.addRow(new Object[] {pilih[i],kode[i],nama[i],totaltnd[i],bagianrs[i],bhp[i],tarif_perujuk[i],jmdokter[i],jmperawat[i],kso[i],menejemen[i],tanggal[i],jam[i],noorder[i],kodejenis[i]});
                 }
                 
                 for(i=0;i<tbLaborat.getRowCount();i++){ 
@@ -6065,6 +6079,7 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
                             psbiling.setString(11,tbBilling.getValueAt(i,6).toString());
                             psbiling.executeUpdate();
                         } catch (Exception e) {
+                            sukses=false;
                             System.out.println("Notifikasi : "+e);
                         } finally{
                             if(psbiling != null){
@@ -7103,7 +7118,7 @@ public class DlgBilingParsialRalan extends javax.swing.JDialog {
                             } catch (Exception e) {
                                 System.out.println("Notif : "+e);
                             }
-                            if((Sequel.cariInteger("select count(*) from permintaan_detail_permintaan_lab where noorder=?",tbDetailLaboratBayar.getValueAt(i,13).toString())==0)&&
+                            if((Sequel.cariInteger("select count(*) from permintaan_pemeriksaan_lab where noorder=?",tbDetailLaboratBayar.getValueAt(i,13).toString())==0)&&
                                     (Sequel.cariInteger("select count(*) from permintaan_detail_permintaan_lab where noorder=?",tbDetailLaboratBayar.getValueAt(i,13).toString())==0)){
                                 Sequel.meghapus3("permintaan_lab","noorder",tbDetailLaboratBayar.getValueAt(i,13).toString());
                             }

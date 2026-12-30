@@ -128,7 +128,7 @@ public class DlgPangkatPolri extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbkecamatan.setAutoCreateRowSorter(true);
+        tbkecamatan.setAutoCreateRowSorter(false);
         tbkecamatan.setName("tbkecamatan"); // NOI18N
         tbkecamatan.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -311,8 +311,8 @@ public class DlgPangkatPolri extends javax.swing.JDialog {
             Valid.textKosong(Nama,"Pangkat POLRI");
         }else{
             Sequel.menyimpan("pangkat_polri","'0','"+Nama.getText()+"'","Pangkat POLRI");
-            runBackground(() ->tampil());
             emptTeks();
+            runBackground(() ->tampil());
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
 

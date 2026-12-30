@@ -1,5 +1,5 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 ?>
@@ -14,8 +14,8 @@
     <div class="entry">
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $action        = isset($_GET['action'])?$_GET['action']:NULL;
-                $stts          = validTeks(str_replace("_"," ",isset($_GET['stts']))?str_replace("_"," ",$_GET['stts']):NULL);
+                $action        = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+                $stts          = validTeks(isset($_GET['stts'])?str_replace("_"," ",$_GET['stts']):NULL);
                 $wajib         = validangka(isset($_GET['wajib'])?$_GET['wajib']:NULL);
                 echo "<input type=hidden name=stts  value=$stts><input type=hidden name=action value=$action>";
             ?>
@@ -37,14 +37,14 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $stts    = validTeks(trim($_POST['stts']));
-                    $wajib   = validangka(trim($_POST['wajib']));
+                    $stts    = validTeks(trim(isset($_POST['stts'])?$_POST['stts']:""));
+                    $wajib   = validangka(trim(isset($_POST['wajib'])?$_POST['wajib']:""));
                     if ((isset($stts))&&(isset($wajib))) {
                         switch($action) {
                             case "TAMBAH":
                                 try {
                                     Tambah(" koperasi "," '$stts','$wajib' "," Status Keanggotaan Koperasi ");
-                                    echo"<meta http-equiv='refresh' content='1;URL=?act=DetailKoperasi&action=TAMBAH&stts='$stts'>";
+                                    echo"<meta http-equiv='refresh' content='1;URL=?act=DetailKoperasi&action=TAMBAH&stts=".str_replace(" ","_",$stts)."'>";
                                 } catch(mysqli_sql_exception $e) {
                                     if($e->getCode()==1062){
                                         echo "<b style='color:red'>Status keanggotaan sudah ada..!!!</b>";
@@ -56,7 +56,7 @@
 			    case "UBAH":
                                 try {
                                     Ubah(" koperasi ","wajib='$wajib' WHERE stts='$stts'"," Status Keanggotaan Koperasi ");
-                                    echo"<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=DetailKoperasi&action=TAMBAH&stts='$stts'></head><body></body></html>";
+                                    echo"<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=DetailKoperasi&action=TAMBAH&stts=".str_replace(" ","_",$stts)."'></head><body></body></html>";
                                 } catch(mysqli_sql_exception $e) {
                                     echo "<b style='color:red'>Gagal mengubah</b>";
                                 }
@@ -72,7 +72,7 @@
                 $_sql   = "SELECT koperasi.stts,koperasi.wajib from koperasi ORDER BY koperasi.stts ASC ";
                 $hasil  = bukaquery($_sql);
                 $jumlah = mysqli_num_rows($hasil);
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='12%'><div align='center'>Proses</div></td>
@@ -83,8 +83,8 @@
                       echo "<tr class='isi'>
                                 <td>
                                     <center>
-			    <a href=?act=DetailKoperasi&action=UBAH&stts=".str_replace(" ","_",$baris[0])."&wajib=".$baris[1].">[edit]</a>";?>
-                                    <a href="?act=DetailKoperasi&action=HAPUS&stts=<?php print $baris[0] ?>" >[hapus]</a>
+			    <a href=?act=DetailKoperasi&action=UBAH&stts=".urlencode(str_replace(" ","_",$baris[0]))."&wajib=".$baris[1].">[edit]</a>";?>
+                                    <a href="?act=DetailKoperasi&action=HAPUS&stts=<?php print urlencode($baris[0]) ?>" >[hapus]</a>
                             <?php
                             echo "</center>
                                 </td>
@@ -108,7 +108,7 @@
         <?php
             if ($action=="HAPUS") {
                 try {
-                    Hapus(" koperasi "," stts ='".$stts."' ","?act=DetailKoperasi&action=TAMBAH&stts=$stts");
+                    Hapus(" koperasi "," stts ='".$stts."' ","?act=DetailKoperasi&action=TAMBAH&stts=".urlencode($stts)."");
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }

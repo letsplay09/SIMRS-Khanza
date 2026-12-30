@@ -1,5 +1,5 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 ?>
@@ -12,8 +12,8 @@
     </div>   
     <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
         <?php
-            $action  = isset($_GET['action'])?$_GET['action']:NULL;
-            $keyword = trim(isset($_POST['keyword']))?trim($_POST['keyword']):NULL;
+            $action  = isset($_GET['action'])?validTeks($_GET['action']):NULL;
+            $keyword = isset($_POST['keyword'])?trim($_POST['keyword']):NULL;
             $keyword = validTeks($keyword);
             echo "<input type=hidden name=keyword value=$keyword><input type=hidden name=action value=$action>";
         ?>
@@ -33,7 +33,7 @@
         $hasil  = bukaquery($_sql);
         $jumlah = mysqli_num_rows($hasil);
         
-        if(mysqli_num_rows($hasil)!=0) {
+        if($jumlah!=0) {
             echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
                         <td width='12%'><div align='center'>Proses</div></td>
@@ -69,7 +69,7 @@
        $aksi=isset($_GET['action'])?$_GET['action']:NULL;
        if ($aksi=="HAPUS") {
             try {
-                Hapus(" departemen "," dep_id ='". validTeks($_GET['dep_id'])."' ","?act=ListDepartemen");
+                Hapus(" departemen "," dep_id ='". validTeks(isset($_GET['dep_id'])?$_GET['dep_id']:"")."' ","?act=ListDepartemen");
             } catch(mysqli_sql_exception $e) {
                 echo "<b style='color:red'>Gagal menghapus</b>";
             }
@@ -78,9 +78,10 @@
     </div>
     <?php
         if(mysqli_num_rows($hasil)!=0) {
+            $iyemlaporan = encrypt_decrypt("{\"keyword\":\"".$keyword."\",\"usere\":\"".USERHYBRIDWEB."\",\"passwordte\":\"".buatPassHybrid()."\"}","e");
             echo("<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                     <tr class='head'>
-                        <td><div align='left'>Data : $jumlah | <a target=_blank href=../penggajian/pages/departemen/LaporanDepartemen.php?iyem=".encrypt_decrypt("{\"keyword\":\"".$keyword."\",\"usere\":\"".USERHYBRIDWEB."\",\"passwordte\":\"".PASHYBRIDWEB."\"}","e").">Laporan</a> | <a target=_blank href=../penggajian/pages/departemen/LaporanDepartemenExel.php?iyem=".encrypt_decrypt("{\"keyword\":\"".$keyword."\",\"usere\":\"".USERHYBRIDWEB."\",\"passwordte\":\"".PASHYBRIDWEB."\"}","e").">Excel</a> |</div></td>                        
+                        <td><div align='left'>Data : $jumlah | <a target=_blank href=../penggajian/pages/departemen/LaporanDepartemen.php?iyem=".$iyemlaporan.">Laporan</a> | <a target=_blank href=../penggajian/pages/departemen/LaporanDepartemenExel.php?iyem=".$iyemlaporan.">Excel</a> |</div></td>                        
                     </tr>     
                  </table>");
         }

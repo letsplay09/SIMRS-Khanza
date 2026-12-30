@@ -151,7 +151,7 @@ public class DlgCacatFisik extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbkecamatan.setAutoCreateRowSorter(true);
+        tbkecamatan.setAutoCreateRowSorter(false);
         tbkecamatan.setName("tbkecamatan"); // NOI18N
         tbkecamatan.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -334,8 +334,8 @@ public class DlgCacatFisik extends javax.swing.JDialog {
             Valid.textKosong(Nama,"Cacat Fisik");
         }else{
             Sequel.menyimpan("cacat_fisik","'0','"+Nama.getText()+"'","Cacat Fisik");
-            runBackground(() ->tampil());
             emptTeks();
+            runBackground(() ->tampil());
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
 

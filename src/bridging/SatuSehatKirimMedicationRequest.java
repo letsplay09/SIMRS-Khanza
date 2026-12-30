@@ -4,6 +4,8 @@
 
 package bridging;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fungsi.WarnaTable;
@@ -60,7 +62,6 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
     private JsonNode response;
     private SatuSehatCekNIK cekViaSatuSehat=new SatuSehatCekNIK();   
     private StringBuilder htmlContent;   
-    private String[] arrSplit;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
     
@@ -209,9 +210,9 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jPopupMenu1 = new javax.swing.JPopupMenu();
-        ppPilihSemua = new javax.swing.JMenuItem();
-        ppBersihkan = new javax.swing.JMenuItem();
+        jPopupMenu1 = new widget.PopupMenu();
+        ppPilihSemua = new widget.MenuItem();
+        ppBersihkan = new widget.MenuItem();
         LoadHTML = new widget.editorpane();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
@@ -478,71 +479,76 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             TCari.requestFocus();
-        }else if(tabMode.getRowCount()!=0){            
+        }else if(tabMode.getRowCount()!=0){
             try{
                 htmlContent = new StringBuilder();
-                htmlContent.append(                             
-                    "<tr class='isi'>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Registrasi</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.RM</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Pasien</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Pasien</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Penanggung Jawab</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Praktisi</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Encounter</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>KFA Code</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>KFA System</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Barang</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>KFA Display</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Form Code</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Form System</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Form Display</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Route Code</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Route System</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Route Display</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Denominator Code</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Denominator System</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal & Jam Beri</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jumlah</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Medication</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Aturan Pakai</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Resep</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Medication Request</b></td>"+
-                        "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Racik</b></td>"+
-                    "</tr>"
-                );
+                htmlContent.append("<tr class='isi2'>").
+                                append("<td valign='top' colspan='27' align='center'>").
+                                    append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                    append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                    append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                    append("<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT MEDICATION REQUEST<br><br></font>").
+                                append("</td>").
+                            append("</tr>").
+                            append("<tr class='isi'>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Registrasi</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.RM</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Pasien</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Pasien</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Dokter Penanggung Jawab</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Praktisi</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Encounter</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>KFA Code</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>KFA System</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Barang</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>KFA Display</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Form Code</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Form System</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Form Display</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Route Code</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Route System</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Route Display</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Denominator Code</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Denominator System</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal & Jam Beri</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jumlah</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Medication</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Aturan Pakai</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Resep</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Medication Request</b></td>").
+                                append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Racik</b></td>").
+                            append("</tr>");
                 for (i = 0; i < tabMode.getRowCount(); i++) {
-                    htmlContent.append(
-                        "<tr class='isi'>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,1).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,2).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,3).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,4).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,5).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,6).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,7).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,8).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,9).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,10).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,11).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,12).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,13).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,14).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,15).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,16).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,17).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,18).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,19).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,20).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,21).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,22).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,23).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,24).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,25).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,26).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,27).toString()+"</td>"+
-                        "</tr>");
+                    htmlContent.append("<tr class='isi'>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,1).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,2).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,3).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,4).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,5).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,6).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,7).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,8).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,9).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,10).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,11).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,12).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,13).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,14).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,15).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,16).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,17).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,18).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,19).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,20).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,21).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,22).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,23).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,24).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,25).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,26).toString()).append("</td>").
+                                    append("<td valign='top'>").append(tbObat.getValueAt(i,27).toString()).append("</td>").
+                                append("</tr>");
                 }
                 LoadHTML.setText(
                     "<html>"+
@@ -553,7 +559,7 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                 );
                 htmlContent=null;
 
-                File g = new File("file2.css");            
+                File g = new File("file2.css");
                 BufferedWriter bg = new BufferedWriter(new FileWriter(g));
                 bg.write(
                     ".isi td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-bottom: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
@@ -568,28 +574,78 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                 );
                 bg.close();
 
-                File f = new File("DataSatuSehatMedicationRequest.html");            
-                BufferedWriter bw = new BufferedWriter(new FileWriter(f));            
-                bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
-                            "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
-                            "<table width='3000px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
-                                "<tr class='isi2'>"+
-                                    "<td valign='top' align='center'>"+
-                                        "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                                        akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                                        akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                                        "<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT MEDICATION REQUEST<br><br></font>"+        
-                                    "</td>"+
-                               "</tr>"+
-                            "</table>")
-                );
-                bw.close();                         
-                Desktop.getDesktop().browse(f.toURI());
+                File f;
+                BufferedWriter bw;
+
+                String pilihan =(String) JOptionPane.showInputDialog(null,"Silahkan pilih laporan..!","Pilihan Cetak",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Laporan 1 (HTML)","Laporan 2 (WPS)","Laporan 3 (Excel)","Laporan 4 (CSV)"},"Laporan 1 (HTML)");
+                if(pilihan==null){
+                    pilihan="";
+                }
+                switch (pilihan) {
+                    case "Laporan 1 (HTML)":
+                        f = new File("DataSatuSehatMedicationRequest.html");
+                        bw = new BufferedWriter(new FileWriter(f));
+                        bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
+                                    "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />")
+                        );
+                        bw.close();
+                        LoadHTML.setText("");
+                        Desktop.getDesktop().browse(f.toURI());
+                        break;
+                    case "Laporan 2 (WPS)":
+                        f = new File("DataSatuSehatMedicationRequest.wps");
+                        bw = new BufferedWriter(new FileWriter(f));
+                        bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
+                                    "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
+                                    "<table width='3000px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                        "<tr class='isi2'>"+
+                                            "<td valign='top' align='center'>"+
+                                                "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                                akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                                akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                                "<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT MEDICATION REQUEST<br><br></font>"+
+                                            "</td>"+
+                                       "</tr>"+
+                                    "</table>")
+                        );
+                        bw.close();
+                        LoadHTML.setText("");
+                        Valid.panggilUrl2(f.toString());
+                        break;
+                    case "Laporan 3 (Excel)":
+                        f = new File("DataSatuSehatMedicationRequest.xls");
+                        bw = new BufferedWriter(new FileWriter(f));
+                        bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
+                                    "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
+                                    "<table width='3000px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                        "<tr class='isi2'>"+
+                                            "<td valign='top' align='center'>"+
+                                                "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                                akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                                akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                                "<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT MEDICATION REQUEST<br><br></font>"+
+                                            "</td>"+
+                                       "</tr>"+
+                                    "</table>")
+                        );
+                        bw.close();
+                        LoadHTML.setText("");
+                        Valid.panggilUrl2(f.toString());
+                        break;
+                    case "Laporan 4 (CSV)":
+                        f = new File("DataSatuSehatMedicationRequest.csv");
+                        bw = new BufferedWriter(new FileWriter(f));
+                        bw.write(LoadHTML.getText().replaceAll("\\s+"," ").replaceAll("\\s*</td>\\s*<td[^>]*>\\s*","\";\"").replaceAll("\\s*<tr[^>]*>\\s*<td[^>]*>\\s*","\"").replaceAll("\\s*</td>\\s*</tr>","\"\n").replaceAll("<br>"," ").replaceAll("<[^>]*>","").replaceAll("&nbsp;|&#160;"," ").replaceAll("&lt;","<").replaceAll("&gt;",">").replaceAll("&quot;","\"\"").replaceAll("&amp;","&").trim());
+                        bw.close();
+                        LoadHTML.setText("");
+                        Valid.panggilUrl2(f.toString());
+                        break;
+                }
             }catch(Exception e){
                 System.out.println("Notifikasi : "+e);
-            }           
+            }
         }
-        this.setCursor(Cursor.getDefaultCursor());       
+        this.setCursor(Cursor.getDefaultCursor());
     }//GEN-LAST:event_BtnPrintActionPerformed
 
     private void TCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TCariKeyPressed
@@ -624,23 +680,7 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                 try {
                     idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
                     iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,7).toString());
-                    arrSplit = tbObat.getValueAt(i,24).toString().toLowerCase().split("x");
-                    signa1="1";
-                    try {
-                        if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                            signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                        }
-                    } catch (Exception e) {
-                        signa1="1";
-                    }
-                    signa2="1";
-                    try {
-                        if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                            signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                        }
-                    } catch (Exception e) {
-                        signa2="1";
-                    } 
+                    bacaSigna(tbObat.getValueAt(i,24).toString());
                     if(tbObat.getValueAt(i,27).toString().equals("")){
                         try{
                             headers = new HttpHeaders();
@@ -675,11 +715,11 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                         "]," +
                                         "\"medicationReference\": {" +
                                             "\"reference\": \"Medication/"+tbObat.getValueAt(i,23).toString()+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,12).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,12).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                         "}," +
                                         "\"subject\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"encounter\": {" +
                                             "\"reference\": \"Encounter/"+tbObat.getValueAt(i,8).toString()+"\"" +
@@ -687,15 +727,15 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                         "\"authoredOn\": \""+tbObat.getValueAt(i,21).toString().replaceAll(" ","T")+"+07:00\"," +
                                         "\"requester\": {" +
                                             "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,6).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,6).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"dosageInstruction\": [" +
                                             "{" +
                                                 "\"sequence\": 1," +
-                                                "\"patientInstruction\": \""+tbObat.getValueAt(i,24).toString()+"\"," +
+                                                "\"patientInstruction\": \""+tbObat.getValueAt(i,24).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                 "\"timing\": {" +
                                                     "\"repeat\": {" +
-                                                        "\"frequency\": "+signa2+"," +
+                                                        "\"frequency\": "+signa1+"," +
                                                         "\"period\": 1," +
                                                         "\"periodUnit\": \"d\"" +
                                                     "}" +
@@ -705,14 +745,14 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                                         "{" +
                                                             "\"system\": \""+tbObat.getValueAt(i,17).toString()+"\"," +
                                                             "\"code\": \""+tbObat.getValueAt(i,16).toString()+"\"," +
-                                                            "\"display\": \""+tbObat.getValueAt(i,18).toString()+"\"" +
+                                                            "\"display\": \""+tbObat.getValueAt(i,18).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "]" +
                                                 "}," +
                                                 "\"doseAndRate\": [" +
                                                     "{" +
                                                         "\"doseQuantity\": {" +
-                                                            "\"value\": "+signa1+"," +
+                                                            "\"value\": "+signa2+"," +
                                                             "\"unit\": \""+tbObat.getValueAt(i,19).toString()+"\"," +
                                                             "\"system\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
                                                             "\"code\": \""+tbObat.getValueAt(i,19).toString()+"\"" +
@@ -762,12 +802,12 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                             "{" +
                                                 "\"system\": \"http://sys-ids.kemkes.go.id/prescription/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                                 "\"use\": \"official\"," +
-                                                "\"value\": \""+tbObat.getValueAt(i,25).toString()+"-"+tbObat.getValueAt(i,27).toString()+"\"" +
+                                                "\"value\": \""+tbObat.getValueAt(i,25).toString()+"\"" +
                                             "}," +
                                             "{" +
                                                 "\"system\": \"http://sys-ids.kemkes.go.id/prescription-item/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                                 "\"use\": \"official\"," +
-                                                "\"value\": \""+tbObat.getValueAt(i,11).toString()+"\"" +
+                                                "\"value\": \""+tbObat.getValueAt(i,11).toString()+"-"+tbObat.getValueAt(i,27).toString()+"\"" +
                                             "}" +
                                         "]," +
                                         "\"status\": \"completed\"," +
@@ -785,27 +825,27 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                         "]," +
                                         "\"medicationReference\": {" +
                                             "\"reference\": \"Medication/"+tbObat.getValueAt(i,23).toString()+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,12).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,12).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                         "}," +
                                         "\"subject\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"encounter\": {" +
                                             "\"reference\": \"Encounter/"+tbObat.getValueAt(i,8).toString()+"\"" +
                                         "}," +
-                                        "\"authoredOn\": \""+tbObat.getValueAt(i,21).toString().replaceAll(" ","T")+"01+07:00\"," +
+                                        "\"authoredOn\": \""+tbObat.getValueAt(i,21).toString().replaceAll(" ","T")+"+07:00\"," +
                                         "\"requester\": {" +
                                             "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,6).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,6).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"dosageInstruction\": [" +
                                             "{" +
                                                 "\"sequence\": 1," +
-                                                "\"patientInstruction\": \""+tbObat.getValueAt(i,24).toString()+"\"," +
+                                                "\"patientInstruction\": \""+tbObat.getValueAt(i,24).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                 "\"timing\": {" +
                                                     "\"repeat\": {" +
-                                                        "\"frequency\": "+signa2+"," +
+                                                        "\"frequency\": "+signa1+"," +
                                                         "\"period\": 1," +
                                                         "\"periodUnit\": \"d\"" +
                                                     "}" +
@@ -815,14 +855,14 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                                         "{" +
                                                             "\"system\": \""+tbObat.getValueAt(i,17).toString()+"\"," +
                                                             "\"code\": \""+tbObat.getValueAt(i,16).toString()+"\"," +
-                                                            "\"display\": \""+tbObat.getValueAt(i,18).toString()+"\"" +
+                                                            "\"display\": \""+tbObat.getValueAt(i,18).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "]" +
                                                 "}," +
                                                 "\"doseAndRate\": [" +
                                                     "{" +
                                                         "\"doseQuantity\": {" +
-                                                            "\"value\": "+signa1+"," +
+                                                            "\"value\": "+signa2+"," +
                                                             "\"unit\": \""+tbObat.getValueAt(i,19).toString()+"\"," +
                                                             "\"system\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
                                                             "\"code\": \""+tbObat.getValueAt(i,19).toString()+"\"" +
@@ -837,6 +877,9 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                                 "\"unit\": \""+tbObat.getValueAt(i,19).toString()+"\"," +
                                                 "\"system\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
                                                 "\"code\": \""+tbObat.getValueAt(i,19).toString()+"\"" +
+                                            "}," +
+                                            "\"performer\": {" +
+                                                "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
                                             "}" +
                                         "}" +
                                     "}";
@@ -849,7 +892,7 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                             response = root.path("id");
                             if(!response.asText().equals("")){
                                 if(Sequel.menyimpantf2("satu_sehat_medicationrequest_racikan","?,?,?,?","Obat/Alkes",4,new String[]{
-                                    tbObat.getValueAt(i,25).toString(),tbObat.getValueAt(i,11).toString(),tbObat.getValueAt(i,11).toString(),response.asText()
+                                    tbObat.getValueAt(i,25).toString(),tbObat.getValueAt(i,11).toString(),tbObat.getValueAt(i,27).toString(),response.asText()
                                 })==true){
                                     tbObat.setValueAt(response.asText(),i,26);
                                     tbObat.setValueAt(false,i,0);
@@ -884,23 +927,7 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                 try {
                     idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
                     iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,7).toString());
-                    arrSplit = tbObat.getValueAt(i,24).toString().toLowerCase().split("x");
-                    signa1="1";
-                    try {
-                        if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                            signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                        }
-                    } catch (Exception e) {
-                        signa1="1";
-                    }
-                    signa2="1";
-                    try {
-                        if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                            signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                        }
-                    } catch (Exception e) {
-                        signa2="1";
-                    } 
+                    bacaSigna(tbObat.getValueAt(i,24).toString());
                     if(tbObat.getValueAt(i,27).toString().equals("")){
                         try{
                             headers = new HttpHeaders();
@@ -936,11 +963,11 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                         "]," +
                                         "\"medicationReference\": {" +
                                             "\"reference\": \"Medication/"+tbObat.getValueAt(i,23).toString()+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,12).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,12).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                         "}," +
                                         "\"subject\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"encounter\": {" +
                                             "\"reference\": \"Encounter/"+tbObat.getValueAt(i,8).toString()+"\"" +
@@ -948,15 +975,15 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                         "\"authoredOn\": \""+tbObat.getValueAt(i,21).toString().replaceAll(" ","T")+"+07:00\"," +
                                         "\"requester\": {" +
                                             "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,6).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,6).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"dosageInstruction\": [" +
                                             "{" +
                                                 "\"sequence\": 1," +
-                                                "\"patientInstruction\": \""+tbObat.getValueAt(i,24).toString()+"\"," +
+                                                "\"patientInstruction\": \""+tbObat.getValueAt(i,24).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                 "\"timing\": {" +
                                                     "\"repeat\": {" +
-                                                        "\"frequency\": "+signa2+"," +
+                                                        "\"frequency\": "+signa1+"," +
                                                         "\"period\": 1," +
                                                         "\"periodUnit\": \"d\"" +
                                                     "}" +
@@ -966,14 +993,14 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                                         "{" +
                                                             "\"system\": \""+tbObat.getValueAt(i,17).toString()+"\"," +
                                                             "\"code\": \""+tbObat.getValueAt(i,16).toString()+"\"," +
-                                                            "\"display\": \""+tbObat.getValueAt(i,18).toString()+"\"" +
+                                                            "\"display\": \""+tbObat.getValueAt(i,18).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "]" +
                                                 "}," +
                                                 "\"doseAndRate\": [" +
                                                     "{" +
                                                         "\"doseQuantity\": {" +
-                                                            "\"value\": "+signa1+"," +
+                                                            "\"value\": "+signa2+"," +
                                                             "\"unit\": \""+tbObat.getValueAt(i,19).toString()+"\"," +
                                                             "\"system\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
                                                             "\"code\": \""+tbObat.getValueAt(i,19).toString()+"\"" +
@@ -1015,12 +1042,12 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                             "{" +
                                                 "\"system\": \"http://sys-ids.kemkes.go.id/prescription/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                                 "\"use\": \"official\"," +
-                                                "\"value\": \""+tbObat.getValueAt(i,25).toString()+"-"+tbObat.getValueAt(i,27).toString()+"\"" +
+                                                "\"value\": \""+tbObat.getValueAt(i,25).toString()+"\"" +
                                             "}," +
                                             "{" +
                                                 "\"system\": \"http://sys-ids.kemkes.go.id/prescription-item/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                                 "\"use\": \"official\"," +
-                                                "\"value\": \""+tbObat.getValueAt(i,11).toString()+"\"" +
+                                                "\"value\": \""+tbObat.getValueAt(i,11).toString()+"-"+tbObat.getValueAt(i,27).toString()+"\"" +
                                             "}" +
                                         "]," +
                                         "\"status\": \"completed\"," +
@@ -1038,27 +1065,27 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                         "]," +
                                         "\"medicationReference\": {" +
                                             "\"reference\": \"Medication/"+tbObat.getValueAt(i,23).toString()+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,12).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,12).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                         "}," +
                                         "\"subject\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"encounter\": {" +
                                             "\"reference\": \"Encounter/"+tbObat.getValueAt(i,8).toString()+"\"" +
                                         "}," +
-                                        "\"authoredOn\": \""+tbObat.getValueAt(i,21).toString().replaceAll(" ","T")+"01+07:00\"," +
+                                        "\"authoredOn\": \""+tbObat.getValueAt(i,21).toString().replaceAll(" ","T")+"+07:00\"," +
                                         "\"requester\": {" +
                                             "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,6).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,6).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"dosageInstruction\": [" +
                                             "{" +
                                                 "\"sequence\": 1," +
-                                                "\"patientInstruction\": \""+tbObat.getValueAt(i,24).toString()+"\"," +
+                                                "\"patientInstruction\": \""+tbObat.getValueAt(i,24).toString().replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                 "\"timing\": {" +
                                                     "\"repeat\": {" +
-                                                        "\"frequency\": "+signa2+"," +
+                                                        "\"frequency\": "+signa1+"," +
                                                         "\"period\": 1," +
                                                         "\"periodUnit\": \"d\"" +
                                                     "}" +
@@ -1068,14 +1095,14 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                                         "{" +
                                                             "\"system\": \""+tbObat.getValueAt(i,17).toString()+"\"," +
                                                             "\"code\": \""+tbObat.getValueAt(i,16).toString()+"\"," +
-                                                            "\"display\": \""+tbObat.getValueAt(i,18).toString()+"\"" +
+                                                            "\"display\": \""+tbObat.getValueAt(i,18).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "]" +
                                                 "}," +
                                                 "\"doseAndRate\": [" +
                                                     "{" +
                                                         "\"doseQuantity\": {" +
-                                                            "\"value\": "+signa1+"," +
+                                                            "\"value\": "+signa2+"," +
                                                             "\"unit\": \""+tbObat.getValueAt(i,19).toString()+"\"," +
                                                             "\"system\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
                                                             "\"code\": \""+tbObat.getValueAt(i,19).toString()+"\"" +
@@ -1090,6 +1117,9 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
                                                 "\"unit\": \""+tbObat.getValueAt(i,19).toString()+"\"," +
                                                 "\"system\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
                                                 "\"code\": \""+tbObat.getValueAt(i,19).toString()+"\"" +
+                                            "}," +
+                                            "\"performer\": {" +
+                                                "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
                                             "}" +
                                         "}" +
                                     "}";
@@ -1184,11 +1214,11 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
     private widget.Label jLabel17;
     private widget.Label jLabel7;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPopupMenu jPopupMenu1;
+    private widget.PopupMenu jPopupMenu1;
     private widget.panelisi panelGlass8;
     private widget.panelisi panelGlass9;
-    private javax.swing.JMenuItem ppBersihkan;
-    private javax.swing.JMenuItem ppPilihSemua;
+    private widget.MenuItem ppBersihkan;
+    private widget.MenuItem ppPilihSemua;
     private widget.Table tbObat;
     // End of variables declaration//GEN-END:variables
     
@@ -1444,5 +1474,42 @@ public final class SatuSehatKirimMedicationRequest extends javax.swing.JDialog {
     public void dispose() {
         executor.shutdownNow();
         super.dispose();
+    }
+
+    private void bacaSigna(String aturan) {
+        signa1="1";
+        signa2="1";
+        try {
+            aturan=aturan.toLowerCase().replace(",",".");
+            Matcher cocok=Pattern.compile("(\\d+)\\s*x\\s*(?:sehari|/\\s*hari)?\\s*(?:(\\d+)\\s+(?=\\d+\\s*/\\s*\\d))?(\\d+(?:\\.\\d+)?)?(?:\\s*/\\s*(\\d+)(?!\\d*\\s*jam))?\\s*(mg|mcg|gram|gr|iu|unit)?").matcher(aturan);
+            if(cocok.find()){
+                if(Integer.parseInt(cocok.group(1))>0){
+                    signa1=""+Integer.parseInt(cocok.group(1));
+                }
+                if((cocok.group(3)!=null)&&(cocok.group(5)==null)){
+                    double dosis=Double.parseDouble(cocok.group(3));
+                    if(cocok.group(4)!=null){
+                        dosis=dosis/Double.parseDouble(cocok.group(4));
+                    }
+                    if(cocok.group(2)!=null){
+                        dosis=dosis+Double.parseDouble(cocok.group(2));
+                    }
+                    if((dosis>0)&&(!Double.isInfinite(dosis))){
+                        signa2=new java.math.BigDecimal(dosis).setScale(3,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+                    }
+                }
+            }else{
+                cocok=Pattern.compile("(?:per|tiap|/)\\s*(\\d+)\\s*(?:-\\s*\\d+\\s*)?jam").matcher(aturan);
+                if(cocok.find()){
+                    int jeda=Integer.parseInt(cocok.group(1));
+                    if((jeda>0)&&(jeda<=24)){
+                        signa1=""+(24/jeda);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            signa1="1";
+            signa2="1";
+        }
     }
 }

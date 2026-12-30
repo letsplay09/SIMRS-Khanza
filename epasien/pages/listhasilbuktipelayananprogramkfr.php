@@ -1,9 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $iyem = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $iyem = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $iyem = json_decode(encrypt_decrypt($iyem,"d"),true); 
     if (isset($iyem["norawat"])) {
         $norawat          = validTeks3($iyem["norawat"],20);
@@ -12,7 +12,7 @@
         );
         if($rsquerypersetujuan= mysqli_fetch_array($querypersetujuan)){
             $photo = getOne("select bukti_layanan_program_kfr.photo from bukti_layanan_program_kfr where bukti_layanan_program_kfr.no_rawat='".$norawat."'");
-            @$src   = 'data: image/jpeg;base64,'.base64_encode(file_get_contents("http://".$_SERVER['HTTP_HOST']."/webapps/layananprogramkfr/".$photo));
+            @$src   = 'data: image/jpeg;base64,'.base64_encode(file_get_contents("http://".host()."/webapps/layananprogramkfr/".$photo));
             echo "<div class='row clearfix'>
                     <div class='col-lg-12 col-md-12 col-sm-12 col-xs-12'>
                         <div class='card'>

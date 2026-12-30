@@ -1,4 +1,8 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+
     $_sql      = "SELECT * FROM set_tahun";
     $hasil     = bukaquery($_sql);
     $baris     = mysqli_fetch_row($hasil);
@@ -17,7 +21,7 @@
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
                 echo "";
-                $action      = isset($_GET['action'])?$_GET['action']:NULL;
+                $action      = isset($_GET['action'])?validTeks($_GET['action']):NULL;
                 $id          = validTeks(isset($_GET['id'])?$_GET['id']:NULL);
                 $tgl         = $tahun."-".$bulan."-01 00:00:00";
                 $tnd         = validTeks(isset($_GET['tnd'])?$_GET['tnd']:NULL);
@@ -33,11 +37,11 @@
                 $_sqlnext    = "SELECT pegawai.id FROM pegawai WHERE pegawai.id>'$id' and pegawai.jbtn like '%dokter spesialis%' order by pegawai.id asc limit 1";
                 $hasilnext   = bukaquery($_sqlnext);
                 $barisnext   = mysqli_fetch_row($hasilnext);
-                @$next       = $barisnext[0];
+                $next       = isset($barisnext[0])?$barisnext[0]:0;
                 $_sqlprev    = "SELECT pegawai.id FROM pegawai WHERE pegawai.id<'$id' and pegawai.jbtn like '%dokter spesialis%' order by pegawai.id desc limit 1";
                 $hasilprev   = bukaquery($_sqlprev);
                 $barisprev   = mysqli_fetch_row($hasilprev);
-                @$prev       = $barisprev[0];
+                $prev       = isset($barisprev[0])?$barisprev[0]:0;
                 if(empty($next)){
                     $next=$prev;
                 }
@@ -94,20 +98,20 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $id                 = validTeks(trim(isset($_POST['id']))?trim($_POST['id']):NULL);
+                    $id                 = validTeks(isset($_POST['id'])?trim($_POST['id']):NULL);
                     $tgl                = $tahun."-".$bulan."-01 00:00:00";
-                    $tnd                = validTeks(trim(isset($_POST['tnd']))?trim($_POST['tnd']):NULL);
+                    $tnd                = validTeks(isset($_POST['tnd'])?trim($_POST['tnd']):NULL);
                     $_sql               = "SELECT master_tindakan.jm FROM master_tindakan where master_tindakan.id='$tnd'";
                     $hasil              = bukaquery($_sql);
                     $baris              = mysqli_fetch_array($hasil);
-                    $jm                 = $baris[0];
-                    $nm_pasien          = trim(isset($_POST['nm_pasien']))?trim($_POST['nm_pasien']):NULL;
+                    $jm                 = isset($baris[0])?$baris[0]:0;
+                    $nm_pasien          = isset($_POST['nm_pasien'])?trim($_POST['nm_pasien']):NULL;
                     $nm_pasien          = validTeks($nm_pasien);
-                    $kamar              = trim(isset($_POST['kamar']))?trim($_POST['kamar']):NULL;
+                    $kamar              = isset($_POST['kamar'])?trim($_POST['kamar']):NULL;
                     $kamar              = validTeks($kamar);
-                    $diagnosa           = trim(isset($_POST['diagnosa']))?trim($_POST['diagnosa']):NULL;
+                    $diagnosa           = isset($_POST['diagnosa'])?trim($_POST['diagnosa']):NULL;
                     $diagnosa           = validTeks($diagnosa);
-                    $jmlh               = trim(isset($_POST['jmlh']))?trim($_POST['jmlh']):NULL;
+                    $jmlh               = isset($_POST['jmlh'])?trim($_POST['jmlh']):NULL;
                     $jmlh               = validangka($jmlh);
                     $ttljm              = $jm*$jmlh;
                     if ((isset($id))&&(isset($tgl))&&(isset($tnd))) {
@@ -126,7 +130,7 @@
                                 break;
                             case "UBAH":
                                 try {
-                                    Ubah(" rawatjalan ","jmlh='$jmlh',jm='$ttljm' WHERE id ='".valid($_GET['id'])."' and tgl ='".valid($_GET['tgl'])."' and tnd ='".valid($_GET['tnd'])."' "," rawat jalan ");
+                                    Ubah(" rawatjalan ","jmlh='$jmlh',jm='$ttljm' WHERE id ='".validTeks(isset($_GET['id'])?$_GET['id']:"")."' and tgl ='".preg_replace('/[^0-9: \-]/','',(isset($_GET['tgl'])?$_GET['tgl']:""))."' and tnd ='".validTeks(isset($_GET['tnd'])?$_GET['tnd']:"")."' "," rawat jalan ");
                                     echo"<meta http-equiv='refresh' content='1;URL=?act=InputRj&action=TAMBAH&id=$id'>";
                                 } catch(mysqli_sql_exception $e) {
                                     echo "<b style='color:red'>Gagal mengubah</b>";
@@ -145,7 +149,7 @@
                 $hasil  = bukaquery($_sql);
                 $jumlah = mysqli_num_rows($hasil);
                 $ttljm  = 0;
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='12%'><div align='center'>Proses</div></td>
@@ -159,7 +163,7 @@
                                 <td>
                                     <center>
                                        <a href=?act=InputRj&action=UBAH&&tgl=".substr($baris[0],0,10)."&id=".$baris[1]."&tnd=".$baris[2]."&jmlh=".$baris[8].">[edit]</a>
-                                       <a href=?act=InputRj&action=HAPUS&tgl=".substr($baris[0],0,10)."&tnd=".$baris[2]."&id=".$baris[1]." >[hapus]</a>
+                                       <a href='?act=InputRj&action=HAPUS&tgl=".urlencode($baris[0])."&tnd=".$baris[2]."&id=".$baris[1]."'>[hapus]</a>
                                     </center>
                                 </td>
                                 <td>$baris[3]</td>
@@ -184,7 +188,7 @@
         <?php
             if ($action=="HAPUS") {
                 try {
-                    Hapus(" rawatjalan "," id ='".validTeks($_GET['id'])."' and tgl ='".validTeks($_GET['tgl'])."' and tnd ='".validTeks($_GET['tnd'])."'","?act=InputRj&action=TAMBAH&id=$id");
+                    Hapus(" rawatjalan "," id ='".validTeks(isset($_GET['id'])?$_GET['id']:"")."' and tgl ='".preg_replace('/[^0-9: \-]/','',(isset($_GET['tgl'])?$_GET['tgl']:""))."' and tnd ='".validTeks(isset($_GET['tnd'])?$_GET['tnd']:"")."'","?act=InputRj&action=TAMBAH&id=$id");
                 } catch(mysqli_sql_exception $e) {
                     echo "<b style='color:red'>Gagal menghapus</b>";
                 }

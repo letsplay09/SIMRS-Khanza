@@ -1,3 +1,8 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"tampildatang.php")){
+        exit(header("Location:index.php"));
+    }
+?>
 
 
 <div id="post">
@@ -60,7 +65,7 @@
             $urut="temporary_presensi.durasi desc";
         }
         
-        $keyword= trim(isset($_POST['keyword']))?trim($_POST['keyword']):NULL;
+        $keyword= isset($_POST['keyword'])?trim($_POST['keyword']):NULL;
         $keyword= validTeks($keyword);
         $_sql = "SELECT pegawai.id, pegawai.nik, pegawai.nama, temporary_presensi.shift,
                 temporary_presensi.jam_datang, temporary_presensi.jam_pulang, temporary_presensi.status, 
@@ -78,7 +83,7 @@
         $hasil=bukaquery($_sql);
         $jumlah=mysqli_num_rows($hasil);
         
-        if(mysqli_num_rows($hasil)!=0) { 
+        if($jumlah!=0) { 
             $i=1;
             
             echo "<table width='1500px' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
@@ -103,15 +108,15 @@
                         }
                         echo "<tr class='isi' title='$baris[0], $baris[1], $baris[2], $baris[3], $baris[4], $baris[5], $baris[6], $baris[7]'>
                                 <td valign='Top'>$i</td>
-                                <td valign='Top'>$baris[1]</a></td>
-                                <td valign='Top'>$baris[2]</a></td>   
-                                <td valign='Top'>$baris[3]</a></td>         
-                                <td valign='Top'>$baris[4]</a></td>         
-                                <td valign='Top'>$baris[5]</a></td>         
-                                <td valign='Top'>$baris[6]</a></td>         
-                                <td valign='Top'>$baris[7]</a></td>         
-                                <td valign='Top'>$baris[8]</a></td>         
-                                <td valign='Top' align='center'>$gb</a></td>                          
+                                <td valign='Top'>$baris[1]</td>
+                                <td valign='Top'>$baris[2]</td>   
+                                <td valign='Top'>$baris[3]</td>         
+                                <td valign='Top'>$baris[4]</td>         
+                                <td valign='Top'>$baris[5]</td>         
+                                <td valign='Top'>$baris[6]</td>         
+                                <td valign='Top'>$baris[7]</td>         
+                                <td valign='Top'>$baris[8]</td>         
+                                <td valign='Top' align='center'>$gb</td>                          
                              </tr>";$i++;
                     }
             echo "</table>";

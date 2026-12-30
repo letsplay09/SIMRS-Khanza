@@ -44,6 +44,7 @@ public class frmUtama extends javax.swing.JFrame {
     private  PreparedStatement ps,ps2,ps3;
     private  ResultSet rs,rs2,rs3;
     private  Calendar cal = Calendar.getInstance();
+    private  String tanggalreset="";
     private  int day = cal.get(Calendar.DAY_OF_WEEK),modulus=0;
     private  SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     private  SimpleDateFormat tanggalFormat = new SimpleDateFormat("yyyy-MM-dd");
@@ -179,6 +180,10 @@ public class frmUtama extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     // End of variables declaration//GEN-END:variables
     private void jam(){
+        date = new Date();
+        if(((date.getHours()*60)+date.getMinutes())>=61){
+            tanggalreset=tanggalFormat.format(date);
+        }
         ActionListener taskPerformer = new ActionListener(){
             private int nilai_jam;
             private int nilai_menit;
@@ -211,13 +216,15 @@ public class frmUtama extends javax.swing.JFrame {
                 jam = nol_jam + Integer.toString(nilai_jam);
                 menit = nol_menit + Integer.toString(nilai_menit);
                 detik = nol_detik + Integer.toString(nilai_detik);
-                if(jam.equals("01")&&menit.equals("01")&&detik.equals("01")){
+                if((((nilai_jam*60)+nilai_menit)>=61)&&(!tanggalreset.equals(tanggalFormat.format(now)))){
+                    tanggalreset=tanggalFormat.format(now);
                     TeksArea.setText("");
                     date = new Date();  
                     Tanggal1.setText(tanggalFormat.format(date)); 
                     Tanggal2.setText(tanggalFormat.format(date)); 
                 }
                 if(detik.equals("01")&&((nilai_menit%5)==0)){
+                    cal=Calendar.getInstance();
                     day=cal.get(Calendar.DAY_OF_WEEK);
                     switch (day) {
                         case 1:
@@ -299,12 +306,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                     //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                     root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                     nameNode = root.path("metadata");
-                                                    if(!nameNode.path("code").asText().equals("200")){
+                                                    if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                         Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                     }  
                                                     TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                 }catch (Exception ex) {
                                                     System.out.println("Notifikasi Bridging : "+ex);
+                                                    Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                 }
                                             }
                                         }
@@ -415,13 +423,14 @@ public class frmUtama extends javax.swing.JFrame {
                                           System.out.println("URL : " + URL);
                                           root = mapper.readTree((String)api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class, new Object[0]).getBody());
                                           nameNode = root.path("metadata");
-                                          if (!nameNode.path("code").asText().equals("200")) {
+                                          if ((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))) {
                                              Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='1' and no_rawat='" + rs.getString("no_rawat") + "'");
                                           }
 
                                           TeksArea.append("respon WS BPJS : " + nameNode.path("code").asText() + " " + nameNode.path("message").asText() + "\n");
                                        } catch (Exception ex) {
                                           System.out.println("Notifikasi Bridging : " + ex);
+                                          Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='1' and no_rawat='" + rs.getString("no_rawat") + "'");
                                        }
                                     }
                                 }
@@ -456,13 +465,14 @@ public class frmUtama extends javax.swing.JFrame {
                                           System.out.println("URL : " + URL);
                                           root = mapper.readTree((String)api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class, new Object[0]).getBody());
                                           nameNode = root.path("metadata");
-                                          if (!nameNode.path("code").asText().equals("200")) {
+                                          if ((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))) {
                                              Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='2' and no_rawat='" + rs.getString("no_rawat") + "'");
                                           }
 
                                           TeksArea.append("respon WS BPJS : " + nameNode.path("code").asText() + " " + nameNode.path("message").asText() + "\n");
                                        } catch (Exception ex) {
                                           System.out.println("Notifikasi Bridging : " + ex);
+                                          Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='2' and no_rawat='" + rs.getString("no_rawat") + "'");
                                        }
                                     }
                                 }
@@ -493,12 +503,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                 //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 nameNode = root.path("metadata");
-                                                if(!nameNode.path("code").asText().equals("200")){
+                                                if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                     Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='3' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                 }  
                                                 TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                             }catch (Exception ex) {
                                                 System.out.println("Notifikasi Bridging : "+ex);
+                                                Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='3' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }
                                         }
                                     }
@@ -533,12 +544,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                 //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 nameNode = root.path("metadata");
-                                                if(!nameNode.path("code").asText().equals("200")){
+                                                if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                     Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='4' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                 }   
                                                 TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                             }catch (Exception ex) {
                                                 System.out.println("Notifikasi Bridging : "+ex);
+                                                Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='4' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }
                                         }
                                     }
@@ -573,12 +585,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                 //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 nameNode = root.path("metadata");
-                                                if(!nameNode.path("code").asText().equals("200")){
+                                                if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                     Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='5' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                 }  
                                                 TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                             }catch (Exception ex) {
                                                 System.out.println("Notifikasi Bridging : "+ex);
+                                                Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='5' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }
                                         }
                                     }
@@ -640,12 +653,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                 //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 nameNode = root.path("metadata");
-                                                if(!nameNode.path("code").asText().equals("200")){
+                                                if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                     Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='6' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                 }  
                                                 TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                             }catch (Exception ex) {
                                                 System.out.println("Notifikasi Bridging : "+ex);
+                                                Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='6' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }
                                         }
                                     }
@@ -677,12 +691,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                 //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 nameNode = root.path("metadata");
-                                                if(!nameNode.path("code").asText().equals("200")){
+                                                if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                     Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='7' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                 }  
                                                 TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                             }catch (Exception ex) {
                                                 System.out.println("Notifikasi Bridging : "+ex);
+                                                Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='7' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }
                                         }
                                     }
@@ -714,12 +729,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                 //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                 nameNode = root.path("metadata");
-                                                if(!nameNode.path("code").asText().equals("200")){
+                                                if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                     Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                 }  
                                                 TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                             }catch (Exception ex) {
                                                 System.out.println("Notifikasi Bridging : "+ex);
+                                                Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                             }
                                         }
                                     }
@@ -739,7 +755,7 @@ public class frmUtama extends javax.swing.JFrame {
                         //pasien Non JKN
                         TeksArea.append("Menjalankan WS tambah antrian Mobile JKN Pasien Non BPJS/BJS Onsite\n");
                         ps=koneksi.prepareStatement(
-                                "select reg_periksa.no_reg,reg_periksa.no_rawat,reg_periksa.tgl_registrasi,reg_periksa.kd_dokter,dokter.nm_dokter,reg_periksa.kd_poli,poliklinik.nm_poli,reg_periksa.stts_daftar,reg_periksa.no_rkm_medis,reg_periksa.kd_pj "+
+                                "select reg_periksa.no_reg,reg_periksa.no_rawat,reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.kd_dokter,dokter.nm_dokter,reg_periksa.kd_poli,poliklinik.nm_poli,reg_periksa.stts_daftar,reg_periksa.no_rkm_medis,reg_periksa.kd_pj "+
                                 "from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.tgl_registrasi between '"+Tanggal1.getText()+"' and '"+Tanggal2.getText()+"' "+
                                 "and reg_periksa.no_rawat not in (select referensi_mobilejkn_bpjs.no_rawat from referensi_mobilejkn_bpjs where referensi_mobilejkn_bpjs.tanggalperiksa between '"+Tanggal1.getText()+"' and '"+Tanggal2.getText()+"') "+
                                 "order by concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg)");
@@ -859,7 +875,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 }
 
                                                 modulus = modulus % 9;
-                                                datajam = Sequel.cariIsi("select SUBDATE(if(concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg)>concat('"+rs.getString("tgl_registrasi")+"',' ','"+rs2.getString("jam_mulai")+"'),concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg),concat('"+rs.getString("tgl_registrasi")+"',' ','"+rs2.getString("jam_mulai")+"')), INTERVAL " + (38 + modulus) + " MINUTE) from reg_periksa where reg_periksa.no_rawat=?", rs.getString("no_rawat"));
+                                                datajam = Sequel.cariIsi("select SUBDATE(concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg), INTERVAL " + (38 + modulus) + " MINUTE) from reg_periksa where reg_periksa.no_rawat=?", rs.getString("no_rawat"));
                                                 if (!datajam.equals("") && Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid", "?,?,?", "task id", 3, new String[]{rs.getString("no_rawat"), "1", datajam})) {
                                                    parsedDate = dateFormat.parse(datajam);
 
@@ -879,13 +895,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                       System.out.println("URL : " + URL);
                                                       root = mapper.readTree((String)api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class, new Object[0]).getBody());
                                                       nameNode = root.path("metadata");
-                                                      if (!nameNode.path("code").asText().equals("200")) {
+                                                      if ((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))) {
                                                          Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='1' and no_rawat='" + rs.getString("no_rawat") + "'");
                                                       }
 
                                                       TeksArea.append("respon WS BPJS : " + nameNode.path("code").asText() + " " + nameNode.path("message").asText() + "\n");
                                                    } catch (Exception ex) {
                                                       System.out.println("Notifikasi Bridging : " + ex);
+                                                      Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='1' and no_rawat='" + rs.getString("no_rawat") + "'");
                                                    }
                                                 }
                                             }
@@ -900,7 +917,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 }
 
                                                 modulus = modulus % 6;
-                                                datajam = Sequel.cariIsi("select SUBDATE(if(concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg)>concat('"+rs.getString("tgl_registrasi")+"',' ','"+rs2.getString("jam_mulai")+"'),concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg),concat('"+rs.getString("tgl_registrasi")+"',' ','"+rs2.getString("jam_mulai")+"')), INTERVAL " + (13 + modulus) + " MINUTE) from reg_periksa where reg_periksa.no_rawat=?", rs.getString("no_rawat"));
+                                                datajam = Sequel.cariIsi("select SUBDATE(concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg), INTERVAL " + (13 + modulus) + " MINUTE) from reg_periksa where reg_periksa.no_rawat=?", rs.getString("no_rawat"));
                                                 if (!datajam.equals("") && Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid", "?,?,?", "task id", 3, new String[]{rs.getString("no_rawat"), "2", datajam})) {
                                                    parsedDate = dateFormat.parse(datajam);
 
@@ -920,19 +937,20 @@ public class frmUtama extends javax.swing.JFrame {
                                                       System.out.println("URL : " + URL);
                                                       root = mapper.readTree((String)api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class, new Object[0]).getBody());
                                                       nameNode = root.path("metadata");
-                                                      if (!nameNode.path("code").asText().equals("200")) {
+                                                      if ((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))) {
                                                          Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='2' and no_rawat='" + rs.getString("no_rawat") + "'");
                                                       }
 
                                                       TeksArea.append("respon WS BPJS : " + nameNode.path("code").asText() + " " + nameNode.path("message").asText() + "\n");
                                                    } catch (Exception ex) {
                                                       System.out.println("Notifikasi Bridging : " + ex);
+                                                      Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='2' and no_rawat='" + rs.getString("no_rawat") + "'");
                                                    }
                                                 }
                                             }
                                             
                                             if(task2.equals("Sudah")&&task3.equals("")){
-                                                datajam=Sequel.cariIsi("select if(concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg)>concat('"+rs.getString("tgl_registrasi")+"',' ','"+rs2.getString("jam_mulai")+"'),concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg),concat('"+rs.getString("tgl_registrasi")+"',' ','"+rs2.getString("jam_mulai")+"')) as tanggal from reg_periksa where reg_periksa.no_rawat=?",rs.getString("no_rawat"));
+                                                datajam=Sequel.cariIsi("select concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg) from reg_periksa where reg_periksa.no_rawat=?",rs.getString("no_rawat"));
                                                 if(!datajam.equals("")){
                                                     if(Sequel.menyimpantf2("referensi_mobilejkn_bpjs_taskid","?,?,?","task id",3,new String[]{rs.getString("no_rawat"),"3",datajam})==true){
                                                         parsedDate = dateFormat.parse(datajam);
@@ -957,12 +975,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             nameNode = root.path("metadata");
-                                                            if(!nameNode.path("code").asText().equals("200")){
+                                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='3' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                             }  
                                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                         }catch (Exception ex) {
                                                             System.out.println("Notifikasi Bridging : "+ex);
+                                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='3' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }
                                                     }
                                                 }
@@ -997,12 +1016,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             nameNode = root.path("metadata");
-                                                            if(!nameNode.path("code").asText().equals("200")){
+                                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='4' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                             }   
                                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                         }catch (Exception ex) {
                                                             System.out.println("Notifikasi Bridging : "+ex);
+                                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='4' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }
                                                     }
                                                 }
@@ -1037,12 +1057,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             nameNode = root.path("metadata");
-                                                            if(!nameNode.path("code").asText().equals("200")){
+                                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='5' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                             }  
                                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                         }catch (Exception ex) {
                                                             System.out.println("Notifikasi Bridging : "+ex);
+                                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='5' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }
                                                     }
                                                 }
@@ -1104,12 +1125,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             nameNode = root.path("metadata");
-                                                            if(!nameNode.path("code").asText().equals("200")){
+                                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='6' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                             }  
                                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                         }catch (Exception ex) {
                                                             System.out.println("Notifikasi Bridging : "+ex);
+                                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='6' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }
                                                     }
                                                 }
@@ -1141,12 +1163,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             nameNode = root.path("metadata");
-                                                            if(!nameNode.path("code").asText().equals("200")){
+                                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='7' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                             }  
                                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                         }catch (Exception ex) {
                                                             System.out.println("Notifikasi Bridging : "+ex);
+                                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='7' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }
                                                     }
                                                 }
@@ -1178,12 +1201,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                             //System.out.println(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             root = mapper.readTree(api.getRest().exchange(URL, HttpMethod.POST, requestEntity, String.class).getBody());
                                                             nameNode = root.path("metadata");
-                                                            if(!nameNode.path("code").asText().equals("200")){
+                                                            if((!nameNode.path("code").asText().equals("200"))&&(!nameNode.path("code").asText().equals("208"))){
                                                                 Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                             }  
                                                             TeksArea.append("respon WS BPJS : "+nameNode.path("code").asText()+" "+nameNode.path("message").asText()+"\n");
                                                         }catch (Exception ex) {
                                                             System.out.println("Notifikasi Bridging : "+ex);
+                                                            Sequel.queryu2("delete from referensi_mobilejkn_bpjs_taskid where taskid='99' and no_rawat='"+rs.getString("no_rawat")+"'");
                                                         }
                                                     }
                                                 }

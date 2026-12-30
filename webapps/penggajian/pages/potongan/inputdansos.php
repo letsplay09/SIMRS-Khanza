@@ -1,3 +1,8 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
 <div id="post">
     <div align="center" class="link">
         <a href=?act=InputDansos&action=TAMBAH>| Set Dana Sosial |</a>
@@ -7,7 +12,7 @@
     <div class="entry">
         <form name="frm_aturadmin" onsubmit="return validasiIsi();" method="post" action="" enctype=multipart/form-data>
             <?php
-                $action     = isset($_GET['action'])?$_GET['action']:NULL;
+                $action     = isset($_GET['action'])?validTeks($_GET['action']):NULL;
                 $dana       = validangka(isset($_GET['dana'])?$_GET['dana']:NULL);
                 $stts       = validTeks(isset($_GET['stts'])?$_GET['stts']:NULL);
                 echo "<input type=hidden name=stts  value=$stts><input type=hidden name=action value=$action>";
@@ -24,13 +29,13 @@
             <?php
                 $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
                 if (isset($BtnSimpan)) {
-                    $dana = validangka(trim($_POST['dana']));
+                    $dana = validangka(trim(isset($_POST['dana'])?$_POST['dana']:""));
                     if (isset($dana)) {
                         switch($action) {
                             case "TAMBAH":
                                 try {
                                     Tambah(" dansos "," '$dana ' "," Set/Pengaturan dana sosial ");
-                                    echo"<meta http-equiv='refresh' content='1;URL=?act=InputDansos&action=TAMBAH&dana='$dana'>";
+                                    echo"<meta http-equiv='refresh' content='1;URL=?act=InputDansos&action=TAMBAH&dana=$dana'>";
                                 } catch(mysqli_sql_exception $e) {
                                     if($e->getCode()==1062){
                                         echo "<b style='color:red'>Data dana sosial sudah ada..!!!</b>";
@@ -50,7 +55,7 @@
                 $_sql   = "SELECT dansos.dana from dansos ORDER BY dansos.dana desc ";
                 $hasil  = bukaquery($_sql);
                 $jumlah = mysqli_num_rows($hasil);
-                if(mysqli_num_rows($hasil)!=0) {
+                if($jumlah!=0) {
                     echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                             <tr class='head'>
                                 <td width='12%'><div align='center'>Proses</div></td>

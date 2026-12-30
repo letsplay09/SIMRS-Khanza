@@ -6,9 +6,8 @@ import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
+import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -18,7 +17,9 @@ import java.sql.ResultSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import javax.swing.WindowConstants;
 import javax.swing.text.Document;
 import javax.swing.text.html.HTMLEditorKit;
 import javax.swing.text.html.StyleSheet;
@@ -32,22 +33,24 @@ import simrskhanza.DlgKelurahan;
 public class DlgRL4BSebab extends javax.swing.JDialog {
     private final validasi Valid=new validasi();
     private final Connection koneksi=koneksiDB.condb();
-    private PreparedStatement ps,ps2,ps3;
-    private ResultSet rs,rs2;
-    private StringBuilder htmlContent;
+    private PreparedStatement ps;
+    private ResultSet rs;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
-    private int hr0s6l=0,hr0s6p=0,hr7s28l=0,hr7s28p=0,hr28s1thl=0,hr28s1thp=0,th1s4l=0,th1s4p=0,th5s14l=0,th5s14p=0,
-                th15s24l=0,th15s24p=0,th25s44l=0,th25s44p=0,th45s64l=0,th45s64p=0,lbth65l=0,lbth65p=0,mati=0;
-    
+    private DlgCariPoli poli;
+    private DlgCariCaraBayar penjab;
+    private DlgCariDokter dokter;
+    private DlgKabupaten kabupaten;
+    private DlgKecamatan kecamatan;
+    private DlgKelurahan kelurahan;
+
     /** Creates new form DlgProgramStudi
      * @param parent
      * @param modal */
     public DlgRL4BSebab(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        
-        
+
         HTMLEditorKit kit = new HTMLEditorKit();
         LoadHTML.setEditable(true);
         LoadHTML.setEditorKit(kit);
@@ -60,7 +63,7 @@ public class DlgRL4BSebab extends javax.swing.JDialog {
         );
         Document doc = kit.createDefaultDocument();
         LoadHTML.setDocument(doc);
-        
+
         ChkInput.setSelected(false);
         isForm();
     }
@@ -120,6 +123,11 @@ public class DlgRL4BSebab extends javax.swing.JDialog {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setUndecorated(true);
         setResizable(false);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
 
         internalFrame1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(240, 245, 235)), "::[ RL 4B Sebab Data Keadaan Morbiditas Pasien Rawat Jalan ]::", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 11), new java.awt.Color(50, 50, 50))); // NOI18N
         internalFrame1.setName("internalFrame1"); // NOI18N
@@ -491,37 +499,91 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         try {
-            
-            File g = new File("file2.css");            
+
+            File g = new File("file2.css");
             BufferedWriter bg = new BufferedWriter(new FileWriter(g));
             bg.write(
                     ".isi td{border-right: 1px solid #e2e7dd;font: 11px tahoma;height:12px;border-bottom: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
-                    ".isi2 td{font: 11px tahoma;height:12px;background: #ffffff;color:#323232;}"+                    
+                    ".isi2 td{font: 11px tahoma;height:12px;background: #ffffff;color:#323232;}"+
                     ".isi3 td{border-right: 1px solid #e2e7dd;font: 11px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
                     ".isi4 td{font: 11px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"
             );
             bg.close();
-            
-            File f = new File("rl4bsebab.html");            
-            BufferedWriter bw = new BufferedWriter(new FileWriter(f));            
-            bw.write(LoadHTML.getText().replaceAll("<head>","<head><link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
-                        "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
-                            "<tr class='isi2'>"+
-                                "<td valign='top' align='center'>"+
-                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                                    "<font size='2' face='Tahoma'>DATA KEADAAN MORBIDITAS PASIEN RAWAT JALAN RUMAH SAKIT PENYEBAB KECELAKAN<br>PERIODE "+Tgl1.getSelectedItem()+" s.d. "+Tgl2.getSelectedItem()+"<br><br></font>"+        
-                                "</td>"+
-                           "</tr>"+
-                        "</table>")
-            );
-            bw.close();                         
-            Desktop.getDesktop().browse(f.toURI());
+
+            File f;
+            BufferedWriter bw;
+
+            String pilihan =(String) JOptionPane.showInputDialog(null,"Silahkan pilih laporan..!","Pilihan Cetak",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Laporan 1 (HTML)","Laporan 2 (WPS)","Laporan 3 (Excel)","Laporan 4 (CSV)"},"Laporan 1 (HTML)");
+            if(pilihan==null){
+                pilihan="";
+            }
+            switch (pilihan) {
+                case "Laporan 1 (HTML)":
+                    f = new File("rl4bsebab.html");
+                    bw = new BufferedWriter(new FileWriter(f));
+                    bw.write(LoadHTML.getText().replaceAll("<head>","<head><link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
+                                "<table width='1400px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                    "<tr class='isi2'>"+
+                                        "<td valign='top' align='center'>"+
+                                            "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                            akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                            akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                            "<font size='2' face='Tahoma'>DATA KEADAAN MORBIDITAS PASIEN RAWAT JALAN RUMAH SAKIT PENYEBAB KECELAKAN<br>PERIODE "+Tgl1.getSelectedItem()+" s.d. "+Tgl2.getSelectedItem()+"<br><br></font>"+
+                                        "</td>"+
+                                   "</tr>"+
+                                "</table>")
+                    );
+                    bw.close();
+                    Desktop.getDesktop().browse(f.toURI());
+                    break;
+                case "Laporan 2 (WPS)":
+                    f = new File("rl4bsebab.wps");
+                    bw = new BufferedWriter(new FileWriter(f));
+                    bw.write(LoadHTML.getText().replaceAll("<head>","<head><link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
+                                "<table width='1400px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                    "<tr class='isi2'>"+
+                                        "<td valign='top' align='center'>"+
+                                            "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                            akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                            akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                            "<font size='2' face='Tahoma'>DATA KEADAAN MORBIDITAS PASIEN RAWAT JALAN RUMAH SAKIT PENYEBAB KECELAKAN<br>PERIODE "+Tgl1.getSelectedItem()+" s.d. "+Tgl2.getSelectedItem()+"<br><br></font>"+
+                                        "</td>"+
+                                   "</tr>"+
+                                "</table>")
+                    );
+                    bw.close();
+                    Valid.panggilUrl2(f.toString());
+                    break;
+                case "Laporan 3 (Excel)":
+                    f = new File("rl4bsebab.xls");
+                    bw = new BufferedWriter(new FileWriter(f));
+                    bw.write(LoadHTML.getText().replaceAll("<head>","<head><link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
+                                "<table width='1400px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                    "<tr class='isi2'>"+
+                                        "<td valign='top' align='center'>"+
+                                            "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                            akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                            akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                            "<font size='2' face='Tahoma'>DATA KEADAAN MORBIDITAS PASIEN RAWAT JALAN RUMAH SAKIT PENYEBAB KECELAKAN<br>PERIODE "+Tgl1.getSelectedItem()+" s.d. "+Tgl2.getSelectedItem()+"<br><br></font>"+
+                                        "</td>"+
+                                   "</tr>"+
+                                "</table>")
+                    );
+                    bw.close();
+                    Valid.panggilUrl2(f.toString());
+                    break;
+                case "Laporan 4 (CSV)":
+                    f = new File("rl4bsebab.csv");
+                    bw = new BufferedWriter(new FileWriter(f));
+                    bw.write(LoadHTML.getText().replaceAll("\\s+"," ").replaceAll("\\s*</td>\\s*<td[^>]*>\\s*","\";\"").replaceAll("\\s*<tr[^>]*>\\s*<td[^>]*>\\s*","\"").replaceAll("\\s*</td>\\s*</tr>","\"\n").replaceAll("<br>"," ").replaceAll("<[^>]*>","").replaceAll("&nbsp;|&#160;"," ").replaceAll("&lt;","<").replaceAll("&gt;",">").replaceAll("&quot;","\"\"").replaceAll("&amp;","&").trim());
+                    bw.close();
+                    Valid.panggilUrl2(f.toString());
+                    break;
+            }
         } catch (Exception e) {
             System.out.println("Notifikasi : "+e);
-        }     
-        
+        }
+
         this.setCursor(Cursor.getDefaultCursor());
     }//GEN-LAST:event_BtnPrintActionPerformed
 
@@ -570,33 +632,34 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
     }//GEN-LAST:event_kdpoliKeyPressed
 
     private void BtnSeek2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeek2ActionPerformed
-        DlgCariPoli poli=new DlgCariPoli(null,false);
-        poli.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(poli.getTable().getSelectedRow()!= -1){
-                    kdpoli.setText(poli.getTable().getValueAt(poli.getTable().getSelectedRow(),0).toString());
-                    nmpoli.setText(poli.getTable().getValueAt(poli.getTable().getSelectedRow(),1).toString());
-                }      
-                kdpoli.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {poli.emptTeks();}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });  
-        poli.isCek();
-        poli.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        poli.setLocationRelativeTo(internalFrame1);
-        poli.setAlwaysOnTop(false);
+        if (poli == null || !poli.isDisplayable()) {
+            poli=new DlgCariPoli(null,false);
+            poli.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            poli.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(poli.getTable().getSelectedRow()!= -1){
+                        kdpoli.setText(poli.getTable().getValueAt(poli.getTable().getSelectedRow(),0).toString());
+                        nmpoli.setText(poli.getTable().getValueAt(poli.getTable().getSelectedRow(),1).toString());
+                    }
+                    kdpoli.requestFocus();
+                    poli=null;
+                }
+            });
+
+            poli.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            poli.setLocationRelativeTo(internalFrame1);
+        }
+        if (poli == null) return;
+        if (!poli.isVisible()) {
+            poli.isCek();
+            poli.emptTeks();
+        }
+
+        if (poli.isVisible()) {
+            poli.toFront();
+            return;
+        }
         poli.setVisible(true);
     }//GEN-LAST:event_BtnSeek2ActionPerformed
 
@@ -615,46 +678,34 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
     }//GEN-LAST:event_kdpenjabKeyPressed
 
     private void BtnSeek3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeek3ActionPerformed
-        DlgCariCaraBayar penjab=new DlgCariCaraBayar(null,false);
-        penjab.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(penjab.getTable().getSelectedRow()!= -1){
-                    kdpenjab.setText(penjab.getTable().getValueAt(penjab.getTable().getSelectedRow(),1).toString());
-                    nmpenjab.setText(penjab.getTable().getValueAt(penjab.getTable().getSelectedRow(),2).toString());
-                }      
-                kdpenjab.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {penjab.emptTeks();}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });   
-        
-        penjab.getTable().addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode()==KeyEvent.VK_SPACE){
-                    penjab.dispose();
+        if (penjab == null || !penjab.isDisplayable()) {
+            penjab=new DlgCariCaraBayar(null,false);
+            penjab.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            penjab.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(penjab.getTable().getSelectedRow()!= -1){
+                        kdpenjab.setText(penjab.getTable().getValueAt(penjab.getTable().getSelectedRow(),1).toString());
+                        nmpenjab.setText(penjab.getTable().getValueAt(penjab.getTable().getSelectedRow(),2).toString());
+                    }
+                    kdpenjab.requestFocus();
+                    penjab=null;
                 }
-            }
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        });
-        penjab.isCek();
-        penjab.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        penjab.setLocationRelativeTo(internalFrame1);
-        penjab.setAlwaysOnTop(false);
+            });
+
+            penjab.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            penjab.setLocationRelativeTo(internalFrame1);
+        }
+        if (penjab == null) return;
+        if (!penjab.isVisible()) {
+            penjab.isCek();
+            penjab.emptTeks();
+        }
+
+        if (penjab.isVisible()) {
+            penjab.toFront();
+            return;
+        }
         penjab.setVisible(true);
     }//GEN-LAST:event_BtnSeek3ActionPerformed
 
@@ -667,46 +718,34 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
     }//GEN-LAST:event_kddokterKeyPressed
 
     private void BtnSeek4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeek4ActionPerformed
-        DlgCariDokter dokter=new DlgCariDokter(null,false);
-        dokter.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(dokter.getTable().getSelectedRow()!= -1){
-                    kddokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
-                    nmdokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
-                }      
-                kddokter.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {dokter.emptTeks();}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });   
-        
-        dokter.getTable().addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode()==KeyEvent.VK_SPACE){
-                    dokter.dispose();
+        if (dokter == null || !dokter.isDisplayable()) {
+            dokter=new DlgCariDokter(null,false);
+            dokter.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            dokter.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(dokter.getTable().getSelectedRow()!= -1){
+                        kddokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
+                        nmdokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
+                    }
+                    kddokter.requestFocus();
+                    dokter=null;
                 }
-            }
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        });
-        dokter.isCek();
-        dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        dokter.setLocationRelativeTo(internalFrame1);
-        dokter.setAlwaysOnTop(false);
+            });
+
+            dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            dokter.setLocationRelativeTo(internalFrame1);
+        }
+        if (dokter == null) return;
+        if (!dokter.isVisible()) {
+            dokter.isCek();
+            dokter.emptTeks();
+        }
+
+        if (dokter.isVisible()) {
+            dokter.toFront();
+            return;
+        }
         dokter.setVisible(true);
     }//GEN-LAST:event_BtnSeek4ActionPerformed
 
@@ -715,44 +754,32 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
     }//GEN-LAST:event_BtnSeek4KeyPressed
 
     private void BtnSeek5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeek5ActionPerformed
-        DlgKabupaten kabupaten=new DlgKabupaten(null,false);
-        kabupaten.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(kabupaten.getTable().getSelectedRow()!= -1){
-                    nmkabupaten.setText(kabupaten.getTable().getValueAt(kabupaten.getTable().getSelectedRow(),0).toString());
-                }      
-                nmkabupaten.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {kabupaten.emptTeks();}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });   
-        
-        kabupaten.getTable().addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode()==KeyEvent.VK_SPACE){
-                    kabupaten.dispose();
+        if (kabupaten == null || !kabupaten.isDisplayable()) {
+            kabupaten=new DlgKabupaten(null,false);
+            kabupaten.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            kabupaten.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(kabupaten.getTable().getSelectedRow()!= -1){
+                        nmkabupaten.setText(kabupaten.getTable().getValueAt(kabupaten.getTable().getSelectedRow(),0).toString());
+                    }
+                    nmkabupaten.requestFocus();
+                    kabupaten=null;
                 }
-            }
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        });
-        kabupaten.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        kabupaten.setLocationRelativeTo(internalFrame1);
-        kabupaten.setAlwaysOnTop(false);
+            });
+
+            kabupaten.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            kabupaten.setLocationRelativeTo(internalFrame1);
+        }
+        if (kabupaten == null) return;
+        if (!kabupaten.isVisible()) {
+            kabupaten.emptTeks();
+        }
+
+        if (kabupaten.isVisible()) {
+            kabupaten.toFront();
+            return;
+        }
         kabupaten.setVisible(true);
     }//GEN-LAST:event_BtnSeek5ActionPerformed
 
@@ -761,44 +788,32 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
     }//GEN-LAST:event_BtnSeek5KeyPressed
 
     private void BtnSeek6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeek6ActionPerformed
-        DlgKecamatan kecamatan=new DlgKecamatan(null,false);
-        kecamatan.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(kecamatan.getTable().getSelectedRow()!= -1){
-                    nmkecamatan.setText(kecamatan.getTable().getValueAt(kecamatan.getTable().getSelectedRow(),0).toString());
-                }      
-                nmkecamatan.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {kecamatan.emptTeks();}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });   
-        
-        kecamatan.getTable().addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode()==KeyEvent.VK_SPACE){
-                    kecamatan.dispose();
+        if (kecamatan == null || !kecamatan.isDisplayable()) {
+            kecamatan=new DlgKecamatan(null,false);
+            kecamatan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            kecamatan.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(kecamatan.getTable().getSelectedRow()!= -1){
+                        nmkecamatan.setText(kecamatan.getTable().getValueAt(kecamatan.getTable().getSelectedRow(),0).toString());
+                    }
+                    nmkecamatan.requestFocus();
+                    kecamatan=null;
                 }
-            }
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        });
-        kecamatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        kecamatan.setLocationRelativeTo(internalFrame1);
-        kecamatan.setAlwaysOnTop(false);
+            });
+
+            kecamatan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            kecamatan.setLocationRelativeTo(internalFrame1);
+        }
+        if (kecamatan == null) return;
+        if (!kecamatan.isVisible()) {
+            kecamatan.emptTeks();
+        }
+
+        if (kecamatan.isVisible()) {
+            kecamatan.toFront();
+            return;
+        }
         kecamatan.setVisible(true);
     }//GEN-LAST:event_BtnSeek6ActionPerformed
 
@@ -807,44 +822,32 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
     }//GEN-LAST:event_BtnSeek6KeyPressed
 
     private void BtnSeek7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeek7ActionPerformed
-        DlgKelurahan kelurahan=new DlgKelurahan(null,false);
-        kelurahan.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(kelurahan.getTable().getSelectedRow()!= -1){
-                    nmkelurahan.setText(kelurahan.getTable().getValueAt(kelurahan.getTable().getSelectedRow(),0).toString());
-                }      
-                nmkelurahan.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {kelurahan.emptTeks();}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });   
-        
-        kelurahan.getTable().addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode()==KeyEvent.VK_SPACE){
-                    kelurahan.dispose();
+        if (kelurahan == null || !kelurahan.isDisplayable()) {
+            kelurahan=new DlgKelurahan(null,false);
+            kelurahan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            kelurahan.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(kelurahan.getTable().getSelectedRow()!= -1){
+                        nmkelurahan.setText(kelurahan.getTable().getValueAt(kelurahan.getTable().getSelectedRow(),0).toString());
+                    }
+                    nmkelurahan.requestFocus();
+                    kelurahan=null;
                 }
-            }
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        });
-        kelurahan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        kelurahan.setLocationRelativeTo(internalFrame1);
-        kelurahan.setAlwaysOnTop(false);
+            });
+
+            kelurahan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            kelurahan.setLocationRelativeTo(internalFrame1);
+        }
+        if (kelurahan == null) return;
+        if (!kelurahan.isVisible()) {
+            kelurahan.emptTeks();
+        }
+
+        if (kelurahan.isVisible()) {
+            kelurahan.toFront();
+            return;
+        }
         kelurahan.setVisible(true);
     }//GEN-LAST:event_BtnSeek7ActionPerformed
 
@@ -866,6 +869,51 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
             BtnAllActionPerformed(null);
         }
     }//GEN-LAST:event_BtnAllKeyPressed
+
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        try {
+            String[] kelompokUmurRL51={
+                "&lt; 1 jam","1-23 jam","1-7 hr","8-28 hr","29 hr - &lt; 3 bln","3 - &lt; 6 bln","6-11 bln","1-4 th","5-9 th","10-14 th","15-19 th","20-24 th",
+                "25-29 th","30-34 th","35-39 th","40-44 th","45-49 th","50-54 th","55-59 th","60-64 th","65-69 th","70-74 th","75-79 th","80-84 th","&gt;= 85 th"
+            };
+            StringBuilder htmlContent = new StringBuilder();
+            StringBuilder baris2 = new StringBuilder();
+            StringBuilder baris3 = new StringBuilder();
+            for(int k=0;k<kelompokUmurRL51.length;k++){
+                baris2.append("<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>").append(kelompokUmurRL51[k]).append("</td>");
+                baris3.append("<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td><td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>");
+            }
+            htmlContent.append(
+                "<tr class='isi'>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='4%' rowspan='3'>Kode ICD</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='14%' rowspan='3'>Diagnosis Penyakit</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='50'>Jumlah Kasus Baru Menurut Kelompok Umur & Jenis Kelamin</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='3' rowspan='2'>Jumlah Kasus Baru Menurut</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='3' rowspan='2'>Jumlah Kunjungan</td>").append(
+                "</tr>").append(
+                "<tr class='isi'>").append(baris2).append(
+                "</tr>").append(
+                "<tr class='isi'>").append(baris3).append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Total</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Total</td>").append(
+                "</tr>"
+            );
+
+            LoadHTML.setText(
+                    "<html>"+
+                      "<table width='1400px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                       htmlContent.toString()+
+                      "</table>"+
+                    "</html>");
+            htmlContent=null;
+        } catch (Exception e) {
+            System.out.println("Notif 2 : "+e);
+        }
+    }//GEN-LAST:event_formWindowOpened
 
     /**
     * @param args the command line arguments
@@ -925,101 +973,56 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
     // End of variables declaration//GEN-END:variables
 
     private void prosesCari() {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         try {
-            htmlContent = new StringBuilder();
-            htmlContent.append(                             
-                "<tr class='isi'>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='2%' rowspan='3'>No.Urut</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='5%' rowspan='3'>No.Daftar Terperinci</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='18%' rowspan='3'>Golongan Sebab Penyakit</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='55%' colspan='18'>Jumlah Pasien Hidup dan Mati menurut Golongan Umur & Jenis Kelamin</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='10%' colspan='2'>Pasien Keluar (Hidup & Mati) Menurut Jenis Kelamin</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='5%' rowspan='3'>Jumlah Pasien Keluar Hidup (23+24)</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='5%' rowspan='3'>Jumlah Pasien Keluar Mati</td>"+
-                "</tr>"+
-                "<tr class='isi'>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>0-6 hr</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>7-28hr</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>28hr-<1th</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>1-4th</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>5-14th</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>15-24th</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>25-44th</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>45-64th</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>> 65</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' rowspan='2'>LK</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center' rowspan='2'>PR</td>"+
-                "</tr>"+
-                "<tr class='isi'>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>"+
-                "</tr>"+
-                "<tr class='isi'>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>1</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>2</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>3</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>4</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>5</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>6</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>7</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>8</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>9</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>10</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>11</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>12</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>13</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>14</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>15</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>16</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>17</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>18</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>19</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>20</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>21</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>22</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>23</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>24</td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>25</td>"+
+            String[] kelompokUmurRL={
+                "&lt; 1 jam","1-23 jam","1-7 hr","8-28 hr","29 hr - &lt; 3 bln","3 - &lt; 6 bln","6-11 bln","1-4 th","5-9 th","10-14 th","15-19 th","20-24 th",
+                "25-29 th","30-34 th","35-39 th","40-44 th","45-49 th","50-54 th","55-59 th","60-64 th","65-69 th","70-74 th","75-79 th","80-84 th","&gt;= 85 th"
+            };
+            StringBuilder htmlContent = new StringBuilder();
+            StringBuilder baris2 = new StringBuilder();
+            StringBuilder baris3 = new StringBuilder();
+            for (String kelompokUmurRL1 : kelompokUmurRL) {
+                baris2.append("<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='2'>").append(kelompokUmurRL1).append("</td>");
+                baris3.append("<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td><td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>");
+            }
+            htmlContent.append(
+                "<tr class='isi'>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='4%' rowspan='3'>Kode ICD</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' width='14%' rowspan='3'>Diagnosis Penyakit</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='50'>Jumlah Kasus Baru Menurut Kelompok Umur & Jenis Kelamin</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='3' rowspan='2'>Jumlah Kasus Baru Menurut</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center' colspan='3' rowspan='2'>Jumlah Kunjungan</td>").append(
+                "</tr>").append(
+                "<tr class='isi'>").append(baris2).append(
+                "</tr>").append(
+                "<tr class='isi'>").append(baris3).append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Total</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>L</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>P</td>").append(
+                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Total</td>").append(
                 "</tr>"
-            );            
-            ps=koneksi.prepareStatement("select diagnosa_pasien.kd_penyakit,SUBSTRING(penyakit.nm_penyakit,1,80) as nm_penyakit from diagnosa_pasien "+
-                    "inner join penyakit on diagnosa_pasien.kd_penyakit=penyakit.kd_penyakit "+
-                    "inner join reg_periksa on reg_periksa.no_rawat=diagnosa_pasien.no_rawat "+
-                    "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                    "inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter "+
-                    "inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli "+
-                    "inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
-                    "inner join kabupaten on pasien.kd_kab=kabupaten.kd_kab "+
-                    "inner join kecamatan on pasien.kd_kec=kecamatan.kd_kec "+
-                    "inner join kelurahan on pasien.kd_kel=kelurahan.kd_kel "+
-                    "where diagnosa_pasien.status='Ralan' and status_penyakit='Baru' and reg_periksa.tgl_registrasi between ? and ?  "+
-                    (nmpoli.getText().trim().equals("")&&nmdokter.getText().trim().equals("")&&nmpenjab.getText().trim().equals("")&&nmkabupaten.getText().trim().equals("")&&nmkecamatan.getText().trim().equals("")&&nmkelurahan.getText().trim().equals("")?
-                    "":"and poliklinik.nm_poli like ? and dokter.nm_dokter like ? and penjab.png_jawab like ? and kabupaten.nm_kab like ? and kecamatan.nm_kec like ? and kelurahan.nm_kel like ? ")+
-                    "and (left(diagnosa_pasien.kd_penyakit,1)='V' or left(diagnosa_pasien.kd_penyakit,1)='W' or left(diagnosa_pasien.kd_penyakit,1)='X' or left(diagnosa_pasien.kd_penyakit,1)='Y') "+
-                    " group by diagnosa_pasien.kd_penyakit order by diagnosa_pasien.kd_penyakit");
+            );
+
+            boolean adafilter=!(nmpoli.getText().trim().equals("")&&nmdokter.getText().trim().equals("")&&nmpenjab.getText().trim().equals("")&&nmkabupaten.getText().trim().equals("")&&nmkecamatan.getText().trim().equals("")&&nmkelurahan.getText().trim().equals(""));
+            String[] kodepenyakit=new String[0],namapenyakit=new String[0];
+            int jmlpenyakit=0;
+            ps=koneksi.prepareStatement(
+                "select penyakit.kd_penyakit,SUBSTRING(penyakit.nm_penyakit,1,80) as nm_penyakit from penyakit where penyakit.kd_penyakit in ("+
+                "select diagnosa_pasien.kd_penyakit from diagnosa_pasien "+
+                "inner join reg_periksa on reg_periksa.no_rawat=diagnosa_pasien.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
+                "inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
+                "inner join kabupaten on pasien.kd_kab=kabupaten.kd_kab inner join kecamatan on pasien.kd_kec=kecamatan.kd_kec inner join kelurahan on pasien.kd_kel=kelurahan.kd_kel "+
+                "where diagnosa_pasien.status='Ralan' and diagnosa_pasien.prioritas=1 and reg_periksa.tgl_registrasi between ? and ? and left(diagnosa_pasien.kd_penyakit,1) in ('V','W','X','Y') "+
+                (adafilter?"and poliklinik.nm_poli like ? and dokter.nm_dokter like ? and penjab.png_jawab like ? and kabupaten.nm_kab like ? and kecamatan.nm_kec like ? and kelurahan.nm_kel like ? ":"")+
+                ")"
+            );
             try {
-                if(nmpoli.getText().trim().equals("")&&nmdokter.getText().trim().equals("")&&nmpenjab.getText().trim().equals("")&&nmkabupaten.getText().trim().equals("")&&nmkecamatan.getText().trim().equals("")&&nmkelurahan.getText().trim().equals("")){
-                    ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
-                    ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                }else{
-                    ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
-                    ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
+                ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                if(adafilter){
                     ps.setString(3,"%"+nmpoli.getText().trim()+"%");
                     ps.setString(4,"%"+nmdokter.getText().trim()+"%");
                     ps.setString(5,"%"+nmpenjab.getText().trim()+"%");
@@ -1028,196 +1031,110 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
                     ps.setString(8,"%"+nmkelurahan.getText().trim()+"%");
                 }
                 rs=ps.executeQuery();
-                i=1;
-                while(rs.next()){
-                    hr0s6l=0;hr0s6p=0;hr7s28l=0;hr7s28p=0;hr28s1thl=0;hr28s1thp=0;th1s4l=0;th1s4p=0;th5s14l=0;th5s14p=0;
-                    th15s24l=0;th15s24p=0;th25s44l=0;th25s44p=0;th45s64l=0;th45s64p=0;lbth65l=0;lbth65p=0;mati=0;
-                    ps2=koneksi.prepareStatement(
-                            "select diagnosa_pasien.kd_penyakit,reg_periksa.umurdaftar,reg_periksa.sttsumur,pasien.jk from diagnosa_pasien "+
-                            "inner join reg_periksa on reg_periksa.no_rawat=diagnosa_pasien.no_rawat "+
-                            "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                            "inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter "+
-                            "inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli "+
-                            "inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
-                            "inner join kabupaten on pasien.kd_kab=kabupaten.kd_kab "+
-                            "inner join kecamatan on pasien.kd_kec=kecamatan.kd_kec "+
-                            "inner join kelurahan on pasien.kd_kel=kelurahan.kd_kel "+
-                            "where diagnosa_pasien.status='Ralan' and status_penyakit='Baru' and reg_periksa.tgl_registrasi between ? and ? and diagnosa_pasien.kd_penyakit=? "+
-                            (nmpoli.getText().trim().equals("")&&nmdokter.getText().trim().equals("")&&nmpenjab.getText().trim().equals("")&&nmkabupaten.getText().trim().equals("")&&nmkecamatan.getText().trim().equals("")&&nmkelurahan.getText().trim().equals("")?
-                            "":"and poliklinik.nm_poli like ? and dokter.nm_dokter like ? and penjab.png_jawab like ? and kabupaten.nm_kab like ? and kecamatan.nm_kec like ? and kelurahan.nm_kel like ? "));
-                    try {
-                        if(nmpoli.getText().trim().equals("")&&nmdokter.getText().trim().equals("")&&nmpenjab.getText().trim().equals("")&&nmkabupaten.getText().trim().equals("")&&nmkecamatan.getText().trim().equals("")&&nmkelurahan.getText().trim().equals("")){
-                            ps2.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
-                            ps2.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                            ps2.setString(3,rs.getString("kd_penyakit"));
-                        }else{
-                            ps2.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
-                            ps2.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                            ps2.setString(3,rs.getString("kd_penyakit"));
-                            ps2.setString(4,"%"+nmpoli.getText().trim()+"%");
-                            ps2.setString(5,"%"+nmdokter.getText().trim()+"%");
-                            ps2.setString(6,"%"+nmpenjab.getText().trim()+"%");
-                            ps2.setString(7,"%"+nmkabupaten.getText().trim()+"%");
-                            ps2.setString(8,"%"+nmkecamatan.getText().trim()+"%");
-                            ps2.setString(9,"%"+nmkelurahan.getText().trim()+"%");
+                if(rs.last()){
+                    jmlpenyakit=rs.getRow();
+                    kodepenyakit=new String[jmlpenyakit];
+                    namapenyakit=new String[jmlpenyakit];
+                    rs.first();
+                    i=0;
+                    do{
+                        kodepenyakit[i]=rs.getString("kd_penyakit");
+                        namapenyakit[i]=rs.getString("nm_penyakit");
+                        i++;
+                    }while(rs.next());
+                }
+            } catch (Exception e) {
+                System.out.println("Notif Penyakit : "+e);
+            } finally{
+                if(rs!=null){
+                    rs.close();
+                }
+                if(ps!=null){
+                    ps.close();
+                }
+            }
+            ps=koneksi.prepareStatement(
+                "select diagnosa_pasien.kd_penyakit,reg_periksa.sttsumur,reg_periksa.umurdaftar,pasien.jk,diagnosa_pasien.status_penyakit from diagnosa_pasien "+
+                "inner join reg_periksa on reg_periksa.no_rawat=diagnosa_pasien.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
+                "inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
+                "inner join kabupaten on pasien.kd_kab=kabupaten.kd_kab inner join kecamatan on pasien.kd_kec=kecamatan.kd_kec inner join kelurahan on pasien.kd_kel=kelurahan.kd_kel "+
+                "where diagnosa_pasien.status='Ralan' and diagnosa_pasien.prioritas=1 and reg_periksa.tgl_registrasi between ? and ? and left(diagnosa_pasien.kd_penyakit,1) in ('V','W','X','Y') "+
+                (adafilter?"and poliklinik.nm_poli like ? and dokter.nm_dokter like ? and penjab.png_jawab like ? and kabupaten.nm_kab like ? and kecamatan.nm_kec like ? and kelurahan.nm_kel like ? ":"")+
+                "order by diagnosa_pasien.kd_penyakit"
+            );
+            try {
+                ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
+                ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                if(adafilter){
+                    ps.setString(3,"%"+nmpoli.getText().trim()+"%");
+                    ps.setString(4,"%"+nmdokter.getText().trim()+"%");
+                    ps.setString(5,"%"+nmpenjab.getText().trim()+"%");
+                    ps.setString(6,"%"+nmkabupaten.getText().trim()+"%");
+                    ps.setString(7,"%"+nmkecamatan.getText().trim()+"%");
+                    ps.setString(8,"%"+nmkelurahan.getText().trim()+"%");
+                }
+                rs=ps.executeQuery();
+                boolean ada=rs.next();
+                while(ada){
+                    String kd=rs.getString("kd_penyakit");
+                    String nm="";
+                    for(i=0;i<jmlpenyakit;i++){
+                        if(kodepenyakit[i].equals(kd)){
+                            nm=namapenyakit[i];
+                            break;
                         }
-                        rs2=ps2.executeQuery();
-                        while(rs2.next()){
-                            if(rs2.getString("sttsumur").equals("Hr")){
-                                if((rs2.getInt("umurdaftar")>=0)&&(rs2.getInt("umurdaftar")<=6)){
-                                    if(rs2.getString("jk").equals("L")){
-                                        hr0s6l++;
-                                    }else if(rs2.getString("jk").equals("P")){
-                                        hr0s6p++;
-                                    }
-                                }else if((rs2.getInt("umurdaftar")>=7)&&(rs2.getInt("umurdaftar")<=28)){
-                                    if(rs2.getString("jk").equals("L")){
-                                        hr7s28l++;
-                                    }else if(rs2.getString("jk").equals("P")){
-                                        hr7s28p++;
-                                    }
-                                }else if(rs2.getInt("umurdaftar")>28){
-                                    if(rs2.getString("jk").equals("L")){
-                                        hr28s1thl++;
-                                    }else if(rs2.getString("jk").equals("P")){
-                                        hr28s1thp++;
-                                    }
+                    }
+                    int[] d=new int[52];
+                    int total1=0,total2=0;
+                    while(ada&&kd.equals(rs.getString("kd_penyakit"))){
+                        int jk=rs.getString("jk").equals("L")?0:rs.getString("jk").equals("P")?1:-1;
+                        if(jk>=0){
+                            d[50+jk]++;
+                            if(rs.getString("status_penyakit").equals("Baru")){
+                                int umur=rs.getInt("umurdaftar");
+                                int kelompok=-1;
+                                if(rs.getString("sttsumur").equals("Hr")){
+                                    kelompok=umur<1?1:umur<=7?2:umur<=28?3:4;
+                                }else if(rs.getString("sttsumur").equals("Bl")){
+                                    kelompok=umur<3?4:umur<6?5:6;
+                                }else if(rs.getString("sttsumur").equals("Th")){
+                                    kelompok=umur<=4?7:umur>=85?24:8+((umur-5)/5);
                                 }
-                            }else if(rs2.getString("sttsumur").equals("Bl")){
-                                if(rs2.getString("jk").equals("L")){
-                                    hr28s1thl++;
-                                }else if(rs2.getString("jk").equals("P")){
-                                    hr28s1thp++;
-                                }
-                            }else if(rs2.getString("sttsumur").equals("Th")){
-                                if((rs2.getInt("umurdaftar")>=0)&&(rs2.getInt("umurdaftar")<=4)){
-                                    if(rs2.getString("jk").equals("L")){
-                                        th1s4l++;
-                                    }else if(rs2.getString("jk").equals("P")){
-                                        th1s4p++;
-                                    }
-                                }else if((rs2.getInt("umurdaftar")>=5)&&(rs2.getInt("umurdaftar")<=14)){
-                                    if(rs2.getString("jk").equals("L")){
-                                        th5s14l++;
-                                    }else if(rs2.getString("jk").equals("P")){
-                                        th5s14p++;
-                                    }
-                                }else if((rs2.getInt("umurdaftar")>=15)&&(rs2.getInt("umurdaftar")<=24)){
-                                    if(rs2.getString("jk").equals("L")){
-                                        th15s24l++;
-                                    }else if(rs2.getString("jk").equals("P")){
-                                        th15s24p++;
-                                    }
-                                }else if((rs2.getInt("umurdaftar")>=25)&&(rs2.getInt("umurdaftar")<=44)){
-                                    if(rs2.getString("jk").equals("L")){
-                                        th25s44l++;
-                                    }else if(rs2.getString("jk").equals("P")){
-                                        th25s44p++;
-                                    }
-                                }else if((rs2.getInt("umurdaftar")>=45)&&(rs2.getInt("umurdaftar")<=64)){
-                                    if(rs2.getString("jk").equals("L")){
-                                        th45s64l++;
-                                    }else if(rs2.getString("jk").equals("P")){
-                                        th45s64p++;
-                                    }
-                                }else if(rs2.getInt("umurdaftar")>=65){
-                                    if(rs2.getString("jk").equals("L")){
-                                        lbth65l++;
-                                    }else if(rs2.getString("jk").equals("P")){
-                                        lbth65p++;
-                                    }
+                                if(kelompok>=0){
+                                    d[(kelompok*2)+jk]++;
                                 }
                             }
                         }
-                    } catch (Exception e) {
-                        System.out.println("laporan.DlgRL4A.prosesCari() 1 : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
-                    
-                    ps3=koneksi.prepareStatement(
-                            "select count(pasien_mati.no_rkm_medis) from diagnosa_pasien "+
-                            "inner join reg_periksa on reg_periksa.no_rawat=diagnosa_pasien.no_rawat "+
-                            "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                            "inner join pasien_mati on pasien_mati.no_rkm_medis=pasien.no_rkm_medis "+
-                            "inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter "+
-                            "inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli "+
-                            "inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
-                            "inner join kabupaten on pasien.kd_kab=kabupaten.kd_kab "+
-                            "inner join kecamatan on pasien.kd_kec=kecamatan.kd_kec "+
-                            "inner join kelurahan on pasien.kd_kel=kelurahan.kd_kel "+
-                            "where diagnosa_pasien.status='Ralan' and status_penyakit='Baru' and reg_periksa.tgl_registrasi between ? and ? and diagnosa_pasien.kd_penyakit=? "+
-                            (nmpoli.getText().trim().equals("")&&nmdokter.getText().trim().equals("")&&nmpenjab.getText().trim().equals("")&&nmkabupaten.getText().trim().equals("")&&nmkecamatan.getText().trim().equals("")&&nmkelurahan.getText().trim().equals("")?
-                            "":"and poliklinik.nm_poli like ? and dokter.nm_dokter like ? and penjab.png_jawab like ? and kabupaten.nm_kab like ? and kecamatan.nm_kec like ? and kelurahan.nm_kel like ? ")+
-                            "group by diagnosa_pasien.kd_penyakit");
-                    try {
-                        if(nmpoli.getText().trim().equals("")&&nmdokter.getText().trim().equals("")&&nmpenjab.getText().trim().equals("")&&nmkabupaten.getText().trim().equals("")&&nmkecamatan.getText().trim().equals("")&&nmkelurahan.getText().trim().equals("")){
-                            ps3.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
-                            ps3.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                            ps3.setString(3,rs.getString("kd_penyakit"));
-                        }else{
-                            ps3.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
-                            ps3.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                            ps3.setString(3,rs.getString("kd_penyakit"));
-                            ps3.setString(4,"%"+nmpoli.getText().trim()+"%");
-                            ps3.setString(5,"%"+nmdokter.getText().trim()+"%");
-                            ps3.setString(6,"%"+nmpenjab.getText().trim()+"%");
-                            ps3.setString(7,"%"+nmkabupaten.getText().trim()+"%");
-                            ps3.setString(8,"%"+nmkecamatan.getText().trim()+"%");
-                            ps3.setString(9,"%"+nmkelurahan.getText().trim()+"%");
-                        }
-                        rs2=ps3.executeQuery();
-                        while(rs2.next()){
-                            mati=rs2.getInt(1);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("laporan.DlgRL4B.prosesCari() 2 : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
+                        ada=rs.next();
                     }
                     htmlContent.append(
-                        "<tr class='isi'>"+
-                            "<td valign='middle' align='center'>"+i+"</td>"+
-                            "<td valign='middle' align='center'>"+rs.getString("kd_penyakit")+"</td>"+
-                            "<td valign='middle' align='left'>"+rs.getString("nm_penyakit")+"</td>"+
-                            "<td valign='middle' align='center'>"+hr0s6l+"</td>"+
-                            "<td valign='middle' align='center'>"+hr0s6p+"</td>"+
-                            "<td valign='middle' align='center'>"+hr7s28l+"</td>"+
-                            "<td valign='middle' align='center'>"+hr7s28p+"</td>"+
-                            "<td valign='middle' align='center'>"+hr28s1thl+"</td>"+
-                            "<td valign='middle' align='center'>"+hr28s1thp+"</td>"+
-                            "<td valign='middle' align='center'>"+th1s4l+"</td>"+
-                            "<td valign='middle' align='center'>"+th1s4p+"</td>"+
-                            "<td valign='middle' align='center'>"+th5s14l+"</td>"+
-                            "<td valign='middle' align='center'>"+th5s14p+"</td>"+
-                            "<td valign='middle' align='center'>"+th15s24l+"</td>"+
-                            "<td valign='middle' align='center'>"+th15s24p+"</td>"+
-                            "<td valign='middle' align='center'>"+th25s44l+"</td>"+
-                            "<td valign='middle' align='center'>"+th25s44p+"</td>"+
-                            "<td valign='middle' align='center'>"+th45s64l+"</td>"+
-                            "<td valign='middle' align='center'>"+th45s64p+"</td>"+
-                            "<td valign='middle' align='center'>"+lbth65l+"</td>"+
-                            "<td valign='middle' align='center'>"+lbth65p+"</td>"+
-                            "<td valign='middle' align='center'>"+(hr0s6l+hr7s28l+hr28s1thl+th1s4l+th5s14l+th15s24l+th25s44l+th45s64l+lbth65l)+"</td>"+
-                            "<td valign='middle' align='center'>"+(hr0s6p+hr7s28p+hr28s1thp+th1s4p+th5s14p+th15s24p+th25s44p+th45s64p+lbth65p)+"</td>"+
-                            "<td valign='middle' align='center'>"+(hr0s6l+hr7s28l+hr28s1thl+th1s4l+th5s14l+th15s24l+th25s44l+th45s64l+lbth65l+hr0s6p+hr7s28p+hr28s1thp+th1s4p+th5s14p+th15s24p+th25s44p+th45s64p+lbth65p-mati)+"</td>"+
-                            "<td valign='middle' align='center'>"+mati+"</td>"+
+                        "<tr class='isi'>").append(
+                            "<td valign='middle' align='center'>").append(kd).append("</td>").append(
+                            "<td valign='middle' align='left'>").append(nm).append("</td>");
+                    for(int k=0;k<kelompokUmurRL.length;k++){
+                        total1+=d[k*2];
+                        total2+=d[(k*2)+1];
+                        htmlContent.append(
+                            "<td valign='middle' align='center'>").append(d[k*2]).append("</td>").append(
+                            "<td valign='middle' align='center'>").append(d[(k*2)+1]).append("</td>");
+                    }
+                    htmlContent.append(
+                            "<td valign='middle' align='center'>").append(total1).append("</td>").append(
+                            "<td valign='middle' align='center'>").append(total2).append("</td>").append(
+                            "<td valign='middle' align='center'>").append(total1+total2).append("</td>").append(
+                            "<td valign='middle' align='center'>").append(d[50]).append("</td>").append(
+                            "<td valign='middle' align='center'>").append(d[51]).append("</td>").append(
+                            "<td valign='middle' align='center'>").append(d[50]+d[51]).append("</td>").append(
                         "</tr>"
                     );
-                    i++;
+                    d=null;
                 }
+                htmlContent.append(
+                    "<tr class='isi2'>").append(
+                        "<td valign='middle' align='left' colspan='58'>*) L = Laki-laki, P = Perempuan &nbsp;&nbsp;&nbsp; **) hr = hari, bln = bulan, th = tahun</td>").append(
+                    "</tr>");
             } catch (Exception e) {
-                System.out.println("laporan.DlgRL4A.prosesCari() 3 : "+e);
+                System.out.println("Notif 1 : "+e);
             } finally{
                 if(rs!=null){
                     rs.close();
@@ -1228,33 +1145,38 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
             }
             LoadHTML.setText(
                     "<html>"+
-                      "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                      "<table width='1400px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
                        htmlContent.toString()+
                       "</table>"+
                     "</html>");
+            htmlContent=null;
+            kelompokUmurRL=null;
+            kodepenyakit=null;
+            namapenyakit=null;
         } catch (Exception e) {
-            System.out.println("laporan.DlgRL4A.prosesCari() 5 : "+e);
-        } 
+            System.out.println("Notif 3 : "+e);
+        }
+        this.setCursor(Cursor.getDefaultCursor());
     }
-    
+
     public void isCek(){
         BtnPrint.setEnabled(akses.getrl4bsebab());
     }
-    
+
     private void isForm(){
         if(ChkInput.isSelected()==true){
             ChkInput.setVisible(false);
             PanelInput.setPreferredSize(new Dimension(WIDTH,126));
-            FormInput.setVisible(true);      
+            FormInput.setVisible(true);
             ChkInput.setVisible(true);
-        }else if(ChkInput.isSelected()==false){           
-            ChkInput.setVisible(false);            
+        }else if(ChkInput.isSelected()==false){
+            ChkInput.setVisible(false);
             PanelInput.setPreferredSize(new Dimension(WIDTH,20));
-            FormInput.setVisible(false);      
+            FormInput.setVisible(false);
             ChkInput.setVisible(true);
         }
     }
-    
+
     private void runBackground(Runnable task) {
         if (ceksukses) return;
         if (executor.isShutdown() || executor.isTerminated()) return;
@@ -1280,7 +1202,7 @@ private void btnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_b
             ceksukses = false;
         }
     }
-    
+
     @Override
     public void dispose() {
         executor.shutdownNow();

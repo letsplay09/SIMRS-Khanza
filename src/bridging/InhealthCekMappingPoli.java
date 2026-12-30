@@ -122,7 +122,7 @@ public final class InhealthCekMappingPoli extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbKamar.setAutoCreateRowSorter(true);
+        tbKamar.setAutoCreateRowSorter(false);
         tbKamar.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
         tbKamar.setName("tbKamar"); // NOI18N
         Scroll.setViewportView(tbKamar);
@@ -347,7 +347,7 @@ public final class InhealthCekMappingPoli extends javax.swing.JDialog {
     }
     
     public void isCek(){
-        BtnTambah.setEnabled(akses.getmapping_poli_bpjs());
+        BtnTambah.setEnabled(akses.getinhealth_mapping_poli());
     }
     
     private void runBackground(Runnable task) {

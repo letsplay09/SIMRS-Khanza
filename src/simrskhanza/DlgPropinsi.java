@@ -136,7 +136,7 @@ public class DlgPropinsi extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbpropinsi.setAutoCreateRowSorter(true);
+        tbpropinsi.setAutoCreateRowSorter(false);
         tbpropinsi.setName("tbpropinsi"); // NOI18N
         tbpropinsi.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -520,7 +520,7 @@ public class DlgPropinsi extends javax.swing.JDialog {
                 rs=ps.executeQuery();
                 while(rs.next()){
                     tabMode.addRow(new Object[]{rs.getString(1),rs.getString(2)});
-                    iyembuilder.append("{\"NamaProp\":\"").append(rs.getString(1)).append("\",\"KodeProp\":\"").append(rs.getString(2)).append("\"},");
+                    iyembuilder.append("{\"NamaProp\":\"").append(String.valueOf(rs.getString(1)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"KodeProp\":\"").append(String.valueOf(rs.getString(2)).replace("\\","\\\\").replace("\"","\\\"")).append("\"},");
                 }
             } catch (Exception e) {
                 System.out.println("Notifikasi : "+e);

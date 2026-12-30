@@ -131,7 +131,7 @@ public final class DlgSetResepPerCaraBayar extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbObatPenyakit.setAutoCreateRowSorter(true);
+        tbObatPenyakit.setAutoCreateRowSorter(false);
         tbObatPenyakit.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
         tbObatPenyakit.setName("tbObatPenyakit"); // NOI18N
         tbObatPenyakit.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -490,8 +490,8 @@ public final class DlgSetResepPerCaraBayar extends javax.swing.JDialog {
                         NamaBayar.setText(penjab.getTable().getValueAt(penjab.getTable().getSelectedRow(),2).toString());
                     }  
                     KodeBayar.requestFocus();
-                        penjab=null;
-                    }
+                    penjab=null;
+                }
             }); 
 
             penjab.getTable().addKeyListener(new KeyAdapter() {
@@ -505,7 +505,7 @@ public final class DlgSetResepPerCaraBayar extends javax.swing.JDialog {
             penjab.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
             penjab.setLocationRelativeTo(internalFrame1);
         }
-               
+
         if (penjab == null) return;
         if (!penjab.isVisible()) {
             penjab.emptTeks();

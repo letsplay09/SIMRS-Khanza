@@ -25,7 +25,6 @@ import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -60,6 +59,7 @@ public final class DlgInputResepPulang extends javax.swing.JDialog {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
     private DlgCariBangsal lokasidepo;
+    private DlgCariAturanPakai aturan;
     
     /** Creates new form DlgPenyakit
      * @param parent
@@ -80,6 +80,7 @@ public final class DlgInputResepPulang extends javax.swing.JDialog {
              }
         };
         tbKamar.setModel(tabMode);
+        tbKamar.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
         //tbPenyakit.setDefaultRenderer(Object.class, new WarnaTable(panelJudul.getBackground(),tbPenyakit.getBackground()));
         tbKamar.setPreferredScrollableViewportSize(new Dimension(500,500));
         tbKamar.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -135,8 +136,8 @@ public final class DlgInputResepPulang extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        Popup = new javax.swing.JPopupMenu();
-        ppBersihkan = new javax.swing.JMenuItem();
+        Popup = new widget.PopupMenu();
+        ppBersihkan = new widget.MenuItem();
         TNoRw = new widget.TextBox();
         TKdPny = new widget.TextBox();
         Tanggal = new widget.TextBox();
@@ -241,7 +242,7 @@ public final class DlgInputResepPulang extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbKamar.setAutoCreateRowSorter(true);
+        tbKamar.setAutoCreateRowSorter(false);
         tbKamar.setComponentPopupMenu(Popup);
         tbKamar.setName("tbKamar"); // NOI18N
         tbKamar.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -621,30 +622,29 @@ private void JeniskelasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
             }else if(evt.getKeyCode()==KeyEvent.VK_RIGHT){
                 i=tbKamar.getSelectedColumn();
                 if(i==4){
-                    DlgCariAturanPakai aturan=new DlgCariAturanPakai(null,false);
-                    aturan.addWindowListener(new WindowListener() {
-                        @Override
-                        public void windowOpened(WindowEvent e) {}
-                        @Override
-                        public void windowClosing(WindowEvent e) {}
-                        @Override
-                        public void windowClosed(WindowEvent e) {
-                            if(aturan.getTable().getSelectedRow()!= -1){  
-                                tbKamar.setValueAt(aturan.getTable().getValueAt(aturan.getTable().getSelectedRow(),0).toString(),tbKamar.getSelectedRow(),4);
-                            }   
-                            tbKamar.requestFocus();
-                        }
-                        @Override
-                        public void windowIconified(WindowEvent e) {}
-                        @Override
-                        public void windowDeiconified(WindowEvent e) {}
-                        @Override
-                        public void windowActivated(WindowEvent e) {}
-                        @Override
-                        public void windowDeactivated(WindowEvent e) {}
-                    });
-                    aturan.setSize(internalFrame1.getWidth(),internalFrame1.getHeight());
-                    aturan.setLocationRelativeTo(internalFrame1);
+                    if (aturan == null || !aturan.isDisplayable()) {
+                        aturan=new DlgCariAturanPakai(null,false);
+                        aturan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                        aturan.addWindowListener(new WindowAdapter() {
+                            @Override
+                            public void windowClosed(WindowEvent e) {
+                                if(aturan.getTable().getSelectedRow()!= -1){
+                                    tbKamar.setValueAt(aturan.getTable().getValueAt(aturan.getTable().getSelectedRow(),0).toString(),tbKamar.getSelectedRow(),4);
+                                }
+                                tbKamar.requestFocus();
+                                aturan=null;
+                            }
+                        });
+
+                        aturan.setSize(internalFrame1.getWidth(),internalFrame1.getHeight());
+                        aturan.setLocationRelativeTo(internalFrame1);
+                    }
+                    if (aturan == null) return;
+
+                    if (aturan.isVisible()) {
+                        aturan.toFront();
+                        return;
+                    }
                     aturan.setVisible(true);
                 }
             } 
@@ -790,7 +790,7 @@ private void JeniskelasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
     private widget.TextBox Jam;
     private widget.ComboBox Jeniskelas;
     private widget.TextBox KdPj;
-    private javax.swing.JPopupMenu Popup;
+    private widget.PopupMenu Popup;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
     private widget.TextBox TKdPny;
@@ -806,7 +806,7 @@ private void JeniskelasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
     private widget.Label label9;
     private widget.TextBox nmgudang;
     private widget.panelisi panelisi3;
-    private javax.swing.JMenuItem ppBersihkan;
+    private widget.MenuItem ppBersihkan;
     private widget.Table tbKamar;
     // End of variables declaration//GEN-END:variables
 

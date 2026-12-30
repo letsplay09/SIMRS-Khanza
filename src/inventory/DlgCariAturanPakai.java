@@ -77,7 +77,6 @@ public final class DlgCariAturanPakai extends javax.swing.JDialog {
         }
         tbKamar.setDefaultRenderer(Object.class, new WarnaTable());
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));
-        TCari.setDocument(new batasInput((byte)100).getKata(TCari));
     }    
 
 
@@ -122,7 +121,7 @@ public final class DlgCariAturanPakai extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbKamar.setAutoCreateRowSorter(true);
+        tbKamar.setAutoCreateRowSorter(false);
         tbKamar.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
         tbKamar.setName("tbKamar"); // NOI18N
         tbKamar.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -389,7 +388,7 @@ public final class DlgCariAturanPakai extends javax.swing.JDialog {
                 rs=ps.executeQuery();
                 while(rs.next()){
                     tabMode.addRow(new Object[]{rs.getString(1)});
-                    iyembuilder.append("{\"AturanPakai\":\"").append(rs.getString(1)).append("\"},");
+                    iyembuilder.append("{\"AturanPakai\":\"").append(String.valueOf(rs.getString(1)).replace("\\","\\\\").replace("\"","\\\"")).append("\"},");
                 }
             } catch (Exception e) {
                 System.out.println(e);

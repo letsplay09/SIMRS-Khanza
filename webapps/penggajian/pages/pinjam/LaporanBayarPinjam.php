@@ -1,4 +1,14 @@
 <?php
+ ini_set("session.cookie_httponly","1");
+ ini_set("session.cookie_samesite","Lax");
+ ini_set("session.use_strict_mode","1");
+ if((!empty($_SERVER["HTTPS"])&&($_SERVER["HTTPS"]!=="off"))||(isset($_SERVER["HTTP_X_FORWARDED_PROTO"])&&($_SERVER["HTTP_X_FORWARDED_PROTO"]==="https"))){
+     ini_set("session.cookie_secure","1");
+ }
+ session_start();
+ if(!isset($_SESSION['ses_admin_kepegawaian'])){
+     exit(header("Location:../../index.php"));
+ }
  include '../../../conf/conf.php';
 ?>
 <html>
@@ -7,9 +17,10 @@
     </head>
     <body>
         <?php
-            $tanggal         = validTeks($_GET['tanggal']);
-            $id              = validTeks($_GET['id']);
+            $tanggal         = validTeks((isset($_GET['tanggal'])?$_GET['tanggal']:""));
+            $id              = validTeks((isset($_GET['id'])?$_GET['id']:""));
             $_sql2           = "SELECT peminjaman_koperasi.id,peminjaman_koperasi.banyak_angsur,peminjaman_koperasi.pinjaman,peminjaman_koperasi.pokok,peminjaman_koperasi.jasa,peminjaman_koperasi.tanggal,peminjaman_koperasi.status FROM peminjaman_koperasi where peminjaman_koperasi.id='$id' and peminjaman_koperasi.tanggal='$tanggal'";
+            $hasil2          = bukaquery($_sql2);
             $baris2          = mysqli_fetch_row($hasil2);
             @$id             = $baris2[0];
             @$banyak_angsur  = $baris2[1];
@@ -84,31 +95,10 @@
         </table>     
         </div>      
         <?php
-            $BtnGenerate=isset($_POST['BtnGenerate'])?$_POST['BtnGenerate']:NULL;
-            if (isset($BtnGenerate)) {
-                $id            = validTeks(trim($_POST['id']));
-                $tanggal       = validTeks(trim($_POST['tanggal']));
-                $pokok         = validangka(trim($_POST['pokok']));
-                $jasa          = validangka(trim($_POST['jasa']));
-                $banyak_angsur = validangka(trim($_POST['banyak_angsur']));
-                $_sql          = "SELECT * FROM set_tahun";
-                $hasil         = bukaquery($_sql);
-                $baris         = mysqli_fetch_row($hasil);
-                $tahun         = $baris[0];
-                $bulan         = $baris[1];
-                if(strlen($bulan)==1){
-                    $bulan="0".($bulan+1);
-                }
-                for($interval=1; $interval<=$banyak_angsur; $interval++){
-                    InsertData(" angsuran_koperasi ","'$id','$tanggal',DATE_SUB('$tahun-$bulan-05',INTERVAL $interval MONTH),'$pokok','$jasa'");
-                }
-                echo "<html><head><title></title><meta http-equiv='refresh' content='2;URL=?act=BayarPinjam&action=TAMBAH&id=$id&tanggal=$tanggal'></head><body></body></html>";
-            }
-            
             $_sql   = "select angsuran_koperasi.id,angsuran_koperasi.tanggal_pinjam,angsuran_koperasi.tanggal_angsur,angsuran_koperasi.pokok,angsuran_koperasi.jasa from angsuran_koperasi where angsuran_koperasi.id='$id' and angsuran_koperasi.tanggal_pinjam='$tanggal'";
             $hasil  = bukaquery($_sql);
             $jumlah = mysqli_num_rows($hasil);
-            if(mysqli_num_rows($hasil)!=0) {
+            if($jumlah!=0) {
                 echo "<table width='99.6%' border='0' align='center' cellpadding='0' cellspacing='0' class='tbl_form'>
                         <tr class='head'>
                             <td width='5%'><div align='center'>No.</div></td>

@@ -11,10 +11,10 @@
         </script>
         <?php
             reportsqlinjection();      
-            $usere      = trim(isset($_GET['usere']))?trim($_GET['usere']):NULL;
-            $passwordte = trim(isset($_GET['passwordte']))?trim($_GET['passwordte']):NULL;
-            if((USERHYBRIDWEB==$usere)&&(PASHYBRIDWEB==$passwordte)){
-                $nonota    =validTeks4(str_replace("_"," ",$_GET['nonota']),20);  
+            $usere      = isset($_GET['usere'])?trim($_GET['usere']):NULL;
+            $passwordte = isset($_GET['passwordte'])?trim($_GET['passwordte']):NULL;
+            if((USERHYBRIDWEB===$usere)&&(cekPassHybrid($passwordte))){
+                $nonota    =validTeks4(str_replace("_"," ",(isset($_GET['nonota'])?$_GET['nonota']:"")),20);  
                 $_sql      ="select piutang.nota_piutang,piutang.tgl_piutang,piutang.nip,petugas.nama,piutang.ppn, 
                             piutang.no_rkm_medis,piutang.nm_pasien,piutang.catatan,piutang.jns_jual,piutang.ongkir,
                             piutang.uangmuka,piutang.sisapiutang,detailpiutang.kode_brng,databarang.nama_brng, 
@@ -27,6 +27,9 @@
                             where piutang.nota_piutang='$nonota' ";            
                 $hasil=bukaquery($_sql);
                 $barisdata=  mysqli_fetch_array($hasil);
+                if(!$barisdata){
+                    $barisdata = array_fill_keys(array("bsr_dis","catatan","h_jual","jumlah","nama","nama_brng","nip","nm_pasien","nota_piutang","ongkir","ppn","sisapiutang","tgl_piutang","tgltempo","total","uangmuka"),"");
+                }
 
                 $nota_piutang   = $barisdata["nota_piutang"];
                 $tgl_piutang    = $barisdata["tgl_piutang"]; 
@@ -39,7 +42,10 @@
                 $nm_pasien      = $barisdata["nm_pasien"];
                 $tgltempo       = $barisdata["tgltempo"];
                 $catatan        = $barisdata["catatan"];
-                $hasil2=bukaquery($_sql);
+                $hasil2=$hasil;
+                if(mysqli_num_rows($hasil2)>0){
+                    mysqli_data_seek($hasil2,0);
+                }
 
                 $_sqlins  = "select setting.nama_instansi,setting.alamat_instansi,setting.kabupaten,setting.propinsi,setting.kontak,setting.email,setting.logo from setting";            
                 $hasilins = bukaquery($_sqlins);

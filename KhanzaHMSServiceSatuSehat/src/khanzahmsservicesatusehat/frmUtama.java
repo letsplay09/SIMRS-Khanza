@@ -5,11 +5,16 @@
  */
 package khanzahmsservicesatusehat;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import composition.KirimComposition;
 import fungsi.ApiOrthanc;
 import fungsi.ApiSatuSehat;
 import fungsi.SatuSehatCekNIK;
+import fungsi.SatuSehatNilai;
+import fungsi.SatuSehatRiwayatKirim;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
 import java.awt.event.ActionEvent;
@@ -19,8 +24,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -34,7 +41,10 @@ import org.springframework.http.MediaType;
 public class frmUtama extends javax.swing.JFrame {
     private Connection koneksi=koneksiDB.condb();
     private sekuel Sequel=new sekuel();
-    private String json="",link="",nol_jam = "",nol_menit = "",nol_detik = "",jam="",menit="",detik="",idpraktisi="",idpasien="",sistole="0",diastole="0",signa1="1",signa2="1",idrequest="";
+    private String json="",link="",idpraktisi="",idpasien="",sistole="0",diastole="0",signa1="1",signa2="1",idrequest="",idepisode="",kirimterakhir="",resetterakhir="",rawatinap="''",kadaluarsa="";
+    private boolean modeupdate=false;
+    private volatile boolean sibuk=false,mintaupdate=false;
+    private final ExecutorService executor=Executors.newSingleThreadExecutor();
     private ApiSatuSehat api=new ApiSatuSehat();
     private HttpHeaders headers;
     private HttpEntity requestEntity;
@@ -85,6 +95,7 @@ public class frmUtama extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         Tanggal2 = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
+        BtnUpdate = new javax.swing.JButton();
         jButton1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -114,6 +125,14 @@ public class frmUtama extends javax.swing.JFrame {
         jLabel2.setPreferredSize(new java.awt.Dimension(30, 23));
         jPanel1.add(jLabel2);
 
+        BtnUpdate.setText("Update");
+        BtnUpdate.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnUpdateActionPerformed(evt);
+            }
+        });
+        jPanel1.add(BtnUpdate);
+
         jButton1.setText("Keluar");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -130,6 +149,11 @@ public class frmUtama extends javax.swing.JFrame {
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         System.exit(0);
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void BtnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnUpdateActionPerformed
+        mintaupdate=true;
+        TeksArea.append(sibuk?"Update dijalankan setelah pengiriman yang sedang berjalan selesai\n":"Update dijalankan\n");
+    }//GEN-LAST:event_BtnUpdateActionPerformed
 
     /**
      * @param args the command line arguments
@@ -168,6 +192,7 @@ public class frmUtama extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BtnUpdate;
     private javax.swing.JTextField Tanggal1;
     private javax.swing.JTextField Tanggal2;
     private javax.swing.JTextArea TeksArea;
@@ -179,85 +204,146 @@ public class frmUtama extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     // End of variables declaration//GEN-END:variables
     private void jam(){
+        date = new Date();
+        if(jadwalKirim(date,"")){
+            kirimterakhir=tandaKirim(date);
+        }
+        if(jadwalReset(date,"")){
+            resetterakhir=tanggalFormat.format(date);
+        }
         ActionListener taskPerformer = new ActionListener(){
-            private int nilai_jam;
-            private int nilai_menit;
-            private int nilai_detik;
             public void actionPerformed(ActionEvent e) {
-                nol_jam = "";
-                nol_menit = "";
-                nol_detik = "";
-                Date now = Calendar.getInstance().getTime();
-                nilai_jam = now.getHours();
-                nilai_menit = now.getMinutes();
-                nilai_detik = now.getSeconds();
-                if (nilai_jam <= 9) {
-                    nol_jam = "0";
+                if(sibuk){
+                    return;
                 }
-                if (nilai_menit <= 9) {
-                    nol_menit = "0";
-                }
-                if (nilai_detik <= 9) {
-                    nol_detik = "0";
-                }
-                jam = nol_jam + Integer.toString(nilai_jam);
-                menit = nol_menit + Integer.toString(nilai_menit);
-                detik = nol_detik + Integer.toString(nilai_detik);
-                if(jam.equals("01")&&menit.equals("01")&&detik.equals("01")){
-                    TeksArea.setText("");
-                    date = new Date();  
-                    Tanggal1.setText(tanggalFormat.format(date)); 
-                    Tanggal2.setText(tanggalFormat.format(date)); 
-                }
-                
-                if(detik.equals("01")&&(nilai_menit%4==0)){
-                    encounter2();
-                    servicerequestradiologi();
-                }
-                
-                if((nilai_jam%4==0)&&(detik.equals("01")&&menit.equals("01"))){
-                    medication();
-                    encounter();
-                    observationTTV();
-                    vaksin();
-                    prosedur();
-                    condition();
-                    clinicalimpression();
-                    dietgizi();
-                    medicationrequest();
-                    medicationdispense();
-                    medicationstatement();
-                    specimenradiologi();
-                    observationradiologi();
-                    diagnosticreportradiologi();
-                    servicerequestlabpk();
-                    servicerequestlabmb();
-                    specimenlabpk();
-                    specimenlabmb();
-                    observationlabpk();
-                    observationlabmb();
-                    diagnosticreportlabpk();
-                    diagnosticreportlabmb();
-                    careplan();
-                    qrtelaahresep();
-                    alergi();
-                    kirimdicomrouter();
+                Date now = new Date();
+                boolean radiologi=(now.getSeconds()==1)&&(now.getMinutes()%4==0);
+                if(radiologi||mintaupdate||jadwalKirim(now,kirimterakhir)||jadwalReset(now,resetterakhir)){
+                    sibuk=true;
+                    executor.submit(() -> {
+                        try {
+                            proses(now,radiologi);
+                        } catch (Exception ex) {
+                            System.out.println("Notifikasi : "+ex);
+                        } finally {
+                            modeupdate=false;
+                            sibuk=false;
+                        }
+                    });
                 }
             }
         };
         new Timer(1000, taskPerformer).start();
     }
-    
+
+    //kirim data baru tiap jam, update data yang berubah hanya saat tombol Update ditekan
+    private void proses(Date now,boolean radiologi){
+        if(radiologi){
+            encounter2();
+            servicerequestradiologi();
+        }
+
+        if(mintaupdate||jadwalKirim(now,kirimterakhir)){
+            modeupdate=mintaupdate;
+            mintaupdate=false;
+            boolean terjadwal=jadwalKirim(now,kirimterakhir);
+            if(terjadwal){
+                kirimterakhir=tandaKirim(now);
+            }
+            cekViaSatuSehat.ulangiYangKosong();
+            catat((modeupdate?"Kirim data baru dan update":"Kirim data baru")+" tanggal "+Tanggal1.getText()+" s.d. "+Tanggal2.getText()+"\n");
+            rawatinap=daftarRawatInap();
+            medication();
+            encounter();
+            observationTTV();
+            vaksin();
+            prosedur();
+            condition();
+            clinicalimpression();
+            dietgizi();
+            medicationrequest();
+            medicationdispense();
+            medicationstatement();
+            specimenradiologi();
+            observationradiologi();
+            diagnosticreportradiologi();
+            servicerequestlabpk();
+            servicerequestlabmb();
+            specimenlabpk();
+            specimenlabmb();
+            observationlabpk();
+            observationlabmb();
+            diagnosticreportlabpk();
+            diagnosticreportlabmb();
+            careplan();
+            qrtelaahresep();
+            alergi();
+            if(modeupdate){
+                servicerequestradiologi();
+            }
+            if(terjadwal&&(now.getHours()%4==0)){
+                kirimdicomrouter();
+            }
+            KirimComposition.mulai(Tanggal1.getText(),Tanggal2.getText(),modeupdate);
+            catat("Selesai, Composition dilanjutkan di latar belakang\n");
+        }
+
+        if(jadwalReset(now,resetterakhir)){
+            resetterakhir=tanggalFormat.format(now);
+            cekViaSatuSehat.kosongkanCache();
+            SwingUtilities.invokeLater(() -> {
+                TeksArea.setText("");
+                Tanggal1.setText(tanggalFormat.format(new Date()));
+                Tanggal2.setText(tanggalFormat.format(new Date()));
+            });
+        }
+    }
+
+    private void catat(String teks){
+        SwingUtilities.invokeLater(() -> {
+            if(TeksArea.getDocument().getLength()>1000000){
+                TeksArea.setText("");
+            }
+            TeksArea.append(teks);
+        });
+    }
+
+    //id kosong dikirim sebagai data baru, id terisi hanya dikirim bila isinya berubah. Hasil update dikembalikan kosong supaya ID tidak disimpan ulang
+    private String kirimData(String resource,String id) throws Exception {
+        String isi=json,hasil="{}";
+        SatuSehatRiwayatKirim.cekRujukan(isi);
+        if(id.equals("")){
+            id=SatuSehatRiwayatKirim.idTerkirim(resource,isi);
+            if(!id.equals("")){
+                return "{\"id\":\""+id+"\"}";
+            }
+            catat("URL : "+link+"/"+resource+"\nRequest JSON : "+isi+"\n");
+            requestEntity = new HttpEntity(isi,headers);
+            hasil=api.getRest().exchange(link+"/"+resource, HttpMethod.POST, requestEntity, String.class).getBody();
+            catat("Result JSON : "+hasil+"\n");
+            id=mapper.readTree(hasil).path("id").asText();
+            if(!id.equals("")){
+                SatuSehatRiwayatKirim.catatBaru(resource,id,isi);
+            }
+        }else if(SatuSehatRiwayatKirim.berubah(resource+"/"+id,isi)){
+            catat("URL : "+link+"/"+resource+"/"+id+"\nRequest JSON : "+SatuSehatRiwayatKirim.denganID(isi,id)+"\n");
+            requestEntity = new HttpEntity(SatuSehatRiwayatKirim.denganID(isi,id),headers);
+            catat("Result JSON : "+api.getRest().exchange(link+"/"+resource+"/"+id, HttpMethod.PUT, requestEntity, String.class).getBody()+"\n");
+            SatuSehatRiwayatKirim.catat(resource+"/"+id,isi);
+        }
+        return hasil;
+    }
+
     private void encounter() {
         try{
             ps=koneksi.prepareStatement(
                    "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,pasien.nm_pasien,pasien.no_ktp,reg_periksa.kd_poli,"+
                    "pegawai.nama,pegawai.no_ktp as ktpdokter,poliklinik.nm_poli,satu_sehat_mapping_lokasi_ralan.id_lokasi_satusehat,"+
-                   "reg_periksa.status_lanjut,concat(reg_periksa.tgl_registrasi,'T',reg_periksa.jam_reg,'+07:00') as pulang,ifnull(satu_sehat_encounter.id_encounter,'') as id_encounter "+
+                   "reg_periksa.status_lanjut,reg_periksa.status_bayar,concat(reg_periksa.tgl_registrasi,'T',reg_periksa.jam_reg,'+07:00') as pulang,ifnull(satu_sehat_encounter.id_encounter,'') as id_encounter "+
                    "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join pegawai on pegawai.nik=reg_periksa.kd_dokter "+
                    "inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli inner join satu_sehat_mapping_lokasi_ralan on satu_sehat_mapping_lokasi_ralan.kd_poli=poliklinik.kd_poli "+
                    "left join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
-                   "where reg_periksa.status_bayar='Sudah Bayar' and reg_periksa.tgl_registrasi between ? and ?");
+                   "where reg_periksa.stts<>'Batal' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+"))");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
@@ -267,6 +353,7 @@ public class frmUtama extends javax.swing.JFrame {
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
+                            episodeofcare(rs.getString("no_rawat"),rs.getString("nm_poli"),rs.getString("nm_pasien"),rs.getString("tgl_registrasi")+"T"+rs.getString("jam_reg")+"+07:00");
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -282,7 +369,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}," +
                                                 "\"subject\": {" +
                                                     "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                    "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                    "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}," +
                                                 "\"participant\": [" +
                                                     "{" +
@@ -299,7 +386,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                         "]," +
                                                         "\"individual\": {" +
                                                             "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                            "\"display\": \""+rs.getString("nama")+"\"" +
+                                                            "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "}" +
                                                 "]," +
@@ -310,7 +397,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"location\": {" +
                                                             "\"reference\": \"Location/"+rs.getString("id_lokasi_satusehat")+"\"," +
-                                                            "\"display\": \""+rs.getString("nm_poli")+"\"" +
+                                                            "\"display\": \""+rs.getString("nm_poli").replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "}" +
                                                 "]," +
@@ -344,7 +431,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}," +
                                                 "\"subject\": {" +
                                                     "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                    "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                    "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}," +
                                                 "\"participant\": [" +
                                                     "{" +
@@ -361,7 +448,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                         "]," +
                                                         "\"individual\": {" +
                                                             "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                            "\"display\": \""+rs.getString("nama")+"\"" +
+                                                            "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "}" +
                                                 "]," +
@@ -372,7 +459,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"location\": {" +
                                                             "\"reference\": \"Location/"+rs.getString("id_lokasi_satusehat")+"\"," +
-                                                            "\"display\": \""+rs.getString("nm_poli")+"\"" +
+                                                            "\"display\": \""+rs.getString("nm_poli").replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "}" +
                                                 "]," +
@@ -388,20 +475,18 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"serviceProvider\": {" +
                                                     "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
                                                 "}," +
+                                                (idepisode.equals("")?"":"\"episodeOfCare\": [{\"reference\": \"EpisodeOfCare/"+idepisode+"\"}],") +
                                                 "\"identifier\": [" +
                                                     "{" +
                                                         "\"system\": \"http://sys-ids.kemkes.go.id/encounter/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                                         "\"value\": \""+rs.getString("no_rawat")+"\"" +
                                                     "}" +
+                                                    (idepisode.equals("")?"":",{\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare/ANC\",\"value\": \"K1A\"}") +
                                                 "]" +
                                             "}";
                                 }
                                     
-                                TeksArea.append("URL : "+link+"/Encounter\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Encounter", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Encounter","");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -410,15 +495,16 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
                         }
-                    }else{
+                    }else if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("status_bayar").equals("Sudah Bayar"))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
+                            episodeofcare(rs.getString("no_rawat"),rs.getString("nm_poli"),rs.getString("nm_pasien"),rs.getString("tgl_registrasi")+"T"+rs.getString("jam_reg")+"+07:00");
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -427,7 +513,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     json = "{" +
                                                 "\"resourceType\": \"Encounter\"," +
                                                 "\"id\": \""+rs.getString("id_encounter")+"\"," +
-                                                "\"status\": \"finished\"," +
+                                                "\"status\": \""+(rs.getString("status_bayar").equals("Sudah Bayar")?"finished":"arrived")+"\"," +
                                                 "\"class\": {" +
                                                     "\"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\"," +
                                                     "\"code\": \"EMER\"," +
@@ -435,7 +521,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}," +
                                                 "\"subject\": {" +
                                                     "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                    "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                    "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}," +
                                                 "\"participant\": [" +
                                                     "{" +
@@ -452,7 +538,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                         "]," +
                                                         "\"individual\": {" +
                                                             "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                            "\"display\": \""+rs.getString("nama")+"\"" +
+                                                            "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "}" +
                                                 "]," +
@@ -463,7 +549,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"location\": {" +
                                                             "\"reference\": \"Location/"+rs.getString("id_lokasi_satusehat")+"\"," +
-                                                            "\"display\": \""+rs.getString("nm_poli")+"\"" +
+                                                            "\"display\": \""+rs.getString("nm_poli").replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "}" +
                                                 "]," +
@@ -490,7 +576,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     json = "{" +
                                                 "\"resourceType\": \"Encounter\"," +
                                                 "\"id\": \""+rs.getString("id_encounter")+"\"," +
-                                                "\"status\": \"finished\"," +
+                                                "\"status\": \""+(rs.getString("status_bayar").equals("Sudah Bayar")?"finished":"arrived")+"\"," +
                                                 "\"class\": {" +
                                                     "\"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\"," +
                                                     "\"code\": \""+(rs.getString("status_lanjut").equals("Ralan")?"AMB":"IMP")+"\"," +
@@ -498,7 +584,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}," +
                                                 "\"subject\": {" +
                                                     "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                    "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                    "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}," +
                                                 "\"participant\": [" +
                                                     "{" +
@@ -515,7 +601,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                         "]," +
                                                         "\"individual\": {" +
                                                             "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                            "\"display\": \""+rs.getString("nama")+"\"" +
+                                                            "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "}" +
                                                 "]," +
@@ -526,7 +612,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"location\": {" +
                                                             "\"reference\": \"Location/"+rs.getString("id_lokasi_satusehat")+"\"," +
-                                                            "\"display\": \""+rs.getString("nm_poli")+"\"" +
+                                                            "\"display\": \""+rs.getString("nm_poli").replace("\\", "/").replace("\"", "'")+"\"" +
                                                         "}" +
                                                     "}" +
                                                 "]," +
@@ -542,29 +628,20 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"serviceProvider\": {" +
                                                     "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
                                                 "}," +
+                                                (idepisode.equals("")?"":"\"episodeOfCare\": [{\"reference\": \"EpisodeOfCare/"+idepisode+"\"}],") +
                                                 "\"identifier\": [" +
                                                     "{" +
                                                         "\"system\": \"http://sys-ids.kemkes.go.id/encounter/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                                         "\"value\": \""+rs.getString("no_rawat")+"\"" +
                                                     "}" +
+                                                    (idepisode.equals("")?"":",{\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare/ANC\",\"value\": \"K1A\"}") +
                                                 "]" +
                                             "}";
                                 }
                                     
-                                TeksArea.append("URL : "+link+"/Encounter/"+rs.getString("id_encounter")+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Encounter/"+rs.getString("id_encounter"), HttpMethod.PUT, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
-                                root = mapper.readTree(json);
-                                response = root.path("id");
-                                if(!response.asText().equals("")){
-                                    Sequel.menyimpan2("satu_sehat_encounter","?,?","No.Rawat",2,new String[]{
-                                        rs.getString("no_rawat"),response.asText()
-                                    });
-                                }
+                                json=kirimData("Encounter",rs.getString("id_encounter"));
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -595,13 +672,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvsuhu on satu_sehat_observationttvsuhu.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvsuhu.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvsuhu.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvsuhu.status='Ralan' where pemeriksaan_ralan.suhu_tubuh<>'' and reg_periksa.tgl_registrasi between ? and ?");
+                   "and satu_sehat_observationttvsuhu.status='Ralan' where pemeriksaan_ralan.suhu_tubuh<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+"))");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvsuhu").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("suhu_tubuh")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvsuhu").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -642,22 +719,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Suhu Badan di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Suhu Badan di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("suhu_tubuh").replaceAll(",",".")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("suhu_tubuh"))+"," +
                                                 "\"unit\": \"degree Celsius\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"Cel\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvsuhu"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -666,7 +739,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                catat("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ed) {
                             System.out.println("Notifikasi : "+ed);
@@ -691,13 +764,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik left join satu_sehat_observationttvsuhu on satu_sehat_observationttvsuhu.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_observationttvsuhu.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_observationttvsuhu.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_observationttvsuhu.status='Ranap' where pemeriksaan_ranap.suhu_tubuh<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvsuhu.status='Ranap' where pemeriksaan_ranap.suhu_tubuh<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvsuhu").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("suhu_tubuh")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvsuhu").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -738,22 +811,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Suhu Badan di Rawat Inap, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Suhu Badan di Rawat Inap, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("suhu_tubuh").replaceAll(",",".")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("suhu_tubuh"))+"," +
                                                 "\"unit\": \"degree Celsius\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"Cel\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvsuhu"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -762,7 +831,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                catat("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ed) {
                             System.out.println("Notifikasi : "+ed);
@@ -791,13 +860,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvrespirasi on satu_sehat_observationttvrespirasi.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvrespirasi.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvrespirasi.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvrespirasi.status='Ralan' where pemeriksaan_ralan.respirasi<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvrespirasi.status='Ralan' where pemeriksaan_ralan.respirasi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvrespirasi").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("respirasi")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvrespirasi").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -838,22 +907,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Respirasi di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Respirasi di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("respirasi")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("respirasi"))+"," +
                                                 "\"unit\": \"breaths/minute\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"/min\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvrespirasi"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -862,7 +927,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ef){
-                                TeksArea.append("Notifikasi Bridging : "+ef);
+                                catat("Notifikasi Bridging : "+ef);
                             }
                         } catch (Exception eg) {
                             System.out.println("Notifikasi : "+eg);
@@ -887,13 +952,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik left join satu_sehat_observationttvrespirasi on satu_sehat_observationttvrespirasi.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_observationttvrespirasi.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_observationttvrespirasi.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_observationttvrespirasi.status='Ranap' where pemeriksaan_ranap.respirasi<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvrespirasi.status='Ranap' where pemeriksaan_ranap.respirasi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvrespirasi").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("respirasi")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvrespirasi").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -934,22 +999,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Respirasi di Rawat Inap, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Respirasi di Rawat Inap, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("respirasi")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("respirasi"))+"," +
                                                 "\"unit\": \"breaths/minute\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"/min\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvrespirasi"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -958,7 +1019,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ef){
-                                TeksArea.append("Notifikasi Bridging : "+ef);
+                                catat("Notifikasi Bridging : "+ef);
                             }
                         } catch (Exception eg) {
                             System.out.println("Notifikasi : "+eg);
@@ -987,13 +1048,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvnadi on satu_sehat_observationttvnadi.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvnadi.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvnadi.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvnadi.status='Ralan' where pemeriksaan_ralan.nadi<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvnadi.status='Ralan' where pemeriksaan_ralan.nadi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvnadi").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("nadi")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvnadi").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1034,22 +1095,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Nadi di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Nadi di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("nadi")+"," +
-                                                "\"unit\": \"breaths/minute\"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("nadi"))+"," +
+                                                "\"unit\": \"beats/minute\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"/min\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvnadi"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1058,7 +1115,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception es) {
                             System.out.println("Notifikasi : "+es);
@@ -1083,13 +1140,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik left join satu_sehat_observationttvnadi on satu_sehat_observationttvnadi.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_observationttvnadi.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_observationttvnadi.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_observationttvnadi.status='Ranap' where pemeriksaan_ranap.nadi<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvnadi.status='Ranap' where pemeriksaan_ranap.nadi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvnadi").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("nadi")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvnadi").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1130,22 +1187,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Nadi di Rawat Inap, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Nadi di Rawat Inap, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("nadi")+"," +
-                                                "\"unit\": \"breaths/minute\"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("nadi"))+"," +
+                                                "\"unit\": \"beats/minute\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"/min\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvnadi"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1154,7 +1207,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception es) {
                             System.out.println("Notifikasi : "+es);
@@ -1183,13 +1236,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvspo2 on satu_sehat_observationttvspo2.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvspo2.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvspo2.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvspo2.status='Ralan' where pemeriksaan_ralan.spo2<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvspo2.status='Ralan' where pemeriksaan_ralan.spo2<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvspo2").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("spo2")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvspo2").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1230,22 +1283,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik SpO2  di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik SpO2 di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("spo2")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("spo2"))+"," +
                                                 "\"unit\": \"percent saturation\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"%\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvspo2"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1254,7 +1303,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ef){
-                                TeksArea.append("Notifikasi Bridging : "+ef);
+                                catat("Notifikasi Bridging : "+ef);
                             }
                         } catch (Exception ex) {
                             System.out.println("Notifikasi : "+ex);
@@ -1279,13 +1328,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik left join satu_sehat_observationttvspo2 on satu_sehat_observationttvspo2.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_observationttvspo2.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_observationttvspo2.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_observationttvspo2.status='Ranap' where pemeriksaan_ranap.spo2<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvspo2.status='Ranap' where pemeriksaan_ranap.spo2<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvspo2").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("spo2")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvspo2").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1326,22 +1375,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik SpO2  di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik SpO2 di Rawat Inap, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("spo2")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("spo2"))+"," +
                                                 "\"unit\": \"percent saturation\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"%\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvspo2"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1350,7 +1395,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ef){
-                                TeksArea.append("Notifikasi Bridging : "+ef);
+                                catat("Notifikasi Bridging : "+ef);
                             }
                         } catch (Exception ex) {
                             System.out.println("Notifikasi : "+ex);
@@ -1379,13 +1424,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvgcs on satu_sehat_observationttvgcs.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvgcs.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvgcs.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvgcs.status='Ralan' where pemeriksaan_ralan.gcs<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvgcs.status='Ralan' where pemeriksaan_ralan.gcs<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvgcs").equals("")){
+                    if((!SatuSehatNilai.gcs(rs.getString("gcs")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvgcs").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1426,21 +1471,17 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik GCS di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik GCS di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("gcs")+"," +
+                                                "\"value\": "+SatuSehatNilai.gcs(rs.getString("gcs"))+"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"{score}\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvgcs"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1449,7 +1490,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception es){
-                                TeksArea.append("Notifikasi Bridging : "+es);
+                                catat("Notifikasi Bridging : "+es);
                             }
                         } catch (Exception ea) {
                             System.out.println("Notifikasi : "+ea);
@@ -1474,13 +1515,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik left join satu_sehat_observationttvgcs on satu_sehat_observationttvgcs.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_observationttvgcs.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_observationttvgcs.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_observationttvgcs.status='Ranap' where pemeriksaan_ranap.gcs<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvgcs.status='Ranap' where pemeriksaan_ranap.gcs<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvgcs").equals("")){
+                    if((!SatuSehatNilai.gcs(rs.getString("gcs")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvgcs").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1521,21 +1562,17 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik GCS di Rawat Inap, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik GCS di Rawat Inap, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("gcs")+"," +
+                                                "\"value\": "+SatuSehatNilai.gcs(rs.getString("gcs"))+"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"{score}\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvgcs"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1544,7 +1581,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception es){
-                                TeksArea.append("Notifikasi Bridging : "+es);
+                                catat("Notifikasi Bridging : "+es);
                             }
                         } catch (Exception ea) {
                             System.out.println("Notifikasi : "+ea);
@@ -1573,13 +1610,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvkesadaran on satu_sehat_observationttvkesadaran.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvkesadaran.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvkesadaran.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvkesadaran.status='Ralan' where pemeriksaan_ralan.kesadaran<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvkesadaran.status='Ralan' where pemeriksaan_ralan.kesadaran<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvkesadaran").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvkesadaran").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1620,7 +1657,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Kesadaran di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Kesadaran di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
@@ -1628,11 +1665,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"text\": \""+rs.getString("kesadaran").replaceAll("Compos Mentis","Alert").replaceAll("Somnolence","Voice").replaceAll("Sopor","Pain").replaceAll("Coma","Unresponsive")+"\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvkesadaran"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1641,7 +1674,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                catat("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -1666,13 +1699,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik left join satu_sehat_observationttvkesadaran on satu_sehat_observationttvkesadaran.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_observationttvkesadaran.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_observationttvkesadaran.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_observationttvkesadaran.status='Ranap' where pemeriksaan_ranap.kesadaran<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvkesadaran.status='Ranap' where pemeriksaan_ranap.kesadaran<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvkesadaran").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvkesadaran").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1713,7 +1746,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Kesadaran di Rawat Inap, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Kesadaran di Rawat Inap, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
@@ -1721,11 +1754,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"text\": \""+rs.getString("kesadaran").replaceAll("Compos Mentis","Alert").replaceAll("Somnolence","Voice").replaceAll("Sopor","Pain").replaceAll("Coma","Unresponsive")+"\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvkesadaran"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1734,7 +1763,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                catat("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -1763,13 +1792,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvtensi on satu_sehat_observationttvtensi.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvtensi.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvtensi.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvtensi.status='Ralan' where pemeriksaan_ralan.tensi<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvtensi.status='Ralan' where pemeriksaan_ralan.tensi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvtensi").equals("")){
+                    if(SatuSehatNilai.tensi(rs.getString("tensi"))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvtensi").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1777,7 +1806,7 @@ public class frmUtama extends javax.swing.JFrame {
                             sistole="0";
                             try {
                                 if(!arrSplit[0].equals("")){
-                                    sistole=arrSplit[0];
+                                    sistole=SatuSehatNilai.bulat(arrSplit[0]);
                                 }
                             } catch (Exception ef) {
                                 sistole="0";
@@ -1785,7 +1814,7 @@ public class frmUtama extends javax.swing.JFrame {
                             diastole="0";
                             try {
                                 if(!arrSplit[1].equals("")){
-                                    diastole=arrSplit[1];
+                                    diastole=SatuSehatNilai.bulat(arrSplit[1]);
                                 }
                             } catch (Exception eg) {
                                 diastole="0";
@@ -1828,7 +1857,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Tensi di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Tensi di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
@@ -1869,11 +1898,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvtensi"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1882,7 +1907,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                catat("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -1907,13 +1932,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik left join satu_sehat_observationttvtensi on satu_sehat_observationttvtensi.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_observationttvtensi.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_observationttvtensi.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_observationttvtensi.status='Ranap' where pemeriksaan_ranap.tensi<>'' and reg_periksa.tgl_registrasi between ? and ?");
+                   "and satu_sehat_observationttvtensi.status='Ranap' where pemeriksaan_ranap.tensi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+"))");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvtensi").equals("")){
+                    if(SatuSehatNilai.tensi(rs.getString("tensi"))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvtensi").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -1921,7 +1946,7 @@ public class frmUtama extends javax.swing.JFrame {
                             sistole="0";
                             try {
                                 if(!arrSplit[0].equals("")){
-                                    sistole=arrSplit[0];
+                                    sistole=SatuSehatNilai.bulat(arrSplit[0]);
                                 }
                             } catch (Exception ef) {
                                 sistole="0";
@@ -1929,7 +1954,7 @@ public class frmUtama extends javax.swing.JFrame {
                             diastole="0";
                             try {
                                 if(!arrSplit[1].equals("")){
-                                    diastole=arrSplit[1];
+                                    diastole=SatuSehatNilai.bulat(arrSplit[1]);
                                 }
                             } catch (Exception eg) {
                                 diastole="0";
@@ -1972,7 +1997,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Tensi di Rawat Inap, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Tensi di Rawat Inap, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
@@ -2013,11 +2038,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvtensi"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2026,7 +2047,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                catat("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -2055,13 +2076,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvtb on satu_sehat_observationttvtb.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvtb.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvtb.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvtb.status='Ralan' where pemeriksaan_ralan.tinggi<>'' and reg_periksa.tgl_registrasi between ? and ?");
+                   "and satu_sehat_observationttvtb.status='Ralan' where pemeriksaan_ralan.tinggi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+"))");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvtb").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("tinggi")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvtb").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -2102,22 +2123,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Tinggi Badan di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Tinggi Badan di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("tinggi").replaceAll(",",".")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("tinggi"))+"," +
                                                 "\"unit\": \"centimeter\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"cm\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvtb"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2126,7 +2143,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                catat("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -2151,13 +2168,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik left join satu_sehat_observationttvtb on satu_sehat_observationttvtb.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_observationttvtb.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_observationttvtb.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_observationttvtb.status='Ranap' where pemeriksaan_ranap.tinggi<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvtb.status='Ranap' where pemeriksaan_ranap.tinggi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvtb").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("tinggi")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvtb").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -2198,22 +2215,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Tinggi Badan di Rawat Inap, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Tinggi Badan di Rawat Inap, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("tinggi").replaceAll(",",".")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("tinggi"))+"," +
                                                 "\"unit\": \"centimeter\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"cm\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvtb"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2222,7 +2235,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                catat("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -2251,13 +2264,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvbb on satu_sehat_observationttvbb.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvbb.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvbb.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvbb.status='Ralan' where pemeriksaan_ralan.berat<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvbb.status='Ralan' where pemeriksaan_ralan.berat<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvbb").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("berat")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvbb").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -2298,22 +2311,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Berat Badan di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Berat Badan di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("berat").replaceAll(",",".")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("berat"))+"," +
                                                 "\"unit\": \"kilogram\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"kg\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvbb"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2322,7 +2331,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2347,13 +2356,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik left join satu_sehat_observationttvbb on satu_sehat_observationttvbb.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_observationttvbb.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_observationttvbb.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_observationttvbb.status='Ranap' where pemeriksaan_ranap.berat<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvbb.status='Ranap' where pemeriksaan_ranap.berat<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvbb").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("berat")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvbb").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -2394,22 +2403,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Berat Badan di Rawat Inap, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Berat Badan di Rawat Inap, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("berat").replaceAll(",",".")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("berat"))+"," +
                                                 "\"unit\": \"kilogram\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"kg\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvbb"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2418,7 +2423,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2447,13 +2452,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvlp on satu_sehat_observationttvlp.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvlp.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvlp.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "and satu_sehat_observationttvlp.status='Ralan' where pemeriksaan_ralan.lingkar_perut<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_observationttvlp.status='Ralan' where pemeriksaan_ralan.lingkar_perut<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_observationttvlp").equals("")){
+                    if((!SatuSehatNilai.angka(rs.getString("lingkar_perut")).equals(""))&&(!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_observationttvlp").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -2494,22 +2499,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Pemeriksaan Fisik Lingkar Perut di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien")+" Pada Tanggal "+rs.getString("tgl_perawatan")+" Jam "+rs.getString("jam_rawat")+"\"" +
+                                                "\"display\": \"Pemeriksaan Fisik Lingkar Perut di Rawat Jalan/IGD, Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" Pada Tanggal "+rs.getString("tgl_perawatan").replace("\\", "/").replace("\"", "'")+" Jam "+rs.getString("jam_rawat").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"valueQuantity\": {" +
-                                                "\"value\": "+rs.getString("lingkar_perut").replaceAll(",",".")+"," +
+                                                "\"value\": "+SatuSehatNilai.angka(rs.getString("lingkar_perut"))+"," +
                                                 "\"unit\": \"centimeter\"," +
                                                 "\"system\": \"http://unitsofmeasure.org\"," +
                                                 "\"code\": \"cm\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Observation",rs.getString("satu_sehat_observationttvlp"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2518,7 +2519,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2552,6 +2553,9 @@ public class frmUtama extends javax.swing.JFrame {
                    ""+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join satu_sehat_condition on satu_sehat_condition.no_rawat=reg_periksa.no_rawat and satu_sehat_condition.status='Ralan' "+
+                   "and satu_sehat_condition.kd_penyakit=(select diagnosa_pasien.kd_penyakit from diagnosa_pasien inner join satu_sehat_condition as kondisi "+
+                   "on kondisi.no_rawat=diagnosa_pasien.no_rawat and kondisi.kd_penyakit=diagnosa_pasien.kd_penyakit and kondisi.status=diagnosa_pasien.status "+
+                   "where diagnosa_pasien.no_rawat=reg_periksa.no_rawat and diagnosa_pasien.status='Ralan' order by diagnosa_pasien.prioritas limit 1) "+
                    "inner join penyakit on penyakit.kd_penyakit=satu_sehat_condition.kd_penyakit "+
                    "inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik "+
@@ -2559,13 +2563,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_clinicalimpression.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan "+
                    "and satu_sehat_clinicalimpression.jam_rawat=pemeriksaan_ralan.jam_rawat "+
                    "and satu_sehat_clinicalimpression.status='Ralan' where pemeriksaan_ralan.penilaian<>'' "+
-                   "and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_clinicalimpression").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_clinicalimpression").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -2576,7 +2580,7 @@ public class frmUtama extends javax.swing.JFrame {
                                 json = "{" +
                                             "\"resourceType\": \"ClinicalImpression\"," +
                                             "\"status\": \"completed\"," +
-                                            "\"description\" : \""+rs.getString("keluhan")+", "+rs.getString("pemeriksaan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"," +
+                                            "\"description\" : \""+rs.getString("keluhan").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+", "+rs.getString("pemeriksaan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"," +
                                             "\"subject\" : {"+
                                                 "\"reference\" : \"Patient/"+idpasien+"\""+
                                             "},"+
@@ -2588,7 +2592,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"assessor\" : {"+
                                                 "\"reference\" : \"Practitioner/"+idpraktisi+"\""+
                                             "},"+
-                                            "\"summary\" : \""+rs.getString("penilaian").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\","+
+                                            "\"summary\" : \""+rs.getString("penilaian").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\","+
                                             "\"finding\": [" +
                                                 "{" +
                                                     "\"itemCodeableConcept\": {"+
@@ -2596,7 +2600,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{"+
                                                                 "\"system\": \"http://hl7.org/fhir/sid/icd-10\","+
                                                                 "\"code\": \""+rs.getString("kd_penyakit")+"\","+
-                                                                "\"display\": \""+rs.getString("nm_penyakit")+"\""+
+                                                                "\"display\": \""+rs.getString("nm_penyakit").replace("\\", "/").replace("\"", "'")+"\""+
                                                             "}"+
                                                         "]"+
                                                     "},"+
@@ -2617,11 +2621,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]"+
                                        "}";
-                                TeksArea.append("URL : "+link+"/ClinicalImpression"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/ClinicalImpression", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("ClinicalImpression",rs.getString("satu_sehat_clinicalimpression"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2630,7 +2630,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2658,18 +2658,21 @@ public class frmUtama extends javax.swing.JFrame {
                    ""+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join satu_sehat_condition on satu_sehat_condition.no_rawat=reg_periksa.no_rawat and satu_sehat_condition.status='Ranap' "+
+                   "and satu_sehat_condition.kd_penyakit=(select diagnosa_pasien.kd_penyakit from diagnosa_pasien inner join satu_sehat_condition as kondisi "+
+                   "on kondisi.no_rawat=diagnosa_pasien.no_rawat and kondisi.kd_penyakit=diagnosa_pasien.kd_penyakit and kondisi.status=diagnosa_pasien.status "+
+                   "where diagnosa_pasien.no_rawat=reg_periksa.no_rawat and diagnosa_pasien.status='Ranap' order by diagnosa_pasien.prioritas limit 1) "+
                    "inner join penyakit on penyakit.kd_penyakit=satu_sehat_condition.kd_penyakit "+
                    "inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik "+
                    "left join satu_sehat_clinicalimpression on satu_sehat_clinicalimpression.no_rawat=pemeriksaan_ranap.no_rawat "+
                    "and satu_sehat_clinicalimpression.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_clinicalimpression.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "and satu_sehat_clinicalimpression.status='Ranap' where pemeriksaan_ranap.penilaian<>'' and reg_periksa.tgl_registrasi between ? and ?");
+                   "and satu_sehat_clinicalimpression.status='Ranap' where pemeriksaan_ranap.penilaian<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+"))");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_clinicalimpression").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_clinicalimpression").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -2680,7 +2683,7 @@ public class frmUtama extends javax.swing.JFrame {
                                 json = "{" +
                                             "\"resourceType\": \"ClinicalImpression\"," +
                                             "\"status\": \"completed\"," +
-                                            "\"description\" : \""+rs.getString("keluhan")+", "+rs.getString("pemeriksaan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"," +
+                                            "\"description\" : \""+rs.getString("keluhan").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+", "+rs.getString("pemeriksaan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"," +
                                             "\"subject\" : {"+
                                                 "\"reference\" : \"Patient/"+idpasien+"\""+
                                             "},"+
@@ -2692,7 +2695,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"assessor\" : {"+
                                                 "\"reference\" : \"Practitioner/"+idpraktisi+"\""+
                                             "},"+
-                                            "\"summary\" : \""+rs.getString("penilaian").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\","+
+                                            "\"summary\" : \""+rs.getString("penilaian").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\","+
                                             "\"finding\": [" +
                                                 "{" +
                                                     "\"itemCodeableConcept\": {"+
@@ -2700,7 +2703,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{"+
                                                                 "\"system\": \"http://hl7.org/fhir/sid/icd-10\","+
                                                                 "\"code\": \""+rs.getString("kd_penyakit")+"\","+
-                                                                "\"display\": \""+rs.getString("nm_penyakit")+"\""+
+                                                                "\"display\": \""+rs.getString("nm_penyakit").replace("\\", "/").replace("\"", "'")+"\""+
                                                             "}"+
                                                         "]"+
                                                     "},"+
@@ -2721,11 +2724,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]"+
                                        "}";
-                                TeksArea.append("URL : "+link+"/ClinicalImpression"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/ClinicalImpression", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("ClinicalImpression",rs.getString("satu_sehat_clinicalimpression"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2734,7 +2733,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2777,13 +2776,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_immunization on satu_sehat_immunization.no_rawat=detail_pemberian_obat.no_rawat and satu_sehat_immunization.tgl_perawatan=detail_pemberian_obat.tgl_perawatan and "+
                    "satu_sehat_immunization.jam=detail_pemberian_obat.jam and satu_sehat_immunization.kode_brng=detail_pemberian_obat.kode_brng and "+
                    "satu_sehat_immunization.no_batch=detail_pemberian_obat.no_batch and satu_sehat_immunization.no_faktur=detail_pemberian_obat.no_faktur "+
-                   "where detail_pemberian_obat.no_batch<>'' and reg_periksa.tgl_registrasi between ? and ?");
+                   "where detail_pemberian_obat.no_batch<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+"))");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_immunization").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_immunization").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
@@ -2791,6 +2790,7 @@ public class frmUtama extends javax.swing.JFrame {
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
                                 headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
+                                kadaluarsa=Sequel.cariIsi("SELECT data_batch.tgl_kadaluarsa FROM data_batch WHERE data_batch.tgl_kadaluarsa<>'0000-00-00' and data_batch.no_batch='"+rs.getString("no_batch")+"' and data_batch.kode_brng='"+rs.getString("kode_brng")+"' and data_batch.no_faktur='"+rs.getString("no_faktur")+"'");
                                 json = "{" +
                                             "\"resourceType\": \"Immunization\"," +
                                             "\"status\": \"completed\"," +
@@ -2799,7 +2799,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("vaksin_system")+"\"," +
                                                         "\"code\": \""+rs.getString("vaksin_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("vaksin_display")+"\"" +
+                                                        "\"display\": \""+rs.getString("vaksin_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
@@ -2810,12 +2810,12 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
                                             "}," +
                                             "\"occurrenceDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"+07:00"+"\"," +
-                                            "\"expirationDate\": \""+Sequel.cariIsi("SELECT data_batch.tgl_kadaluarsa FROM data_batch WHERE data_batch.no_batch='"+rs.getString("no_batch")+"' and data_batch.kode_brng='"+rs.getString("kode_brng")+"' and data_batch.no_faktur='"+rs.getString("no_faktur")+"'")+"\"," +
+                                            (kadaluarsa.equals("")?"":"\"expirationDate\": \""+kadaluarsa+"\",") +
                                             "\"recorded\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"+07:00"+"\"," +
                                             "\"primarySource\": true," +
                                             "\"location\": {" +
                                                 "\"reference\": \"Location/"+rs.getString("id_lokasi_satusehat")+"\"," +
-                                                "\"display\": \""+rs.getString("nm_poli")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_poli").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"lotNumber\": \""+rs.getString("no_batch")+"\"," +
                                             "\"route\": {" +
@@ -2823,7 +2823,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("route_system")+"\"," +
                                                         "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                        "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
@@ -2862,15 +2862,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"protocolApplied\" : ["+
                                                 "{"+
-                                                    "\"doseNumberPositiveInt\" : "+rs.getString("aturan").replaceAll("[^0-9.]", "")+
+                                                    "\"doseNumberPositiveInt\" : "+rs.getString("aturan").replaceAll("^[^0-9]*([0-9]+).*$","$1")+
                                                 "}"+
                                             "]"+
                                         "}";
-                                TeksArea.append("URL : "+link+"/Immunization"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Immunization", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Immunization",rs.getString("id_immunization"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2879,146 +2875,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
-                            }
-                        } catch (Exception e) {
-                            System.out.println("Notifikasi : "+e);
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("Notif : "+e);
-            } finally{
-                if(rs!=null){
-                    rs.close();
-                }
-                if(ps!=null){
-                    ps.close();
-                }
-            }
-            
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.no_rawat,pasien.no_ktp,satu_sehat_encounter.id_encounter,satu_sehat_mapping_vaksin.vaksin_code,satu_sehat_mapping_vaksin.vaksin_system,"+
-                   "satu_sehat_mapping_vaksin.kode_brng,satu_sehat_mapping_vaksin.vaksin_display,satu_sehat_mapping_vaksin.route_code,satu_sehat_mapping_vaksin.route_system,"+
-                   "satu_sehat_mapping_vaksin.route_display,satu_sehat_mapping_vaksin.dose_quantity_code,satu_sehat_mapping_vaksin.dose_quantity_system,"+
-                   "satu_sehat_mapping_vaksin.dose_quantity_unit,detail_pemberian_obat.no_batch,detail_pemberian_obat.tgl_perawatan,detail_pemberian_obat.jam,"+
-                   "detail_pemberian_obat.jml,aturan_pakai.aturan,satu_sehat_mapping_lokasi_ralan.id_lokasi_satusehat,poliklinik.nm_poli,pegawai.no_ktp as ktppraktisi,"+
-                   "ifnull(satu_sehat_immunization.id_immunization,'') as id_immunization,detail_pemberian_obat.no_faktur from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
-                   "inner join detail_pemberian_obat on detail_pemberian_obat.no_rawat=reg_periksa.no_rawat "+
-                   "inner join satu_sehat_mapping_vaksin on satu_sehat_mapping_vaksin.kode_brng=detail_pemberian_obat.kode_brng "+
-                   "inner join aturan_pakai on aturan_pakai.tgl_perawatan=detail_pemberian_obat.tgl_perawatan and aturan_pakai.jam=detail_pemberian_obat.jam and "+
-                   "aturan_pakai.no_rawat=detail_pemberian_obat.no_rawat and aturan_pakai.kode_brng=detail_pemberian_obat.kode_brng "+
-                   "inner join satu_sehat_mapping_lokasi_ralan on satu_sehat_mapping_lokasi_ralan.kd_poli=reg_periksa.kd_poli "+
-                   "inner join poliklinik on poliklinik.kd_poli=satu_sehat_mapping_lokasi_ralan.kd_poli "+
-                   "inner join pegawai on reg_periksa.kd_dokter=pegawai.nik "+
-                   ""+
-                   "left join satu_sehat_immunization on satu_sehat_immunization.no_rawat=detail_pemberian_obat.no_rawat and satu_sehat_immunization.tgl_perawatan=detail_pemberian_obat.tgl_perawatan and "+
-                   "satu_sehat_immunization.jam=detail_pemberian_obat.jam and satu_sehat_immunization.kode_brng=detail_pemberian_obat.kode_brng and "+
-                   "satu_sehat_immunization.no_batch=detail_pemberian_obat.no_batch and satu_sehat_immunization.no_faktur=detail_pemberian_obat.no_faktur "+
-                   "where detail_pemberian_obat.no_batch<>'' and reg_periksa.tgl_registrasi between ? and ? ");
-            try {
-                ps.setString(1,Tanggal1.getText());
-                ps.setString(2,Tanggal2.getText());
-                rs=ps.executeQuery();
-                while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_immunization").equals("")){
-                        try {
-                            idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
-                            idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
-                            try{
-                                headers = new HttpHeaders();
-                                headers.setContentType(MediaType.APPLICATION_JSON);
-                                headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                                json = "{" +
-                                            "\"resourceType\": \"Immunization\"," +
-                                            "\"status\": \"completed\"," +
-                                            "\"vaccineCode\": {" +
-                                                "\"coding\": [" +
-                                                    "{" +
-                                                        "\"system\": \""+rs.getString("vaksin_system")+"\"," +
-                                                        "\"code\": \""+rs.getString("vaksin_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("vaksin_display")+"\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}," +
-                                            "\"patient\": {" +
-                                                "\"reference\": \"Patient/"+idpasien+"\"" +
-                                            "}," +
-                                            "\"encounter\": {" +
-                                                "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
-                                            "}," +
-                                            "\"occurrenceDateTime\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"+07:00"+"\"," +
-                                            "\"expirationDate\": \""+Sequel.cariIsi("SELECT data_batch.tgl_kadaluarsa FROM data_batch WHERE data_batch.no_batch='"+rs.getString("no_batch")+"' and data_batch.kode_brng='"+rs.getString("kode_brng")+"' and data_batch.no_faktur='"+rs.getString("no_faktur")+"'")+"\"," +
-                                            "\"recorded\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"+07:00"+"\"," +
-                                            "\"primarySource\": true," +
-                                            "\"location\": {" +
-                                                "\"reference\": \"Location/"+rs.getString("id_lokasi_satusehat")+"\"," +
-                                                "\"display\": \""+rs.getString("nm_poli")+"\"" +
-                                            "}," +
-                                            "\"lotNumber\": \""+rs.getString("no_batch")+"\"," +
-                                            "\"route\": {" +
-                                                "\"coding\": [" +
-                                                    "{" +
-                                                        "\"system\": \""+rs.getString("route_system")+"\"," +
-                                                        "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("route_display")+"\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}," +
-                                            "\"doseQuantity\": {" +
-                                                "\"value\": "+rs.getString("jml")+"," +
-                                                "\"unit\": \""+rs.getString("dose_quantity_unit")+"\"," +
-                                                "\"system\": \""+rs.getString("dose_quantity_system")+"\"," +
-                                                "\"code\": \""+rs.getString("dose_quantity_code")+"\"" +
-                                            "}," +
-                                            "\"performer\": [" +
-                                                "{" +
-                                                    "\"function\": {" +
-                                                        "\"coding\": [" +
-                                                            "{" +
-                                                                "\"system\": \"http://terminology.hl7.org/CodeSystem/v2-0443\"," +
-                                                                "\"code\": \"AP\"," +
-                                                                "\"display\": \"Administering Provider\"" +
-                                                            "}" +
-                                                        "]" +
-                                                    "},"+
-                                                    "\"actor\": {" +
-                                                        "\"reference\": \"Practitioner/"+idpraktisi+"\"" +
-                                                    "}" +
-                                                "}" +
-                                            "],"+
-                                            "\"reasonCode\": [" +
-                                                "{" +
-                                                    "\"coding\": [" +
-                                                        "{" +
-                                                            "\"system\": \"http://terminology.kemkes.go.id/CodeSystem/immunization-reason\"," +
-                                                            "\"code\": \"IM-Program\"," +
-                                                            "\"display\" : \"Imunisasi Program\"" +
-                                                        "}" +
-                                                    "]" +
-                                                "}" +
-                                            "]," +
-                                            "\"protocolApplied\" : ["+
-                                                "{"+
-                                                    "\"doseNumberPositiveInt\" : "+rs.getString("aturan").replaceAll("[^0-9.]", "")+
-                                                "}"+
-                                            "]"+
-                                        "}";
-                                TeksArea.append("URL : "+link+"/Immunization"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Immunization", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
-                                root = mapper.readTree(json);
-                                response = root.path("id");
-                                if(!response.asText().equals("")){
-                                    Sequel.menyimpan2("satu_sehat_immunization","?,?,?,?,?,?,?","Imunisasi/Vaksin",7,new String[]{
-                                        rs.getString("no_rawat"),rs.getString("tgl_perawatan"),rs.getString("jam"),rs.getString("kode_brng"),rs.getString("no_batch"),rs.getString("no_faktur"),response.asText()
-                                    });
-                                }
-                            }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3045,17 +2902,17 @@ public class frmUtama extends javax.swing.JFrame {
             ps=koneksi.prepareStatement(
                    "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,pasien.nm_pasien,pasien.no_ktp,reg_periksa.status_lanjut,"+
                    "concat(reg_periksa.tgl_registrasi,'T',reg_periksa.jam_reg,'+07:00') as pulang,satu_sehat_encounter.id_encounter,prosedur_pasien.kode,icd9.deskripsi_panjang,"+
-                   "ifnull(satu_sehat_procedure.id_procedure,'') as id_procedure from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
+                   "ifnull(satu_sehat_procedure.id_procedure,'') as id_procedure,prosedur_pasien.status from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join prosedur_pasien on prosedur_pasien.no_rawat=reg_periksa.no_rawat inner join icd9 on prosedur_pasien.kode=icd9.kode "+
                    "left join satu_sehat_procedure on satu_sehat_procedure.no_rawat=prosedur_pasien.no_rawat and satu_sehat_procedure.kode=prosedur_pasien.kode "+
-                   "and satu_sehat_procedure.status=prosedur_pasien.status where reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_procedure.status=prosedur_pasien.status where (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_procedure").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_procedure").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             try{
@@ -3080,123 +2937,33 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \"http://hl7.org/fhir/sid/icd-9-cm\"," +
                                                         "\"code\": \""+rs.getString("kode")+"\"," +
-                                                        "\"display\": \""+rs.getString("deskripsi_panjang")+"\"" +
+                                                        "\"display\": \""+rs.getString("deskripsi_panjang").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Prosedur kepada "+rs.getString("nm_pasien")+" selama kunjungan/dirawat dari tanggal "+rs.getString("tgl_registrasi")+"T"+rs.getString("jam_reg")+"+07:00"+" sampai "+rs.getString("pulang")+"\"" +
+                                                "\"display\": \"Prosedur kepada "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" selama kunjungan/dirawat dari tanggal "+rs.getString("tgl_registrasi").replace("\\", "/").replace("\"", "'")+"T"+rs.getString("jam_reg").replace("\\", "/").replace("\"", "'")+"+07:00"+" sampai "+rs.getString("pulang").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"performedPeriod\": {" +
                                                 "\"start\": \""+rs.getString("tgl_registrasi")+"T"+rs.getString("jam_reg")+"+07:00"+"\","+
                                                 "\"end\": \""+rs.getString("pulang")+"\""+
                                             "}"+
                                         "}";
-                                TeksArea.append("URL : "+link+"/Procedure"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Procedure", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Procedure",rs.getString("id_procedure"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
                                     Sequel.menyimpan2("satu_sehat_procedure","?,?,?,?","Prosedur",4,new String[]{
-                                        rs.getString("no_rawat"),rs.getString("kode"),rs.getString("status_lanjut"),response.asText()
+                                        rs.getString("no_rawat"),rs.getString("kode"),rs.getString("status"),response.asText()
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
-                            }
-                        } catch (Exception e) {
-                            System.out.println("Notifikasi : "+e);
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("Notif : "+e);
-            } finally{
-                if(rs!=null){
-                    rs.close();
-                }
-                if(ps!=null){
-                    ps.close();
-                }
-            }
-            
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,pasien.nm_pasien,pasien.no_ktp,reg_periksa.status_lanjut,"+
-                   "concat(reg_periksa.tgl_registrasi,'T',reg_periksa.jam_reg,'+07:00') as pulang,satu_sehat_encounter.id_encounter,prosedur_pasien.kode,icd9.deskripsi_panjang,"+
-                   "ifnull(satu_sehat_procedure.id_procedure,'') as id_procedure from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
-                   "inner join prosedur_pasien on prosedur_pasien.no_rawat=reg_periksa.no_rawat inner join icd9 on prosedur_pasien.kode=icd9.kode "+
-                   "left join satu_sehat_procedure on satu_sehat_procedure.no_rawat=prosedur_pasien.no_rawat and satu_sehat_procedure.kode=prosedur_pasien.kode "+
-                   "and satu_sehat_procedure.status=prosedur_pasien.status where reg_periksa.tgl_registrasi between ? and ? ");
-            try {
-                ps.setString(1,Tanggal1.getText());
-                ps.setString(2,Tanggal2.getText());
-                rs=ps.executeQuery();
-                while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_procedure").equals("")){
-                        try {
-                            idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
-                            try{
-                                headers = new HttpHeaders();
-                                headers.setContentType(MediaType.APPLICATION_JSON);
-                                headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                                json = "{" +
-                                            "\"resourceType\": \"Procedure\"," +
-                                            "\"status\": \"completed\","+
-                                            "\"category\": {" +
-                                                "\"coding\": [" +
-                                                    "{" +
-                                                        "\"system\": \"http://snomed.info/sct\"," +
-                                                        "\"code\": \"103693007\"," +
-                                                        "\"display\": \"Diagnostic procedure\"" +
-                                                    "}" +
-                                                "]," +
-                                                "\"text\":\"Diagnostic procedure\""+
-                                            "}," +
-                                            "\"code\": {" +
-                                                "\"coding\": [" +
-                                                    "{" +
-                                                        "\"system\": \"http://hl7.org/fhir/sid/icd-9-cm\"," +
-                                                        "\"code\": \""+rs.getString("kode")+"\"," +
-                                                        "\"display\": \""+rs.getString("deskripsi_panjang")+"\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}," +
-                                            "\"subject\": {" +
-                                                "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
-                                            "}," +
-                                            "\"encounter\": {" +
-                                                "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Prosedur kepada "+rs.getString("nm_pasien")+" selama kunjungan/dirawat dari tanggal "+rs.getString("tgl_registrasi")+"T"+rs.getString("jam_reg")+"+07:00"+" sampai "+rs.getString("pulang")+"\"" +
-                                            "}," +
-                                            "\"performedPeriod\": {" +
-                                                "\"start\": \""+rs.getString("tgl_registrasi")+"T"+rs.getString("jam_reg")+"+07:00"+"\","+
-                                                "\"end\": \""+rs.getString("pulang")+"\""+
-                                            "}"+
-                                        "}";
-                                TeksArea.append("URL : "+link+"/Procedure"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Procedure", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
-                                root = mapper.readTree(json);
-                                response = root.path("id");
-                                if(!response.asText().equals("")){
-                                    Sequel.menyimpan2("satu_sehat_procedure","?,?,?,?","Prosedur",4,new String[]{
-                                        rs.getString("no_rawat"),rs.getString("kode"),rs.getString("status_lanjut"),response.asText()
-                                    });
-                                }
-                            }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3222,18 +2989,18 @@ public class frmUtama extends javax.swing.JFrame {
         try{
             ps=koneksi.prepareStatement(
                    "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,pasien.nm_pasien,pasien.no_ktp,reg_periksa.status_lanjut,concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg) as pulang,"+
-                   "satu_sehat_encounter.id_encounter,diagnosa_pasien.kd_penyakit,penyakit.nm_penyakit,ifnull(satu_sehat_condition.id_condition,'') as id_condition "+
+                   "satu_sehat_encounter.id_encounter,diagnosa_pasien.kd_penyakit,penyakit.nm_penyakit,ifnull(satu_sehat_condition.id_condition,'') as id_condition,diagnosa_pasien.status "+
                    "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join diagnosa_pasien on diagnosa_pasien.no_rawat=reg_periksa.no_rawat "+
                    "inner join penyakit on diagnosa_pasien.kd_penyakit=penyakit.kd_penyakit left join satu_sehat_condition on satu_sehat_condition.no_rawat=diagnosa_pasien.no_rawat "+
                    "and satu_sehat_condition.kd_penyakit=diagnosa_pasien.kd_penyakit and satu_sehat_condition.status=diagnosa_pasien.status "+
-                   "where reg_periksa.tgl_registrasi between ? and ?");
+                   "where (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+"))");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_condition").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_condition").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             try{
@@ -3267,124 +3034,29 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \"http://hl7.org/fhir/sid/icd-10\"," +
                                                         "\"code\": \""+rs.getString("kd_penyakit")+"\"," +
-                                                        "\"display\": \""+rs.getString("nm_penyakit")+"\"" +
+                                                        "\"display\": \""+rs.getString("nm_penyakit").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Diagnosa pasien "+rs.getString("nm_pasien")+" selama kunjungan/dirawat dari tanggal "+rs.getString("tgl_registrasi")+" "+rs.getString("jam_reg")+" sampai "+rs.getString("pulang")+"\"" +
+                                                "\"display\": \"Diagnosa pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" selama kunjungan/dirawat dari tanggal "+rs.getString("tgl_registrasi").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_reg").replace("\\", "/").replace("\"", "'")+" sampai "+rs.getString("pulang").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Condition"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Condition", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Condition",rs.getString("id_condition"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
                                     Sequel.menyimpan2("satu_sehat_condition","?,?,?,?","Diagnosa",4,new String[]{
-                                        rs.getString("no_rawat"),rs.getString("kd_penyakit"),rs.getString("status_lanjut"),response.asText()
+                                        rs.getString("no_rawat"),rs.getString("kd_penyakit"),rs.getString("status"),response.asText()
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
-                            }
-                        } catch (Exception e) {
-                            System.out.println("Notifikasi : "+e);
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("Notif : "+e);
-            } finally{
-                if(rs!=null){
-                    rs.close();
-                }
-                if(ps!=null){
-                    ps.close();
-                }
-            }
-            
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,pasien.nm_pasien,pasien.no_ktp,reg_periksa.status_lanjut,concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg) as pulang,"+
-                   "satu_sehat_encounter.id_encounter,diagnosa_pasien.kd_penyakit,penyakit.nm_penyakit,ifnull(satu_sehat_condition.id_condition,'') as id_condition "+
-                   "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join diagnosa_pasien on diagnosa_pasien.no_rawat=reg_periksa.no_rawat "+
-                   "inner join penyakit on diagnosa_pasien.kd_penyakit=penyakit.kd_penyakit left join satu_sehat_condition on satu_sehat_condition.no_rawat=diagnosa_pasien.no_rawat "+
-                   "and satu_sehat_condition.kd_penyakit=diagnosa_pasien.kd_penyakit and satu_sehat_condition.status=diagnosa_pasien.status "+
-                   "where reg_periksa.tgl_registrasi between ? and ? ");
-            try {
-                ps.setString(1,Tanggal1.getText());
-                ps.setString(2,Tanggal2.getText());
-                rs=ps.executeQuery();
-                while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_condition").equals("")){
-                        try {
-                            idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
-                            try{
-                                headers = new HttpHeaders();
-                                headers.setContentType(MediaType.APPLICATION_JSON);
-                                headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                                json = "{" +
-                                            "\"resourceType\": \"Condition\"," +
-                                            "\"clinicalStatus\": {" +
-                                                "\"coding\": [" +
-                                                    "{" +
-                                                        "\"system\": \"http://terminology.hl7.org/CodeSystem/condition-clinical\"," +
-                                                        "\"code\": \"active\"," +
-                                                        "\"display\": \"Active\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}," +
-                                            "\"category\": [" +
-                                                "{" +
-                                                    "\"coding\": [" +
-                                                        "{" +
-                                                            "\"system\": \"http://terminology.hl7.org/CodeSystem/condition-category\"," +
-                                                            "\"code\": \"encounter-diagnosis\"," +
-                                                            "\"display\": \"Encounter Diagnosis\"" +
-                                                        "}" +
-                                                    "]" +
-                                                "}" +
-                                            "]," +
-                                            "\"code\": {" +
-                                                "\"coding\": [" +
-                                                    "{" +
-                                                        "\"system\": \"http://hl7.org/fhir/sid/icd-10\"," +
-                                                        "\"code\": \""+rs.getString("kd_penyakit")+"\"," +
-                                                        "\"display\": \""+rs.getString("nm_penyakit")+"\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}," +
-                                            "\"subject\": {" +
-                                                "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
-                                            "}," +
-                                            "\"encounter\": {" +
-                                                "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Diagnosa pasien "+rs.getString("nm_pasien")+" selama kunjungan/dirawat dari tanggal "+rs.getString("tgl_registrasi")+" "+rs.getString("jam_reg")+" sampai "+rs.getString("pulang")+"\"" +
-                                            "}" +
-                                        "}";
-                                TeksArea.append("URL : "+link+"/Condition"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Condition", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
-                                root = mapper.readTree(json);
-                                response = root.path("id");
-                                if(!response.asText().equals("")){
-                                    Sequel.menyimpan2("satu_sehat_condition","?,?,?,?","Diagnosa",4,new String[]{
-                                        rs.getString("no_rawat"),rs.getString("kd_penyakit"),rs.getString("status_lanjut"),response.asText()
-                                    });
-                                }
-                            }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3420,13 +3092,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join pegawai on catatan_adime_gizi.nip=pegawai.nik "+
                    "left join satu_sehat_diet on satu_sehat_diet.no_rawat=catatan_adime_gizi.no_rawat "+
                    "and satu_sehat_diet.tanggal=catatan_adime_gizi.tanggal "+
-                   "where catatan_adime_gizi.instruksi<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where catatan_adime_gizi.instruksi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText()+" ");
                 ps.setString(2,Tanggal2.getText()+" ");
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_diet").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_diet").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -3463,17 +3135,17 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"subject\" : {" +
                                                 "\"reference\" : \"Patient/"+idpasien+"\"," +
-                                                "\"display\" : \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\" : \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"encounter\" : {" +
                                                 "\"reference\" : \"Encounter/"+rs.getString("id_encounter")+"\","+
-                                                "\"display\" : \"Kunjungan "+rs.getString("nm_pasien")+" pada tanggal "+rs.getString("tgl_registrasi")+" dengan nomor kunjungan "+rs.getString("no_rawat")+"\""+
+                                                "\"display\" : \"Kunjungan "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" pada tanggal "+rs.getString("tgl_registrasi").replace("\\", "/").replace("\"", "'")+" dengan nomor kunjungan "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+"\""+
                                             "}," +
                                             "\"date\" : \""+rs.getString("tanggal").replaceAll(" ","T")+"01+07:00\" ," +
                                             "\"author\" : [" +
                                                 "{" +
                                                     "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                                    "\"display\" : \""+rs.getString("nama")+"\"" +
+                                                    "\"display\" : \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "]," +
                                             "\"title\" : \"Modul Gizi\"," +
@@ -3493,16 +3165,12 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "}," +
                                                     "\"text\" : {" +
                                                         "\"status\" : \"additional\"," +
-                                                        "\"div\" : \""+rs.getString("instruksi").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                                        "\"div\" : \""+rs.getString("instruksi").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Composition");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Composition", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Composition",rs.getString("satu_sehat_diet"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3511,128 +3179,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
-                            }
-                        } catch (Exception e) {
-                            System.out.println("Notifikasi : "+e);
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("Notif : "+e);
-            } finally{
-                if(rs!=null){
-                    rs.close();
-                }
-                if(ps!=null){
-                    ps.close();
-                }
-            }
-            
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
-                   "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,catatan_adime_gizi.instruksi,"+
-                   "pegawai.nama,pegawai.no_ktp as ktppraktisi,catatan_adime_gizi.tanggal,"+
-                   "ifnull(satu_sehat_diet.id_diet,'') as satu_sehat_diet "+
-                   "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   ""+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
-                   "inner join catatan_adime_gizi on catatan_adime_gizi.no_rawat=reg_periksa.no_rawat "+
-                   "inner join pegawai on catatan_adime_gizi.nip=pegawai.nik "+
-                   "left join satu_sehat_diet on satu_sehat_diet.no_rawat=catatan_adime_gizi.no_rawat "+
-                   "and satu_sehat_diet.tanggal=catatan_adime_gizi.tanggal "+
-                   "where catatan_adime_gizi.instruksi<>'' and reg_periksa.tgl_registrasi between ? and ? ");
-            try {
-                ps.setString(1,Tanggal1.getText()+" ");
-                ps.setString(2,Tanggal2.getText()+" ");
-                rs=ps.executeQuery();
-                while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_diet").equals("")){
-                        try {
-                            idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
-                            idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
-                            try{
-                                headers = new HttpHeaders();
-                                headers.setContentType(MediaType.APPLICATION_JSON);
-                                headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                                json = "{" +
-                                            "\"resourceType\" : \"Composition\" ," +
-                                            "\"identifier\" : {" +
-                                                "\"system\" : \"http://sys-ids.kemkes.go.id/composition/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                                "\"value\" : \""+rs.getString("no_rawat")+"\"" +
-                                            "}," +
-                                            "\"status\" : \"final\"," +
-                                            "\"type\" : {" +
-                                                "\"coding\" : [" +
-                                                    "{" +
-                                                        "\"system\" : \"http://loinc.org\" ," +
-                                                        "\"code\" : \"18842-5\" ," +
-                                                        "\"display\" : \"Discharge summary\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}," +
-                                            "\"category\" : [" +
-                                                "{" +
-                                                    "\"coding\" : [" +
-                                                        "{" +
-                                                            "\"system\" : \"http://loinc.org\" ," +
-                                                            "\"code\" : \"LP173421-1\"," +
-                                                            "\"display\" : \"Report\"" +
-                                                        "}" +
-                                                    "]" +
-                                                "}" +
-                                            "]," +
-                                            "\"subject\" : {" +
-                                                "\"reference\" : \"Patient/"+idpasien+"\" ," +
-                                                "\"display\" : \""+rs.getString("nm_pasien")+"\"" +
-                                            "}," +
-                                            "\"encounter\" : {" +
-                                                "\"reference\" : \"Encounter/"+rs.getString("id_encounter")+"\","+
-                                                "\"display\" : \"Kunjungan "+rs.getString("nm_pasien")+" pada tanggal "+rs.getString("tgl_registrasi")+" dengan nomor kunjungan "+rs.getString("no_rawat")+"\""+
-                                            "}," +
-                                            "\"date\" : \""+rs.getString("tanggal").replaceAll(" ","T")+"01+07:00\"," +
-                                            "\"author\" : [" +
-                                                "{" +
-                                                    "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                                    "\"display\" : \""+rs.getString("nama")+"\"" +
-                                                "}" +
-                                            "]," +
-                                            "\"title\" : \"Modul Gizi\"," +
-                                            "\"custodian\" : {" +
-                                                "\"reference\" : \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
-                                            "}," +
-                                            "\"section\" : [" +
-                                                "{" +
-                                                    "\"code\" : {" +
-                                                        "\"coding\" : [" +
-                                                            "{" +
-                                                                "\"system\" : \"http://loinc.org\"," +
-                                                                "\"code\" : \"42344-2\" ," +
-                                                                "\"display\" : \"Discharge diet (narrative)\"" +
-                                                            "}" +
-                                                        "]" +
-                                                    "}," +
-                                                    "\"text\" : {" +
-                                                        "\"status\" : \"additional\" ," +
-                                                        "\"div\" : \""+rs.getString("instruksi").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
-                                                    "}" +
-                                                "}" +
-                                            "]" +
-                                        "}";
-                                TeksArea.append("URL : "+link+"/Composition");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Composition", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
-                                root = mapper.readTree(json);
-                                response = root.path("id");
-                                if(!response.asText().equals("")){
-                                    Sequel.menyimpan2("satu_sehat_diet","?,?,?","Diet/Gizi",3,new String[]{
-                                        rs.getString("no_rawat"),rs.getString("tanggal"),response.asText()
-                                    });
-                                }
-                            }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3666,14 +3213,13 @@ public class frmUtama extends javax.swing.JFrame {
             try {
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if(!rs.getString("id_medication").equals("")){
+                    if(modeupdate||rs.getString("id_medication").equals("")){
                         try{
                             headers = new HttpHeaders();
                             headers.setContentType(MediaType.APPLICATION_JSON);
                             headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
                             json = "{" +
                                         "\"resourceType\": \"Medication\"," +
-                                        "\"id\": \""+rs.getString("id_medication")+"\"," +
                                         "\"meta\": {" +
                                             "\"profile\": [" +
                                                 "\"https://fhir.kemkes.go.id/r4/StructureDefinition/Medication\"" +
@@ -3691,7 +3237,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "{" +
                                                     "\"system\": \""+rs.getString("obat_system")+"\"," +
                                                     "\"code\": \""+rs.getString("obat_code")+"\"," +
-                                                    "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                    "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                                 "}" +
                                             "]" +
                                         "}," +
@@ -3701,7 +3247,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "{" +
                                                     "\"system\": \""+rs.getString("form_system")+"\"," +
                                                     "\"code\": \""+rs.getString("form_code")+"\"," +
-                                                    "\"display\": \""+rs.getString("form_display")+"\"" +
+                                                    "\"display\": \""+rs.getString("form_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "]" +
                                         "}," +
@@ -3720,13 +3266,16 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}" +
                                         "]" +
                                     "}";
-                            TeksArea.append("URL : "+link+"/Medication/"+rs.getString("id_medication"));
-                            TeksArea.append("Request JSON : "+json);
-                            requestEntity = new HttpEntity(json,headers);
-                            json=api.getRest().exchange(link+"/Medication/"+rs.getString("id_medication"), HttpMethod.PUT, requestEntity, String.class).getBody();
-                            TeksArea.append("Result JSON : "+json);
+                            json=kirimData("Medication",rs.getString("id_medication"));
+                            root = mapper.readTree(json);
+                            response = root.path("id");
+                            if(!response.asText().equals("")){
+                                Sequel.menyimpan2("satu_sehat_medication","?,?","Obat/Alkes",2,new String[]{
+                                    rs.getString("kode_brng"),response.asText()
+                                });
+                            }
                         }catch(Exception e){
-                            TeksArea.append("Notifikasi Bridging : "+e);
+                            catat("Notifikasi Bridging : "+e);
                         }
                     }
                 }
@@ -3762,33 +3311,17 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_mapping_obat on satu_sehat_mapping_obat.kode_brng=resep_dokter.kode_brng "+
                    "inner join satu_sehat_medication on satu_sehat_medication.kode_brng=satu_sehat_mapping_obat.kode_brng "+
                    "left join satu_sehat_medicationrequest on satu_sehat_medicationrequest.no_resep=resep_dokter.no_resep and satu_sehat_medicationrequest.kode_brng=resep_dokter.kode_brng "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_medicationrequest").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_medicationrequest").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
-                            arrSplit = rs.getString("aturan_pakai").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan_pakai"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -3822,11 +3355,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
@@ -3834,15 +3367,15 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"authoredOn\": \""+rs.getString("tgl_peresepan")+"T"+rs.getString("jam_peresepan")+"+07:00\"," +
                                             "\"requester\": {" +
                                                 "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\": \""+rs.getString("nama")+"\"" +
+                                                "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"dosageInstruction\": [" +
                                                 "{" +
                                                     "\"sequence\": 1," +
-                                                    "\"patientInstruction\": \""+rs.getString("aturan_pakai")+"\"," +
+                                                    "\"patientInstruction\": \""+rs.getString("aturan_pakai").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -3852,14 +3385,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -3880,11 +3413,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationRequest");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationRequest",rs.getString("id_medicationrequest"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3893,7 +3422,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3926,33 +3455,17 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_mapping_obat on satu_sehat_mapping_obat.kode_brng=resep_dokter.kode_brng "+
                    "inner join satu_sehat_medication on satu_sehat_medication.kode_brng=satu_sehat_mapping_obat.kode_brng "+
                    "left join satu_sehat_medicationrequest on satu_sehat_medicationrequest.no_resep=resep_dokter.no_resep and satu_sehat_medicationrequest.kode_brng=resep_dokter.kode_brng "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_medicationrequest").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_medicationrequest").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
-                            arrSplit = rs.getString("aturan_pakai").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan_pakai"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -3986,11 +3499,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
@@ -3998,15 +3511,15 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"authoredOn\": \""+rs.getString("tgl_peresepan")+"T"+rs.getString("jam_peresepan")+"+07:00\"," +
                                             "\"requester\": {" +
                                                 "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\": \""+rs.getString("nama")+"\"" +
+                                                "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"dosageInstruction\": [" +
                                                 "{" +
                                                     "\"sequence\": 1," +
-                                                    "\"patientInstruction\": \""+rs.getString("aturan_pakai")+"\"," +
+                                                    "\"patientInstruction\": \""+rs.getString("aturan_pakai").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -4016,14 +3529,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -4044,11 +3557,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationRequest");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationRequest",rs.getString("id_medicationrequest"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4057,7 +3566,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4092,33 +3601,17 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_medication on satu_sehat_medication.kode_brng=satu_sehat_mapping_obat.kode_brng "+
                    "left join satu_sehat_medicationrequest_racikan on satu_sehat_medicationrequest_racikan.no_resep=resep_dokter_racikan_detail.no_resep and "+
                    "satu_sehat_medicationrequest_racikan.kode_brng=resep_dokter_racikan_detail.kode_brng and satu_sehat_medicationrequest_racikan.no_racik=resep_dokter_racikan_detail.no_racik "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_medicationrequest").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_medicationrequest").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
-                            arrSplit = rs.getString("aturan_pakai").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan_pakai"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -4152,11 +3645,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
@@ -4164,15 +3657,15 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"authoredOn\": \""+rs.getString("tgl_peresepan")+"T"+rs.getString("jam_peresepan")+"+07:00\"," +
                                             "\"requester\": {" +
                                                 "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\": \""+rs.getString("nama")+"\"" +
+                                                "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"dosageInstruction\": [" +
                                                 "{" +
                                                     "\"sequence\": 1," +
-                                                    "\"patientInstruction\": \""+rs.getString("aturan_pakai")+"\"," +
+                                                    "\"patientInstruction\": \""+rs.getString("aturan_pakai").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -4182,14 +3675,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -4210,11 +3703,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationRequest");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationRequest",rs.getString("id_medicationrequest"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4223,7 +3712,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4258,33 +3747,17 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_medication on satu_sehat_medication.kode_brng=satu_sehat_mapping_obat.kode_brng "+
                    "left join satu_sehat_medicationrequest_racikan on satu_sehat_medicationrequest_racikan.no_resep=resep_dokter_racikan_detail.no_resep and "+
                    "satu_sehat_medicationrequest_racikan.kode_brng=resep_dokter_racikan_detail.kode_brng and satu_sehat_medicationrequest_racikan.no_racik=resep_dokter_racikan_detail.no_racik "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_medicationrequest").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_medicationrequest").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
-                            arrSplit = rs.getString("aturan_pakai").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan_pakai"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -4318,11 +3791,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
@@ -4330,15 +3803,15 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"authoredOn\": \""+rs.getString("tgl_peresepan")+"T"+rs.getString("jam_peresepan")+"+07:00\"," +
                                             "\"requester\": {" +
                                                 "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\": \""+rs.getString("nama")+"\"" +
+                                                "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"dosageInstruction\": [" +
                                                 "{" +
                                                     "\"sequence\": 1," +
-                                                    "\"patientInstruction\": \""+rs.getString("aturan_pakai")+"\"," +
+                                                    "\"patientInstruction\": \""+rs.getString("aturan_pakai").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -4348,14 +3821,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -4376,11 +3849,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationRequest");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationRequest",rs.getString("id_medicationrequest"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4389,7 +3858,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4440,34 +3909,18 @@ public class frmUtama extends javax.swing.JFrame {
                    "satu_sehat_medicationdispense.kode_brng=detail_pemberian_obat.kode_brng and "+
                    "satu_sehat_medicationdispense.no_batch=detail_pemberian_obat.no_batch and "+
                    "satu_sehat_medicationdispense.no_faktur=detail_pemberian_obat.no_faktur "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ?");
+                   "where detail_pemberian_obat.status='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+"))");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_medicationdispanse").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_medicationdispanse").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idrequest=Sequel.cariIsi("select satu_sehat_medicationrequest.id_medicationrequest from satu_sehat_medicationrequest where satu_sehat_medicationrequest.no_resep='"+rs.getString("no_resep")+"' and satu_sehat_medicationrequest.kode_brng='"+rs.getString("kode_brng")+"'");
-                            arrSplit = rs.getString("aturan").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -4498,11 +3951,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"context\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
@@ -4511,13 +3964,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "{" +
                                                     "\"actor\": {" +
                                                         "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                        "\"display\": \""+rs.getString("nama")+"\"" +
+                                                        "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "}" +
                                             "],"+
                                             "\"location\": {" +
                                                 "\"reference\": \"Location/"+rs.getString("id_lokasi_satusehat")+"\"," +
-                                                "\"display\": \""+rs.getString("nm_bangsal")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_bangsal").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "},"+
                                             (idrequest.equals("")?"":
                                                 "\"authorizingPrescription\": [{" +
@@ -4529,15 +3982,15 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \""+rs.getString("denominator_code")+"\"," +
                                                 "\"value\": "+rs.getString("jml")+
                                             "}," +
-                                            "\"whenPrepared\": \""+rs.getString("tgl_peresepan")+"T"+rs.getString("jam_peresepan")+"Z\"," +
-                                            "\"whenHandedOver\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"Z\","+
+                                            "\"whenPrepared\": \""+rs.getString("tgl_peresepan")+"T"+rs.getString("jam_peresepan")+"+07:00\"," +
+                                            "\"whenHandedOver\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"+07:00\","+
                                             "\"dosageInstruction\": [" +
                                                 "{" +
                                                     "\"sequence\": 1," +
-                                                    "\"text\": \""+rs.getString("aturan")+"\"," +
+                                                    "\"text\": \""+rs.getString("aturan").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -4547,14 +4000,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -4564,11 +4017,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationDispense");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationDispense", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationDispense",rs.getString("id_medicationdispanse"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4577,7 +4026,7 @@ public class frmUtama extends javax.swing.JFrame {
                                    });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4622,34 +4071,18 @@ public class frmUtama extends javax.swing.JFrame {
                    "satu_sehat_medicationdispense.kode_brng=detail_pemberian_obat.kode_brng and "+
                    "satu_sehat_medicationdispense.no_batch=detail_pemberian_obat.no_batch and "+
                    "satu_sehat_medicationdispense.no_faktur=detail_pemberian_obat.no_faktur "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ?");
+                   "where detail_pemberian_obat.status='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+"))");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_medicationdispanse").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_medicationdispanse").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idrequest=Sequel.cariIsi("select satu_sehat_medicationrequest.id_medicationrequest from satu_sehat_medicationrequest where satu_sehat_medicationrequest.no_resep='"+rs.getString("no_resep")+"' and satu_sehat_medicationrequest.kode_brng='"+rs.getString("kode_brng")+"'");
-                            arrSplit = rs.getString("aturan").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -4680,11 +4113,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"context\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
@@ -4693,13 +4126,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "{" +
                                                     "\"actor\": {" +
                                                         "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                        "\"display\": \""+rs.getString("nama")+"\"" +
+                                                        "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "}" +
                                             "],"+
                                             "\"location\": {" +
                                                 "\"reference\": \"Location/"+rs.getString("id_lokasi_satusehat")+"\"," +
-                                                "\"display\": \""+rs.getString("nm_bangsal")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_bangsal").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "},"+
                                             (idrequest.equals("")?"":
                                                 "\"authorizingPrescription\": [{" +
@@ -4711,15 +4144,15 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \""+rs.getString("denominator_code")+"\"," +
                                                 "\"value\": "+rs.getString("jml")+
                                             "}," +
-                                            "\"whenPrepared\": \""+rs.getString("tgl_peresepan")+"T"+rs.getString("jam_peresepan")+"Z\"," +
-                                            "\"whenHandedOver\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"Z\","+
+                                            "\"whenPrepared\": \""+rs.getString("tgl_peresepan")+"T"+rs.getString("jam_peresepan")+"+07:00\"," +
+                                            "\"whenHandedOver\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"+07:00\","+
                                             "\"dosageInstruction\": [" +
                                                 "{" +
                                                     "\"sequence\": 1," +
-                                                    "\"text\": \""+rs.getString("aturan")+"\"," +
+                                                    "\"text\": \""+rs.getString("aturan").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -4729,14 +4162,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -4746,11 +4179,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationDispense");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationDispense", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationDispense",rs.getString("id_medicationdispanse"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4759,7 +4188,7 @@ public class frmUtama extends javax.swing.JFrame {
                                    });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4795,13 +4224,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_mapping_radiologi on satu_sehat_mapping_radiologi.kd_jenis_prw=jns_perawatan_radiologi.kd_jenis_prw "+
                    "left join satu_sehat_servicerequest_radiologi on satu_sehat_servicerequest_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder "+
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
-                   "where reg_periksa.tgl_registrasi between ? and ? ");
+                   "where (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_servicerequest").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_servicerequest").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -4835,22 +4264,22 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]," +
-                                                "\"text\": \""+rs.getString("nm_perawatan")+"\"" +
+                                                "\"text\": \""+rs.getString("nm_perawatan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Permintaan "+rs.getString("nm_perawatan")+" atas nama pasien "+rs.getString("nm_pasien")+" No.RM "+rs.getString("no_rkm_medis")+" No.Rawat "+rs.getString("no_rawat")+", pada tanggal "+rs.getString("tgl_permintaan")+" "+rs.getString("jam_permintaan")+"\"" +
+                                                "\"display\": \"Permintaan "+rs.getString("nm_perawatan").replace("\\", "/").replace("\"", "'")+" atas nama pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", pada tanggal "+rs.getString("tgl_permintaan").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_permintaan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"authoredOn\" : \""+rs.getString("tgl_permintaan")+"T"+rs.getString("jam_permintaan")+"+07:00\"," +
                                             "\"requester\": {" +
                                                 "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\": \""+rs.getString("nama")+"\"" +
+                                                "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"performer\": [{" +
                                                 "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"," +
@@ -4858,15 +4287,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}]," +
                                             "\"reasonCode\": [" +
                                                 "{" +
-                                                    "\"text\": \""+rs.getString("diagnosa_klinis")+"\"" +
+                                                    "\"text\": \""+rs.getString("diagnosa_klinis").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("ServiceRequest",rs.getString("id_servicerequest"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4875,7 +4300,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -4911,13 +4336,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
                    "left join satu_sehat_specimen_radiologi on satu_sehat_servicerequest_radiologi.noorder=satu_sehat_specimen_radiologi.noorder "+
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=satu_sehat_specimen_radiologi.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where permintaan_radiologi.tgl_sampel<>'0000-00-00' and reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_specimen").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_specimen").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             try{
@@ -4938,13 +4363,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("sampel_system")+"\"," +
                                                         "\"code\": \""+rs.getString("sampel_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("sampel_display")+"\"" +
+                                                        "\"display\": \""+rs.getString("sampel_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"request\": [" +
                                                 "{" +
@@ -4953,11 +4378,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Specimen",rs.getString("id_specimen"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4966,7 +4387,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5000,13 +4421,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
                    "left join satu_sehat_specimen_radiologi on satu_sehat_servicerequest_radiologi.noorder=satu_sehat_specimen_radiologi.noorder "+
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=satu_sehat_specimen_radiologi.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where permintaan_radiologi.tgl_sampel<>'0000-00-00' and reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_specimen").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_specimen").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             try{
@@ -5027,13 +4448,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("sampel_system")+"\"," +
                                                         "\"code\": \""+rs.getString("sampel_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("sampel_display")+"\"" +
+                                                        "\"display\": \""+rs.getString("sampel_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"request\": [" +
                                                 "{" +
@@ -5042,11 +4463,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Specimen",rs.getString("id_specimen"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5055,7 +4472,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5092,20 +4509,20 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_specimen_radiologi on satu_sehat_specimen_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder "+
                    "and satu_sehat_specimen_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
                    "inner join periksa_radiologi on periksa_radiologi.no_rawat=permintaan_radiologi.no_rawat and periksa_radiologi.tgl_periksa=permintaan_radiologi.tgl_hasil "+
-                   "and periksa_radiologi.jam=permintaan_radiologi.jam_hasil and periksa_radiologi.dokter_perujuk=permintaan_radiologi.dokter_perujuk "+
+                   "and periksa_radiologi.jam=permintaan_radiologi.jam_hasil and periksa_radiologi.dokter_perujuk=permintaan_radiologi.dokter_perujuk and periksa_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
                    "inner join hasil_radiologi on periksa_radiologi.no_rawat=hasil_radiologi.no_rawat and periksa_radiologi.tgl_periksa=hasil_radiologi.tgl_periksa "+
                    "and periksa_radiologi.jam=hasil_radiologi.jam "+
                    "left join satu_sehat_observation_radiologi on satu_sehat_specimen_radiologi.noorder=satu_sehat_observation_radiologi.noorder "+
                    "and satu_sehat_specimen_radiologi.kd_jenis_prw=satu_sehat_observation_radiologi.kd_jenis_prw "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on periksa_radiologi.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_observation").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_observation").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -5138,7 +4555,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
@@ -5152,20 +4569,16 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Hasil Pemeriksaan Radiologi "+rs.getString("nm_perawatan")+" No.Rawat "+rs.getString("no_rawat")+", Atas Nama Pasien "+rs.getString("nm_pasien")+", No.RM "+rs.getString("no_rkm_medis")+", Pada Tanggal "+rs.getString("tgl_hasil")+" "+rs.getString("jam_hasil")+"\"" +
+                                                "\"display\": \"Hasil Pemeriksaan Radiologi "+rs.getString("nm_perawatan").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", Atas Nama Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+", No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+", Pada Tanggal "+rs.getString("tgl_hasil").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_hasil").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"specimen\": {" +
                                                 "\"reference\": \"Specimen/"+rs.getString("id_specimen")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
-                                            "\"valueString\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"valueString\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Observation",rs.getString("id_observation"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5174,7 +4587,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5209,20 +4622,20 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_specimen_radiologi on satu_sehat_specimen_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder "+
                    "and satu_sehat_specimen_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
                    "inner join periksa_radiologi on periksa_radiologi.no_rawat=permintaan_radiologi.no_rawat and periksa_radiologi.tgl_periksa=permintaan_radiologi.tgl_hasil "+
-                   "and periksa_radiologi.jam=permintaan_radiologi.jam_hasil and periksa_radiologi.dokter_perujuk=permintaan_radiologi.dokter_perujuk "+
+                   "and periksa_radiologi.jam=permintaan_radiologi.jam_hasil and periksa_radiologi.dokter_perujuk=permintaan_radiologi.dokter_perujuk and periksa_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
                    "inner join hasil_radiologi on periksa_radiologi.no_rawat=hasil_radiologi.no_rawat and periksa_radiologi.tgl_periksa=hasil_radiologi.tgl_periksa "+
                    "and periksa_radiologi.jam=hasil_radiologi.jam "+
                    "left join satu_sehat_observation_radiologi on satu_sehat_specimen_radiologi.noorder=satu_sehat_observation_radiologi.noorder "+
                    "and satu_sehat_specimen_radiologi.kd_jenis_prw=satu_sehat_observation_radiologi.kd_jenis_prw "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on periksa_radiologi.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_observation").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_observation").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -5255,7 +4668,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
@@ -5269,20 +4682,16 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Hasil Pemeriksaan Radiologi "+rs.getString("nm_perawatan")+" No.Rawat "+rs.getString("no_rawat")+", Atas Nama Pasien "+rs.getString("nm_pasien")+", No.RM "+rs.getString("no_rkm_medis")+", Pada Tanggal "+rs.getString("tgl_hasil")+" "+rs.getString("jam_hasil")+"\"" +
+                                                "\"display\": \"Hasil Pemeriksaan Radiologi "+rs.getString("nm_perawatan").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", Atas Nama Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+", No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+", Pada Tanggal "+rs.getString("tgl_hasil").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_hasil").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"specimen\": {" +
                                                 "\"reference\": \"Specimen/"+rs.getString("id_specimen")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
-                                            "\"valueString\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"valueString\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Observation",rs.getString("id_observation"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5291,7 +4700,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5331,7 +4740,7 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_specimen_radiologi on satu_sehat_servicerequest_radiologi.noorder=satu_sehat_specimen_radiologi.noorder "+
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=satu_sehat_specimen_radiologi.kd_jenis_prw "+
                    "inner join periksa_radiologi on periksa_radiologi.no_rawat=permintaan_radiologi.no_rawat and periksa_radiologi.tgl_periksa=permintaan_radiologi.tgl_hasil "+
-                   "and periksa_radiologi.jam=permintaan_radiologi.jam_hasil and periksa_radiologi.dokter_perujuk=permintaan_radiologi.dokter_perujuk "+
+                   "and periksa_radiologi.jam=permintaan_radiologi.jam_hasil and periksa_radiologi.dokter_perujuk=permintaan_radiologi.dokter_perujuk and periksa_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
                    "inner join hasil_radiologi on periksa_radiologi.no_rawat=hasil_radiologi.no_rawat and periksa_radiologi.tgl_periksa=hasil_radiologi.tgl_periksa "+
                    "and periksa_radiologi.jam=hasil_radiologi.jam "+
                    "inner join satu_sehat_observation_radiologi on satu_sehat_specimen_radiologi.noorder=satu_sehat_observation_radiologi.noorder "+
@@ -5339,13 +4748,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_diagnosticreport_radiologi on satu_sehat_servicerequest_radiologi.noorder=satu_sehat_diagnosticreport_radiologi.noorder "+
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=satu_sehat_diagnosticreport_radiologi.kd_jenis_prw "+
                    "inner join pegawai on periksa_radiologi.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_diagnosticreport").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_diagnosticreport").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -5378,7 +4787,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"coding\": [" +
                                                     "{" +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"," +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"," +
                                                         "\"system\": \""+rs.getString("system")+"\"" +
                                                     "}" +
                                                 "]" +
@@ -5409,13 +4818,9 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "\"reference\": \"ServiceRequest/"+rs.getString("id_servicerequest")+"\"" +
                                                 "}" +
                                             "]," +
-                                            "\"conclusion\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"conclusion\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("DiagnosticReport",rs.getString("id_diagnosticreport"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5424,7 +4829,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5462,7 +4867,7 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_specimen_radiologi on satu_sehat_servicerequest_radiologi.noorder=satu_sehat_specimen_radiologi.noorder "+
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=satu_sehat_specimen_radiologi.kd_jenis_prw "+
                    "inner join periksa_radiologi on periksa_radiologi.no_rawat=permintaan_radiologi.no_rawat and periksa_radiologi.tgl_periksa=permintaan_radiologi.tgl_hasil "+
-                   "and periksa_radiologi.jam=permintaan_radiologi.jam_hasil and periksa_radiologi.dokter_perujuk=permintaan_radiologi.dokter_perujuk "+
+                   "and periksa_radiologi.jam=permintaan_radiologi.jam_hasil and periksa_radiologi.dokter_perujuk=permintaan_radiologi.dokter_perujuk and periksa_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "+
                    "inner join hasil_radiologi on periksa_radiologi.no_rawat=hasil_radiologi.no_rawat and periksa_radiologi.tgl_periksa=hasil_radiologi.tgl_periksa "+
                    "and periksa_radiologi.jam=hasil_radiologi.jam "+
                    "inner join satu_sehat_observation_radiologi on satu_sehat_specimen_radiologi.noorder=satu_sehat_observation_radiologi.noorder "+
@@ -5470,13 +4875,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_diagnosticreport_radiologi on satu_sehat_servicerequest_radiologi.noorder=satu_sehat_diagnosticreport_radiologi.noorder "+
                    "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=satu_sehat_diagnosticreport_radiologi.kd_jenis_prw "+
                    "inner join pegawai on periksa_radiologi.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_diagnosticreport").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_diagnosticreport").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -5509,7 +4914,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"coding\": [" +
                                                     "{" +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"," +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"," +
                                                         "\"system\": \""+rs.getString("system")+"\"" +
                                                     "}" +
                                                 "]" +
@@ -5540,13 +4945,9 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "\"reference\": \"ServiceRequest/"+rs.getString("id_servicerequest")+"\"" +
                                                 "}" +
                                             "]," +
-                                            "\"conclusion\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"conclusion\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("DiagnosticReport",rs.getString("id_diagnosticreport"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5555,7 +4956,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5592,13 +4993,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_servicerequest_lab on satu_sehat_servicerequest_lab.noorder=permintaan_detail_permintaan_lab.noorder "+
                    "and satu_sehat_servicerequest_lab.id_template=permintaan_detail_permintaan_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=permintaan_detail_permintaan_lab.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_servicerequest").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_servicerequest").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -5632,22 +5033,22 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]," +
-                                                "\"text\": \""+rs.getString("Pemeriksaan")+"\"" +
+                                                "\"text\": \""+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Permintaan "+rs.getString("Pemeriksaan")+" atas nama pasien "+rs.getString("nm_pasien")+" No.RM "+rs.getString("no_rkm_medis")+" No.Rawat "+rs.getString("no_rawat")+", pada tanggal "+rs.getString("tgl_permintaan")+" "+rs.getString("jam_permintaan")+"\"" +
+                                                "\"display\": \"Permintaan "+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+" atas nama pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", pada tanggal "+rs.getString("tgl_permintaan").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_permintaan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"authoredOn\" : \""+rs.getString("tgl_permintaan")+"T"+rs.getString("jam_permintaan")+"+07:00\"," +
                                             "\"requester\": {" +
                                                 "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\": \""+rs.getString("nama")+"\"" +
+                                                "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"performer\": [{" +
                                                 "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"," +
@@ -5655,15 +5056,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}]," +
                                             "\"reasonCode\": [" +
                                                 "{" +
-                                                    "\"text\": \""+rs.getString("diagnosa_klinis")+"\"" +
+                                                    "\"text\": \""+rs.getString("diagnosa_klinis").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("ServiceRequest",rs.getString("id_servicerequest"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5672,7 +5069,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5707,13 +5104,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_servicerequest_lab on satu_sehat_servicerequest_lab.noorder=permintaan_detail_permintaan_lab.noorder "+
                    "and satu_sehat_servicerequest_lab.id_template=permintaan_detail_permintaan_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=permintaan_detail_permintaan_lab.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_servicerequest").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_servicerequest").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -5747,22 +5144,22 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]," +
-                                                "\"text\": \""+rs.getString("Pemeriksaan")+"\"" +
+                                                "\"text\": \""+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Permintaan "+rs.getString("Pemeriksaan")+" atas nama pasien "+rs.getString("nm_pasien")+" No.RM "+rs.getString("no_rkm_medis")+" No.Rawat "+rs.getString("no_rawat")+", pada tanggal "+rs.getString("tgl_permintaan")+" "+rs.getString("jam_permintaan")+"\"" +
+                                                "\"display\": \"Permintaan "+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+" atas nama pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", pada tanggal "+rs.getString("tgl_permintaan").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_permintaan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"authoredOn\" : \""+rs.getString("tgl_permintaan")+"T"+rs.getString("jam_permintaan")+"+07:00\"," +
                                             "\"requester\": {" +
                                                 "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\": \""+rs.getString("nama")+"\"" +
+                                                "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"performer\": [{" +
                                                 "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"," +
@@ -5770,15 +5167,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}]," +
                                             "\"reasonCode\": [" +
                                                 "{" +
-                                                    "\"text\": \""+rs.getString("diagnosa_klinis")+"\"" +
+                                                    "\"text\": \""+rs.getString("diagnosa_klinis").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("ServiceRequest",rs.getString("id_servicerequest"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5787,7 +5180,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5824,13 +5217,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_servicerequest_lab_mb on satu_sehat_servicerequest_lab_mb.noorder=permintaan_detail_permintaan_labmb.noorder "+
                    "and satu_sehat_servicerequest_lab_mb.id_template=permintaan_detail_permintaan_labmb.id_template "+
                    "and satu_sehat_servicerequest_lab_mb.kd_jenis_prw=permintaan_detail_permintaan_labmb.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_servicerequest").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_servicerequest").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -5864,22 +5257,22 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]," +
-                                                "\"text\": \""+rs.getString("Pemeriksaan")+"\"" +
+                                                "\"text\": \""+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Permintaan "+rs.getString("Pemeriksaan")+" atas nama pasien "+rs.getString("nm_pasien")+" No.RM "+rs.getString("no_rkm_medis")+" No.Rawat "+rs.getString("no_rawat")+", pada tanggal "+rs.getString("tgl_permintaan")+" "+rs.getString("jam_permintaan")+"\"" +
+                                                "\"display\": \"Permintaan "+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+" atas nama pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", pada tanggal "+rs.getString("tgl_permintaan").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_permintaan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"authoredOn\" : \""+rs.getString("tgl_permintaan")+"T"+rs.getString("jam_permintaan")+"+07:00\"," +
                                             "\"requester\": {" +
                                                 "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\": \""+rs.getString("nama")+"\"" +
+                                                "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"performer\": [{" +
                                                 "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"," +
@@ -5887,15 +5280,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}]," +
                                             "\"reasonCode\": [" +
                                                 "{" +
-                                                    "\"text\": \""+rs.getString("diagnosa_klinis")+"\"" +
+                                                    "\"text\": \""+rs.getString("diagnosa_klinis").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("ServiceRequest",rs.getString("id_servicerequest"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5904,7 +5293,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5939,13 +5328,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_servicerequest_lab_mb on satu_sehat_servicerequest_lab_mb.noorder=permintaan_detail_permintaan_labmb.noorder "+
                    "and satu_sehat_servicerequest_lab_mb.id_template=permintaan_detail_permintaan_labmb.id_template "+
                    "and satu_sehat_servicerequest_lab_mb.kd_jenis_prw=permintaan_detail_permintaan_labmb.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_servicerequest").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_servicerequest").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -5979,22 +5368,22 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]," +
-                                                "\"text\": \""+rs.getString("Pemeriksaan")+"\"" +
+                                                "\"text\": \""+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"" +
                                             "}," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Permintaan "+rs.getString("Pemeriksaan")+" atas nama pasien "+rs.getString("nm_pasien")+" No.RM "+rs.getString("no_rkm_medis")+" No.Rawat "+rs.getString("no_rawat")+", pada tanggal "+rs.getString("tgl_permintaan")+" "+rs.getString("jam_permintaan")+"\"" +
+                                                "\"display\": \"Permintaan "+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+" atas nama pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", pada tanggal "+rs.getString("tgl_permintaan").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_permintaan").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"authoredOn\" : \""+rs.getString("tgl_permintaan")+"T"+rs.getString("jam_permintaan")+"+07:00\"," +
                                             "\"requester\": {" +
                                                 "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\": \""+rs.getString("nama")+"\"" +
+                                                "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"performer\": [{" +
                                                 "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"," +
@@ -6002,15 +5391,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}]," +
                                             "\"reasonCode\": [" +
                                                 "{" +
-                                                    "\"text\": \""+rs.getString("diagnosa_klinis")+"\"" +
+                                                    "\"text\": \""+rs.getString("diagnosa_klinis").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("ServiceRequest",rs.getString("id_servicerequest"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6019,7 +5404,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6058,13 +5443,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_specimen_lab on satu_sehat_servicerequest_lab.noorder=satu_sehat_specimen_lab.noorder "+
                    "and satu_sehat_servicerequest_lab.id_template=satu_sehat_specimen_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_specimen_lab.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where permintaan_lab.tgl_sampel<>'0000-00-00' and reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_specimen").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_specimen").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             try{
@@ -6085,13 +5470,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("sampel_system")+"\"," +
                                                         "\"code\": \""+rs.getString("sampel_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("sampel_display")+"\"" +
+                                                        "\"display\": \""+rs.getString("sampel_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"request\": [" +
                                                 "{" +
@@ -6100,11 +5485,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Specimen",rs.getString("id_specimen"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6113,7 +5494,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6150,13 +5531,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_specimen_lab on satu_sehat_servicerequest_lab.noorder=satu_sehat_specimen_lab.noorder "+
                    "and satu_sehat_servicerequest_lab.id_template=satu_sehat_specimen_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_specimen_lab.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where permintaan_lab.tgl_sampel<>'0000-00-00' and reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_specimen").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_specimen").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             try{
@@ -6177,13 +5558,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("sampel_system")+"\"," +
                                                         "\"code\": \""+rs.getString("sampel_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("sampel_display")+"\"" +
+                                                        "\"display\": \""+rs.getString("sampel_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"request\": [" +
                                                 "{" +
@@ -6192,11 +5573,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Specimen",rs.getString("id_specimen"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6205,7 +5582,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6244,13 +5621,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_specimen_lab_mb on satu_sehat_servicerequest_lab_mb.noorder=satu_sehat_specimen_lab_mb.noorder "+
                    "and satu_sehat_servicerequest_lab_mb.id_template=satu_sehat_specimen_lab_mb.id_template "+
                    "and satu_sehat_servicerequest_lab_mb.kd_jenis_prw=satu_sehat_specimen_lab_mb.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where permintaan_labmb.tgl_sampel<>'0000-00-00' and reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_specimen").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_specimen").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             try{
@@ -6271,13 +5648,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("sampel_system")+"\"," +
                                                         "\"code\": \""+rs.getString("sampel_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("sampel_display")+"\"" +
+                                                        "\"display\": \""+rs.getString("sampel_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"request\": [" +
                                                 "{" +
@@ -6286,11 +5663,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Specimen",rs.getString("id_specimen"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6299,7 +5672,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6336,13 +5709,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "left join satu_sehat_specimen_lab_mb on satu_sehat_servicerequest_lab_mb.noorder=satu_sehat_specimen_lab_mb.noorder "+
                    "and satu_sehat_servicerequest_lab_mb.id_template=satu_sehat_specimen_lab_mb.id_template "+
                    "and satu_sehat_servicerequest_lab_mb.kd_jenis_prw=satu_sehat_specimen_lab_mb.kd_jenis_prw "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where permintaan_labmb.tgl_sampel<>'0000-00-00' and reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_specimen").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_specimen").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                             try{
@@ -6363,13 +5736,13 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("sampel_system")+"\"," +
                                                         "\"code\": \""+rs.getString("sampel_code")+"\"," +
-                                                        "\"display\": \""+rs.getString("sampel_display")+"\"" +
+                                                        "\"display\": \""+rs.getString("sampel_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"request\": [" +
                                                 "{" +
@@ -6378,11 +5751,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Specimen",rs.getString("id_specimen"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6391,7 +5760,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6432,19 +5801,20 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join periksa_lab on periksa_lab.no_rawat=permintaan_lab.no_rawat and periksa_lab.tgl_periksa=permintaan_lab.tgl_hasil "+
                    "and periksa_lab.jam=permintaan_lab.jam_hasil and periksa_lab.dokter_perujuk=permintaan_lab.dokter_perujuk "+
                    "inner join detail_periksa_lab on periksa_lab.no_rawat=detail_periksa_lab.no_rawat and periksa_lab.tgl_periksa=detail_periksa_lab.tgl_periksa "+
-                   "and periksa_lab.jam=detail_periksa_lab.jam "+
+                   "and periksa_lab.jam=detail_periksa_lab.jam and periksa_lab.kd_jenis_prw=detail_periksa_lab.kd_jenis_prw "+
+                   "and detail_periksa_lab.kd_jenis_prw=permintaan_detail_permintaan_lab.kd_jenis_prw and detail_periksa_lab.id_template=permintaan_detail_permintaan_lab.id_template "+
                    "left join satu_sehat_observation_lab on satu_sehat_specimen_lab.noorder=satu_sehat_observation_lab.noorder "+
                    "and satu_sehat_specimen_lab.id_template=satu_sehat_observation_lab.id_template "+
                    "and satu_sehat_specimen_lab.kd_jenis_prw=satu_sehat_observation_lab.kd_jenis_prw "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_observation").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_observation").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -6477,7 +5847,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
@@ -6491,20 +5861,16 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Hasil Pemeriksaan Lab "+rs.getString("nm_perawatan")+" No.Rawat "+rs.getString("no_rawat")+", Atas Nama Pasien "+rs.getString("nm_pasien")+", No.RM "+rs.getString("no_rkm_medis")+", Pada Tanggal "+rs.getString("tgl_hasil")+" "+rs.getString("jam_hasil")+"\"" +
+                                                "\"display\": \"Hasil Pemeriksaan Lab "+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", Atas Nama Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+", No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+", Pada Tanggal "+rs.getString("tgl_hasil").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_hasil").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"specimen\": {" +
                                                 "\"reference\": \"Specimen/"+rs.getString("id_specimen")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
-                                            "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Observation",rs.getString("id_observation"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6513,7 +5879,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6552,19 +5918,20 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join periksa_lab on periksa_lab.no_rawat=permintaan_lab.no_rawat and periksa_lab.tgl_periksa=permintaan_lab.tgl_hasil "+
                    "and periksa_lab.jam=permintaan_lab.jam_hasil and periksa_lab.dokter_perujuk=permintaan_lab.dokter_perujuk "+
                    "inner join detail_periksa_lab on periksa_lab.no_rawat=detail_periksa_lab.no_rawat and periksa_lab.tgl_periksa=detail_periksa_lab.tgl_periksa "+
-                   "and periksa_lab.jam=detail_periksa_lab.jam "+
+                   "and periksa_lab.jam=detail_periksa_lab.jam and periksa_lab.kd_jenis_prw=detail_periksa_lab.kd_jenis_prw "+
+                   "and detail_periksa_lab.kd_jenis_prw=permintaan_detail_permintaan_lab.kd_jenis_prw and detail_periksa_lab.id_template=permintaan_detail_permintaan_lab.id_template "+
                    "left join satu_sehat_observation_lab on satu_sehat_specimen_lab.noorder=satu_sehat_observation_lab.noorder "+
                    "and satu_sehat_specimen_lab.id_template=satu_sehat_observation_lab.id_template "+
                    "and satu_sehat_specimen_lab.kd_jenis_prw=satu_sehat_observation_lab.kd_jenis_prw "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_observation").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_observation").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -6597,7 +5964,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
@@ -6611,20 +5978,16 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Hasil Pemeriksaan Lab "+rs.getString("nm_perawatan")+" No.Rawat "+rs.getString("no_rawat")+", Atas Nama Pasien "+rs.getString("nm_pasien")+", No.RM "+rs.getString("no_rkm_medis")+", Pada Tanggal "+rs.getString("tgl_hasil")+" "+rs.getString("jam_hasil")+"\"" +
+                                                "\"display\": \"Hasil Pemeriksaan Lab "+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", Atas Nama Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+", No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+", Pada Tanggal "+rs.getString("tgl_hasil").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_hasil").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"specimen\": {" +
                                                 "\"reference\": \"Specimen/"+rs.getString("id_specimen")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
-                                            "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Observation",rs.getString("id_observation"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6633,7 +5996,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6674,19 +6037,20 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join periksa_lab on periksa_lab.no_rawat=permintaan_labmb.no_rawat and periksa_lab.tgl_periksa=permintaan_labmb.tgl_hasil "+
                    "and periksa_lab.jam=permintaan_labmb.jam_hasil and periksa_lab.dokter_perujuk=permintaan_labmb.dokter_perujuk "+
                    "inner join detail_periksa_lab on periksa_lab.no_rawat=detail_periksa_lab.no_rawat and periksa_lab.tgl_periksa=detail_periksa_lab.tgl_periksa "+
-                   "and periksa_lab.jam=detail_periksa_lab.jam "+
+                   "and periksa_lab.jam=detail_periksa_lab.jam and periksa_lab.kd_jenis_prw=detail_periksa_lab.kd_jenis_prw "+
+                   "and detail_periksa_lab.kd_jenis_prw=permintaan_detail_permintaan_labmb.kd_jenis_prw and detail_periksa_lab.id_template=permintaan_detail_permintaan_labmb.id_template "+
                    "left join satu_sehat_observation_lab_mb on satu_sehat_specimen_lab_mb.noorder=satu_sehat_observation_lab_mb.noorder "+
                    "and satu_sehat_specimen_lab_mb.id_template=satu_sehat_observation_lab_mb.id_template "+
                    "and satu_sehat_specimen_lab_mb.kd_jenis_prw=satu_sehat_observation_lab_mb.kd_jenis_prw "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_observation").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_observation").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -6719,7 +6083,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
@@ -6733,20 +6097,16 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Hasil Pemeriksaan Lab "+rs.getString("nm_perawatan")+" No.Rawat "+rs.getString("no_rawat")+", Atas Nama Pasien "+rs.getString("nm_pasien")+", No.RM "+rs.getString("no_rkm_medis")+", Pada Tanggal "+rs.getString("tgl_hasil")+" "+rs.getString("jam_hasil")+"\"" +
+                                                "\"display\": \"Hasil Pemeriksaan Lab "+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", Atas Nama Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+", No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+", Pada Tanggal "+rs.getString("tgl_hasil").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_hasil").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"specimen\": {" +
                                                 "\"reference\": \"Specimen/"+rs.getString("id_specimen")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
-                                            "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Observation",rs.getString("id_observation"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6755,7 +6115,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6794,19 +6154,20 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join periksa_lab on periksa_lab.no_rawat=permintaan_labmb.no_rawat and periksa_lab.tgl_periksa=permintaan_labmb.tgl_hasil "+
                    "and periksa_lab.jam=permintaan_labmb.jam_hasil and periksa_lab.dokter_perujuk=permintaan_labmb.dokter_perujuk "+
                    "inner join detail_periksa_lab on periksa_lab.no_rawat=detail_periksa_lab.no_rawat and periksa_lab.tgl_periksa=detail_periksa_lab.tgl_periksa "+
-                   "and periksa_lab.jam=detail_periksa_lab.jam "+
+                   "and periksa_lab.jam=detail_periksa_lab.jam and periksa_lab.kd_jenis_prw=detail_periksa_lab.kd_jenis_prw "+
+                   "and detail_periksa_lab.kd_jenis_prw=permintaan_detail_permintaan_labmb.kd_jenis_prw and detail_periksa_lab.id_template=permintaan_detail_permintaan_labmb.id_template "+
                    "left join satu_sehat_observation_lab_mb on satu_sehat_specimen_lab_mb.noorder=satu_sehat_observation_lab_mb.noorder "+
                    "and satu_sehat_specimen_lab_mb.id_template=satu_sehat_observation_lab_mb.id_template "+
                    "and satu_sehat_specimen_lab_mb.kd_jenis_prw=satu_sehat_observation_lab_mb.kd_jenis_prw "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_observation").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_observation").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -6839,7 +6200,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"system\": \""+rs.getString("system")+"\"," +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"" +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
@@ -6853,20 +6214,16 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"encounter\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"," +
-                                                "\"display\": \"Hasil Pemeriksaan Lab "+rs.getString("nm_perawatan")+" No.Rawat "+rs.getString("no_rawat")+", Atas Nama Pasien "+rs.getString("nm_pasien")+", No.RM "+rs.getString("no_rkm_medis")+", Pada Tanggal "+rs.getString("tgl_hasil")+" "+rs.getString("jam_hasil")+"\"" +
+                                                "\"display\": \"Hasil Pemeriksaan Lab "+rs.getString("Pemeriksaan").replace("\\", "/").replace("\"", "'")+" No.Rawat "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+", Atas Nama Pasien "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+", No.RM "+rs.getString("no_rkm_medis").replace("\\", "/").replace("\"", "'")+", Pada Tanggal "+rs.getString("tgl_hasil").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_hasil").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"specimen\": {" +
                                                 "\"reference\": \"Specimen/"+rs.getString("id_specimen")+"\"" +
                                             "}," +
                                             "\"effectiveDateTime\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
-                                            "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("Observation",rs.getString("id_observation"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6875,7 +6232,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6917,7 +6274,7 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_lab.id_template=satu_sehat_specimen_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_specimen_lab.kd_jenis_prw "+
                    "inner join periksa_lab on periksa_lab.no_rawat=permintaan_lab.no_rawat and periksa_lab.tgl_periksa=permintaan_lab.tgl_hasil "+
-                   "and periksa_lab.jam=permintaan_lab.jam_hasil and periksa_lab.dokter_perujuk=permintaan_lab.dokter_perujuk "+
+                   "and periksa_lab.jam=permintaan_lab.jam_hasil and periksa_lab.dokter_perujuk=permintaan_lab.dokter_perujuk and periksa_lab.kd_jenis_prw=permintaan_detail_permintaan_lab.kd_jenis_prw "+
                    "inner join saran_kesan_lab on periksa_lab.no_rawat=saran_kesan_lab.no_rawat and periksa_lab.tgl_periksa=saran_kesan_lab.tgl_periksa "+
                    "and periksa_lab.jam=saran_kesan_lab.jam "+
                    "inner join satu_sehat_observation_lab on satu_sehat_specimen_lab.noorder=satu_sehat_observation_lab.noorder "+
@@ -6927,13 +6284,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_lab.id_template=satu_sehat_diagnosticreport_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_diagnosticreport_lab.kd_jenis_prw "+
                    "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_diagnosticreport").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_diagnosticreport").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -6966,7 +6323,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"coding\": [" +
                                                     "{" +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"," +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"," +
                                                         "\"system\": \""+rs.getString("system")+"\"" +
                                                     "}" +
                                                 "]" +
@@ -6997,13 +6354,9 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "\"reference\": \"ServiceRequest/"+rs.getString("id_servicerequest")+"\"" +
                                                 "}" +
                                             "]," +
-                                            "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("DiagnosticReport",rs.getString("id_diagnosticreport"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7012,7 +6365,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -7052,7 +6405,7 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_lab.id_template=satu_sehat_specimen_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_specimen_lab.kd_jenis_prw "+
                    "inner join periksa_lab on periksa_lab.no_rawat=permintaan_lab.no_rawat and periksa_lab.tgl_periksa=permintaan_lab.tgl_hasil "+
-                   "and periksa_lab.jam=permintaan_lab.jam_hasil and periksa_lab.dokter_perujuk=permintaan_lab.dokter_perujuk "+
+                   "and periksa_lab.jam=permintaan_lab.jam_hasil and periksa_lab.dokter_perujuk=permintaan_lab.dokter_perujuk and periksa_lab.kd_jenis_prw=permintaan_detail_permintaan_lab.kd_jenis_prw "+
                    "inner join saran_kesan_lab on periksa_lab.no_rawat=saran_kesan_lab.no_rawat and periksa_lab.tgl_periksa=saran_kesan_lab.tgl_periksa "+
                    "and periksa_lab.jam=saran_kesan_lab.jam "+
                    "inner join satu_sehat_observation_lab on satu_sehat_specimen_lab.noorder=satu_sehat_observation_lab.noorder "+
@@ -7062,13 +6415,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_lab.id_template=satu_sehat_diagnosticreport_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_diagnosticreport_lab.kd_jenis_prw "+
                    "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_diagnosticreport").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_diagnosticreport").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -7101,7 +6454,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"coding\": [" +
                                                     "{" +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"," +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"," +
                                                         "\"system\": \""+rs.getString("system")+"\"" +
                                                     "}" +
                                                 "]" +
@@ -7132,13 +6485,9 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "\"reference\": \"ServiceRequest/"+rs.getString("id_servicerequest")+"\"" +
                                                 "}" +
                                             "]," +
-                                            "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("DiagnosticReport",rs.getString("id_diagnosticreport"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7147,7 +6496,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -7189,7 +6538,7 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_lab_mb.id_template=satu_sehat_specimen_lab_mb.id_template "+
                    "and satu_sehat_servicerequest_lab_mb.kd_jenis_prw=satu_sehat_specimen_lab_mb.kd_jenis_prw "+
                    "inner join periksa_lab on periksa_lab.no_rawat=permintaan_labmb.no_rawat and periksa_lab.tgl_periksa=permintaan_labmb.tgl_hasil "+
-                   "and periksa_lab.jam=permintaan_labmb.jam_hasil and periksa_lab.dokter_perujuk=permintaan_labmb.dokter_perujuk "+
+                   "and periksa_lab.jam=permintaan_labmb.jam_hasil and periksa_lab.dokter_perujuk=permintaan_labmb.dokter_perujuk and periksa_lab.kd_jenis_prw=permintaan_detail_permintaan_labmb.kd_jenis_prw "+
                    "inner join saran_kesan_lab on periksa_lab.no_rawat=saran_kesan_lab.no_rawat and periksa_lab.tgl_periksa=saran_kesan_lab.tgl_periksa "+
                    "and periksa_lab.jam=saran_kesan_lab.jam "+
                    "inner join satu_sehat_observation_lab_mb on satu_sehat_specimen_lab_mb.noorder=satu_sehat_observation_lab_mb.noorder "+
@@ -7199,13 +6548,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_lab_mb.id_template=satu_sehat_diagnosticreport_lab_mb.id_template "+
                    "and satu_sehat_servicerequest_lab_mb.kd_jenis_prw=satu_sehat_diagnosticreport_lab_mb.kd_jenis_prw "+
                    "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ralan' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_diagnosticreport").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_diagnosticreport").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -7238,7 +6587,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"coding\": [" +
                                                     "{" +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"," +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"," +
                                                         "\"system\": \""+rs.getString("system")+"\"" +
                                                     "}" +
                                                 "]" +
@@ -7269,13 +6618,9 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "\"reference\": \"ServiceRequest/"+rs.getString("id_servicerequest")+"\"" +
                                                 "}" +
                                             "]," +
-                                            "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("DiagnosticReport",rs.getString("id_diagnosticreport"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7284,7 +6629,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -7324,7 +6669,7 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_lab_mb.id_template=satu_sehat_specimen_lab_mb.id_template "+
                    "and satu_sehat_servicerequest_lab_mb.kd_jenis_prw=satu_sehat_specimen_lab_mb.kd_jenis_prw "+
                    "inner join periksa_lab on periksa_lab.no_rawat=permintaan_labmb.no_rawat and periksa_lab.tgl_periksa=permintaan_labmb.tgl_hasil "+
-                   "and periksa_lab.jam=permintaan_labmb.jam_hasil and periksa_lab.dokter_perujuk=permintaan_labmb.dokter_perujuk "+
+                   "and periksa_lab.jam=permintaan_labmb.jam_hasil and periksa_lab.dokter_perujuk=permintaan_labmb.dokter_perujuk and periksa_lab.kd_jenis_prw=permintaan_detail_permintaan_labmb.kd_jenis_prw "+
                    "inner join saran_kesan_lab on periksa_lab.no_rawat=saran_kesan_lab.no_rawat and periksa_lab.tgl_periksa=saran_kesan_lab.tgl_periksa "+
                    "and periksa_lab.jam=saran_kesan_lab.jam "+
                    "inner join satu_sehat_observation_lab_mb on satu_sehat_specimen_lab_mb.noorder=satu_sehat_observation_lab_mb.noorder "+
@@ -7334,13 +6679,13 @@ public class frmUtama extends javax.swing.JFrame {
                    "and satu_sehat_servicerequest_lab_mb.id_template=satu_sehat_diagnosticreport_lab_mb.id_template "+
                    "and satu_sehat_servicerequest_lab_mb.kd_jenis_prw=satu_sehat_diagnosticreport_lab_mb.kd_jenis_prw "+
                    "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.status_lanjut='Ranap' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&rs.getString("id_diagnosticreport").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktpdokter").equals(""))&&(modeupdate||rs.getString("id_diagnosticreport").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -7373,7 +6718,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"coding\": [" +
                                                     "{" +
                                                         "\"code\": \""+rs.getString("code")+"\"," +
-                                                        "\"display\": \""+rs.getString("display")+"\"," +
+                                                        "\"display\": \""+rs.getString("display").replace("\\", "/").replace("\"", "'")+"\"," +
                                                         "\"system\": \""+rs.getString("system")+"\"" +
                                                     "}" +
                                                 "]" +
@@ -7404,13 +6749,9 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "\"reference\": \"ServiceRequest/"+rs.getString("id_servicerequest")+"\"" +
                                                 "}" +
                                             "]," +
-                                            "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                            "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("DiagnosticReport",rs.getString("id_diagnosticreport"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7419,7 +6760,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -7453,14 +6794,14 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik "+
                    "left join satu_sehat_careplan on satu_sehat_careplan.no_rawat=pemeriksaan_ralan.no_rawat "+
-                   "and satu_sehat_careplan.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_careplan.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "where pemeriksaan_ralan.rtl<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_careplan.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_careplan.jam_rawat=pemeriksaan_ralan.jam_rawat and satu_sehat_careplan.status='Ralan' "+
+                   "where pemeriksaan_ralan.rtl<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText()+" ");
                 ps.setString(2,Tanggal2.getText()+" ");
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_careplan").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_careplan").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -7470,10 +6811,12 @@ public class frmUtama extends javax.swing.JFrame {
                                 headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
                                 json = "{" +
                                             "\"resourceType\" : \"CarePlan\"," +
-                                            "\"identifier\" : {" +
-                                                "\"system\" : \"http://sys-ids.kemkes.go.id/careplan/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                                "\"value\" : \""+rs.getString("no_rawat")+"\"" +
-                                            "}," +
+                                            "\"identifier\" : [" +
+                                                "{" +
+                                                    "\"system\" : \"http://sys-ids.kemkes.go.id/careplan/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                                    "\"value\" : \""+rs.getString("no_rawat")+"\"" +
+                                                "}" +
+                                            "]," +
                                             "\"title\" : \"Instruksi Medik dan Keperawatan Pasien\"," +
                                             "\"status\" : \"active\"," +
                                             "\"category\" : [" +
@@ -7488,26 +6831,22 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]," +
                                             "\"intent\" : \"plan\"," +
-                                            "\"description\" : \""+rs.getString("rtl").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"," +
+                                            "\"description\" : \""+rs.getString("rtl").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"," +
                                             "\"subject\" : {" +
                                                 "\"reference\" : \"Patient/"+idpasien+"\"," +
-                                                "\"display\" : \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\" : \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"encounter\" : {" +
                                                 "\"reference\" : \"Encounter/"+rs.getString("id_encounter")+"\","+
-                                                "\"display\" : \"Kunjungan "+rs.getString("nm_pasien")+" pada tanggal "+rs.getString("tgl_registrasi")+" dengan nomor kunjungan "+rs.getString("no_rawat")+"\""+
+                                                "\"display\" : \"Kunjungan "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" pada tanggal "+rs.getString("tgl_registrasi").replace("\\", "/").replace("\"", "'")+" dengan nomor kunjungan "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+"\""+
                                             "}," +
                                             "\"created\" : \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"author\" : {" +
                                                 "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\" : \""+rs.getString("nama")+"\"" +
+                                                "\"display\" : \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/CarePlan");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/CarePlan", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("CarePlan",rs.getString("satu_sehat_careplan"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7516,7 +6855,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -7544,14 +6883,14 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik "+
                    "left join satu_sehat_careplan on satu_sehat_careplan.no_rawat=pemeriksaan_ranap.no_rawat "+
-                   "and satu_sehat_careplan.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_careplan.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "where pemeriksaan_ranap.rtl<>'' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "and satu_sehat_careplan.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_careplan.jam_rawat=pemeriksaan_ranap.jam_rawat and satu_sehat_careplan.status='Ranap' "+
+                   "where pemeriksaan_ranap.rtl<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText()+" ");
                 ps.setString(2,Tanggal2.getText()+" ");
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_careplan").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_careplan").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -7561,10 +6900,12 @@ public class frmUtama extends javax.swing.JFrame {
                                 headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
                                 json = "{" +
                                             "\"resourceType\" : \"CarePlan\"," +
-                                            "\"identifier\" : {" +
-                                                "\"system\" : \"http://sys-ids.kemkes.go.id/careplan/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                                "\"value\" : \""+rs.getString("no_rawat")+"\"" +
-                                            "}," +
+                                            "\"identifier\" : [" +
+                                                "{" +
+                                                    "\"system\" : \"http://sys-ids.kemkes.go.id/careplan/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                                    "\"value\" : \""+rs.getString("no_rawat")+"\"" +
+                                                "}" +
+                                            "]," +
                                             "\"title\" : \"Instruksi Medik dan Keperawatan Pasien\"," +
                                             "\"status\" : \"active\"," +
                                             "\"category\" : [" +
@@ -7579,26 +6920,22 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]," +
                                             "\"intent\" : \"plan\"," +
-                                            "\"description\" : \""+rs.getString("rtl").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"," +
+                                            "\"description\" : \""+rs.getString("rtl").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"," +
                                             "\"subject\" : {" +
                                                 "\"reference\" : \"Patient/"+idpasien+"\"," +
-                                                "\"display\" : \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\" : \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"encounter\" : {" +
                                                 "\"reference\" : \"Encounter/"+rs.getString("id_encounter")+"\","+
-                                                "\"display\" : \"Kunjungan "+rs.getString("nm_pasien")+" pada tanggal "+rs.getString("tgl_registrasi")+" dengan nomor kunjungan "+rs.getString("no_rawat")+"\""+
+                                                "\"display\" : \"Kunjungan "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" pada tanggal "+rs.getString("tgl_registrasi").replace("\\", "/").replace("\"", "'")+" dengan nomor kunjungan "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+"\""+
                                             "}," +
                                             "\"created\" : \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                             "\"author\" : {" +
                                                 "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                                "\"display\" : \""+rs.getString("nama")+"\"" +
+                                                "\"display\" : \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/CarePlan");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/CarePlan", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("CarePlan",rs.getString("satu_sehat_careplan"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7607,7 +6944,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -7645,32 +6982,16 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_mapping_obat on satu_sehat_mapping_obat.kode_brng=resep_dokter.kode_brng "+
                    "inner join satu_sehat_medication on satu_sehat_medication.kode_brng=satu_sehat_mapping_obat.kode_brng "+
                    "left join satu_sehat_medicationstatement on satu_sehat_medicationstatement.no_resep=resep_dokter.no_resep and satu_sehat_medicationstatement.kode_brng=resep_dokter.kode_brng "+
-                   "where reg_periksa.status_lanjut='Ralan' and resep_obat.tgl_penyerahan<>'0000-00-00' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and resep_obat.tgl_penyerahan<>'0000-00-00' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_medicationstatement").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_medicationstatement").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
-                            arrSplit = rs.getString("aturan_pakai").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan_pakai"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -7696,18 +7017,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"dosage\": [" +
                                                 "{" +
-                                                    "\"text\": \""+rs.getString("aturan_pakai")+"\"," +
+                                                    "\"text\": \""+rs.getString("aturan_pakai").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -7717,14 +7038,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -7736,18 +7057,14 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"dateAsserted\": \""+rs.getString("tgl_penyerahan")+"T"+rs.getString("jam_penyerahan")+"+07:00\"," +
                                             "\"informationSource\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"context\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
                                             "}," +
                                             "\"note\": [{\"text\": \"Sudah dilakukan proses telaah obat oleh petugas dan obat sudah diserahkan ke pasien\"}]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationStatement");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationStatement", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationStatement",rs.getString("id_medicationstatement"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7756,7 +7073,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -7788,32 +7105,16 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_mapping_obat on satu_sehat_mapping_obat.kode_brng=resep_dokter.kode_brng "+
                    "inner join satu_sehat_medication on satu_sehat_medication.kode_brng=satu_sehat_mapping_obat.kode_brng "+
                    "left join satu_sehat_medicationstatement on satu_sehat_medicationstatement.no_resep=resep_dokter.no_resep and satu_sehat_medicationstatement.kode_brng=resep_dokter.kode_brng "+
-                   "where reg_periksa.status_lanjut='Ranap' and resep_obat.tgl_penyerahan<>'0000-00-00' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and resep_obat.tgl_penyerahan<>'0000-00-00' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_medicationstatement").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_medicationstatement").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
-                            arrSplit = rs.getString("aturan_pakai").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan_pakai"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -7839,18 +7140,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"dosage\": [" +
                                                 "{" +
-                                                    "\"text\": \""+rs.getString("aturan_pakai")+"\"," +
+                                                    "\"text\": \""+rs.getString("aturan_pakai").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -7860,14 +7161,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -7879,18 +7180,14 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"dateAsserted\": \""+rs.getString("tgl_penyerahan")+"T"+rs.getString("jam_penyerahan")+"+07:00\"," +
                                             "\"informationSource\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"context\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
                                             "}," +
                                             "\"note\": [{\"text\": \"Sudah dilakukan proses telaah obat oleh petugas dan obat sudah diserahkan ke pasien\"}]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationStatement");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationStatement", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationStatement",rs.getString("id_medicationstatement"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7899,7 +7196,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -7933,32 +7230,16 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_medication on satu_sehat_medication.kode_brng=satu_sehat_mapping_obat.kode_brng "+
                    "left join satu_sehat_medicationstatement_racikan on satu_sehat_medicationstatement_racikan.no_resep=resep_dokter_racikan_detail.no_resep and "+
                    "satu_sehat_medicationstatement_racikan.kode_brng=resep_dokter_racikan_detail.kode_brng and satu_sehat_medicationstatement_racikan.no_racik=resep_dokter_racikan_detail.no_racik "+
-                   "where reg_periksa.status_lanjut='Ralan' and resep_obat.tgl_penyerahan<>'0000-00-00' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ralan' and resep_obat.tgl_penyerahan<>'0000-00-00' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_medicationstatement").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_medicationstatement").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
-                            arrSplit = rs.getString("aturan_pakai").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan_pakai"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -7984,18 +7265,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"dosage\": [" +
                                                 "{" +
-                                                    "\"text\": \""+rs.getString("aturan_pakai")+"\"," +
+                                                    "\"text\": \""+rs.getString("aturan_pakai").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -8005,14 +7286,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -8024,18 +7305,14 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"dateAsserted\": \""+rs.getString("tgl_penyerahan")+"T"+rs.getString("jam_penyerahan")+"+07:00\"," +
                                             "\"informationSource\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"context\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
                                             "}," +
                                             "\"note\": [{\"text\": \"Sudah dilakukan proses telaah obat oleh petugas dan obat sudah diserahkan ke pasien\"}]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationStatement");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationStatement", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationStatement",rs.getString("id_medicationstatement"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -8044,7 +7321,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -8078,32 +7355,16 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join satu_sehat_medication on satu_sehat_medication.kode_brng=satu_sehat_mapping_obat.kode_brng "+
                    "left join satu_sehat_medicationstatement_racikan on satu_sehat_medicationstatement_racikan.no_resep=resep_dokter_racikan_detail.no_resep and "+
                    "satu_sehat_medicationstatement_racikan.kode_brng=resep_dokter_racikan_detail.kode_brng and satu_sehat_medicationstatement_racikan.no_racik=resep_dokter_racikan_detail.no_racik "+
-                   "where reg_periksa.status_lanjut='Ranap' and resep_obat.tgl_penyerahan<>'0000-00-00' and reg_periksa.tgl_registrasi between ? and ? ");
+                   "where reg_periksa.status_lanjut='Ranap' and resep_obat.tgl_penyerahan<>'0000-00-00' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) ");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&rs.getString("id_medicationstatement").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(modeupdate||rs.getString("id_medicationstatement").equals(""))){
                         try {
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
-                            arrSplit = rs.getString("aturan_pakai").toLowerCase().split("x");
-                            signa1="1";
-                            try {
-                                if(!arrSplit[0].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa1=arrSplit[0].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa1="1";
-                            }
-                            signa2="1";
-                            try {
-                                if(!arrSplit[1].replaceAll("[^0-9.]+", "").equals("")){
-                                    signa2=arrSplit[1].replaceAll("[^0-9.]+", "");
-                                }
-                            } catch (Exception e) {
-                                signa2="1";
-                            } 
+                            bacaSigna(rs.getString("aturan_pakai"));
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -8129,18 +7390,18 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"medicationReference\": {" +
                                                 "\"reference\": \"Medication/"+rs.getString("id_medication")+"\"," +
-                                                "\"display\": \""+rs.getString("obat_display")+"\"" +
+                                                "\"display\": \""+rs.getString("obat_display").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"" +
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"dosage\": [" +
                                                 "{" +
-                                                    "\"text\": \""+rs.getString("aturan_pakai")+"\"," +
+                                                    "\"text\": \""+rs.getString("aturan_pakai").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"," +
                                                     "\"timing\": {" +
                                                         "\"repeat\": {" +
-                                                            "\"frequency\": "+signa2+"," +
+                                                            "\"frequency\": "+signa1+"," +
                                                             "\"period\": 1," +
                                                             "\"periodUnit\": \"d\"" +
                                                         "}" +
@@ -8150,14 +7411,14 @@ public class frmUtama extends javax.swing.JFrame {
                                                             "{" +
                                                                 "\"system\": \""+rs.getString("route_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("route_code")+"\"," +
-                                                                "\"display\": \""+rs.getString("route_display")+"\"" +
+                                                                "\"display\": \""+rs.getString("route_display").replace("\\", "/").replace("\"", "'")+"\"" +
                                                             "}" +
                                                         "]" +
                                                     "}," +
                                                     "\"doseAndRate\": [" +
                                                         "{" +
                                                             "\"doseQuantity\": {" +
-                                                                "\"value\": "+signa1+"," +
+                                                                "\"value\": "+signa2+"," +
                                                                 "\"unit\": \""+rs.getString("denominator_code")+"\"," +
                                                                 "\"system\": \""+rs.getString("denominator_system")+"\"," +
                                                                 "\"code\": \""+rs.getString("denominator_code")+"\"" +
@@ -8169,18 +7430,14 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"dateAsserted\": \""+rs.getString("tgl_penyerahan")+"T"+rs.getString("jam_penyerahan")+"+07:00\"," +
                                             "\"informationSource\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"context\": {" +
                                                 "\"reference\": \"Encounter/"+rs.getString("id_encounter")+"\"" +
                                             "}," +
                                             "\"note\": [{\"text\": \"Sudah dilakukan proses telaah obat oleh petugas dan obat sudah diserahkan ke pasien\"}]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationStatement");
-                                TeksArea.append("Request JSON : "+json);
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/MedicationStatement", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                json=kirimData("MedicationStatement",rs.getString("id_medicationstatement"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -8189,7 +7446,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                catat("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -8221,7 +7478,7 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli inner join satu_sehat_mapping_lokasi_ralan on satu_sehat_mapping_lokasi_ralan.kd_poli=poliklinik.kd_poli "+
                    "left join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join permintaan_radiologi on permintaan_radiologi.no_rawat=reg_periksa.no_rawat "+
-                   "where reg_periksa.tgl_registrasi between ? and ? group by reg_periksa.no_rawat");
+                   "where reg_periksa.stts<>'Batal' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) group by reg_periksa.no_rawat");
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
@@ -8231,6 +7488,7 @@ public class frmUtama extends javax.swing.JFrame {
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktpdokter"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
+                            episodeofcare(rs.getString("no_rawat"),rs.getString("nm_poli"),rs.getString("nm_pasien"),rs.getString("tgl_registrasi")+"T"+rs.getString("jam_reg")+"+07:00");
                             try{
                                 headers = new HttpHeaders();
                                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -8245,7 +7503,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"subject\": {" +
                                                 "\"reference\": \"Patient/"+idpasien+"\"," +
-                                                "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                                "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                             "}," +
                                             "\"participant\": [" +
                                                 "{" +
@@ -8262,7 +7520,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "]," +
                                                     "\"individual\": {" +
                                                         "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                                        "\"display\": \""+rs.getString("nama")+"\"" +
+                                                        "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "}" +
                                             "]," +
@@ -8273,7 +7531,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "{" +
                                                     "\"location\": {" +
                                                         "\"reference\": \"Location/"+rs.getString("id_lokasi_satusehat")+"\"," +
-                                                        "\"display\": \""+rs.getString("nm_poli")+"\"" +
+                                                        "\"display\": \""+rs.getString("nm_poli").replace("\\", "/").replace("\"", "'")+"\"" +
                                                     "}" +
                                                 "}" +
                                             "]," +
@@ -8289,18 +7547,16 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"serviceProvider\": {" +
                                                 "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
                                             "}," +
+                                            (idepisode.equals("")?"":"\"episodeOfCare\": [{\"reference\": \"EpisodeOfCare/"+idepisode+"\"}],") +
                                             "\"identifier\": [" +
                                                 "{" +
                                                     "\"system\": \"http://sys-ids.kemkes.go.id/encounter/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                                     "\"value\": \""+rs.getString("no_rawat")+"\"" +
                                                 "}" +
+                                                (idepisode.equals("")?"":",{\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare/ANC\",\"value\": \"K1A\"}") +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Encounter\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/Encounter", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("Encounter","");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -8309,7 +7565,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -8357,7 +7613,7 @@ public class frmUtama extends javax.swing.JFrame {
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("id_questionresponse").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("id_questionresponse").equals(""))){
                         try {
                             idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                             idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
@@ -8371,7 +7627,7 @@ public class frmUtama extends javax.swing.JFrame {
                                         "\"authored\": \""+rs.getString("tgl_peresepan")+"T"+rs.getString("jam_peresepan")+"+07:00\"," +
                                         "\"subject\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+rs.getString("nm_pasien")+"\"" +
+                                            "\"display\": \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"source\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"" +
@@ -8381,7 +7637,7 @@ public class frmUtama extends javax.swing.JFrame {
                                         "}," +
                                         "\"author\": {" +
                                             "\"reference\": \"Practitioner/"+idpraktisi+"\"," +
-                                            "\"display\": \""+rs.getString("nama")+"\"" +
+                                            "\"display\": \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"item\": [" +
                                             "{" +
@@ -8417,7 +7673,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"linkId\": \"tr-1-tepat-identifikasi-pasien-ket\"," +
                                                         "\"text\": \"Keterangan\"," +
-                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_identifikasi_pasien")+"\"}]" +
+                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_identifikasi_pasien").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"}]" +
                                                     "}," +
                                                     "{" +
                                                         "\"linkId\": \"tr-2-tepat-obat\"," +
@@ -8427,7 +7683,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"linkId\": \"tr-2-tepat-obat-ket\"," +
                                                         "\"text\": \"Keterangan\"," +
-                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_tepat_obat")+"\"}]" +
+                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_tepat_obat").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"}]" +
                                                     "}," +
                                                     "{" +
                                                         "\"linkId\": \"tr-3-tepat-dosis\"," +
@@ -8437,7 +7693,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"linkId\": \"tr-3-tepat-dosis-ket\"," +
                                                         "\"text\": \"Keterangan\"," +
-                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_tepat_dosis")+"\"}]" +
+                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_tepat_dosis").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"}]" +
                                                     "}," +
                                                     "{" +
                                                         "\"linkId\": \"tr-4-tepat-cara-pemberian\"," +
@@ -8447,7 +7703,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"linkId\": \"tr-4-tepat-cara-pemberian-ket\"," +
                                                         "\"text\": \"Keterangan\"," +
-                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_tepat_cara_pemberian")+"\"}]" +
+                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_tepat_cara_pemberian").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"}]" +
                                                     "}," +
                                                     "{" +
                                                         "\"linkId\": \"tr-5-tepat-waktu-pemberian\"," +
@@ -8457,7 +7713,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"linkId\": \"tr-5-tepat-waktu-pemberian-ket\"," +
                                                         "\"text\": \"Keterangan\"," +
-                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_tepat_waktu_pemberian")+"\"}]" +
+                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_tepat_waktu_pemberian").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"}]" +
                                                     "}," +
                                                     "{" +
                                                         "\"linkId\": \"tr-6-duplikasi-obat\"," +
@@ -8467,7 +7723,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"linkId\": \"tr-6-duplikasi-obat-ket\"," +
                                                         "\"text\": \"Keterangan\"," +
-                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_ada_tidak_duplikasi_obat")+"\"}]" +
+                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_ada_tidak_duplikasi_obat").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"}]" +
                                                     "}," +
                                                     "{" +
                                                         "\"linkId\": \"tr-7-interaksi-obat\"," +
@@ -8477,7 +7733,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"linkId\": \"tr-7-interaksi-obat-ket\"," +
                                                         "\"text\": \"Keterangan\"," +
-                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_interaksi_obat")+"\"}]" +
+                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_interaksi_obat").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"}]" +
                                                     "}," +
                                                     "{" +
                                                         "\"linkId\": \"tr-8-kontra-indikasi-obat\"," +
@@ -8487,7 +7743,7 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "{" +
                                                         "\"linkId\": \"tr-8-kontra-indikasi-obat-ket\"," +
                                                         "\"text\": \"Keterangan\"," +
-                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_kontra_indikasi_obat")+"\"}]" +
+                                                        "\"answer\": [{\"valueString\": \""+rs.getString("resep_ket_kontra_indikasi_obat").replace("\\", "/").replace("\"", "'").replace("\n", " ").replace("\r", "").replace("\t", " ")+"\"}]" +
                                                     "}" +
                                                 "]" +
                                             "}," +
@@ -8524,11 +7780,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}" +
                                         "]" +
                                     "}";
-                                TeksArea.append("URL : "+link+"/QuestionnaireResponse");
-                                TeksArea.append("Request JSON : "+json+"\n");
-                                requestEntity = new HttpEntity(json,headers);
-                                json=api.getRest().exchange(link+"/QuestionnaireResponse", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                json=kirimData("QuestionnaireResponse",rs.getString("id_questionresponse"));
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -8537,7 +7789,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                catat("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -8571,30 +7823,30 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik "+
                    "left join satu_sehat_allergy_intolerance on satu_sehat_allergy_intolerance.no_rawat=pemeriksaan_ralan.no_rawat "+
-                   "and satu_sehat_allergy_intolerance.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_allergy_intolerance.jam_rawat=pemeriksaan_ralan.jam_rawat "+
-                   "where pemeriksaan_ralan.alergi<>'' and reg_periksa.tgl_registrasi between ? and ? "
+                   "and satu_sehat_allergy_intolerance.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_allergy_intolerance.jam_rawat=pemeriksaan_ralan.jam_rawat and satu_sehat_allergy_intolerance.status='Ralan' "+
+                   "where pemeriksaan_ralan.alergi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) "
             );
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_allergy_intolerance").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_allergy_intolerance").equals(""))){
                         FileReader myObj=null;
                         try {
-                            String dicari=rs.getString("alergi"),category="",coding_system="",coding_code="",coding_display="",text="";
+                            String dicari=" "+rs.getString("alergi").toLowerCase().replaceAll("[^a-z0-9]+"," ")+" ",kunci="",category="",coding_system="",coding_code="",coding_display="",text="";
                             myObj = new FileReader("./cache/alergisatusehat.iyem");
                             root = mapper.readTree(myObj);
                             response = root.path("alergi");
-                            if(response.isArray()){
+                            if(response.isArray()&&(!dicari.trim().matches("(tidak|tdk|tak|belum|blm|bukan)( .*)?"))){
                                 for(JsonNode list:response){
-                                    if(dicari.contains(list.path("keyword").asText())){
+                                    if((list.path("keyword").asText().length()>kunci.length())&&dicari.contains(" "+list.path("keyword").asText().toLowerCase()+" ")){
+                                        kunci=list.path("keyword").asText();
                                         category=list.path("category").asText();
                                         coding_system=list.path("coding_system").asText();
                                         coding_code=list.path("coding_code").asText();
                                         coding_display=list.path("coding_display").asText();
                                         text=list.path("text").asText();
-                                        break;
                                     }
                                 }
                             }
@@ -8646,23 +7898,19 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "},"+
                                                 "\"patient\": {" +
                                                     "\"reference\" : \"Patient/"+idpasien+"\"," +
-                                                    "\"display\" : \""+rs.getString("nm_pasien")+"\"" +
+                                                    "\"display\" : \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}," +
                                                 "\"encounter\" : {" +
                                                     "\"reference\" : \"Encounter/"+rs.getString("id_encounter")+"\","+
-                                                    "\"display\" : \"Kunjungan "+rs.getString("nm_pasien")+" pada tanggal "+rs.getString("tgl_registrasi")+" "+rs.getString("jam_reg")+" dengan nomor kunjungan "+rs.getString("no_rawat")+"\""+
+                                                    "\"display\" : \"Kunjungan "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" pada tanggal "+rs.getString("tgl_registrasi").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_reg").replace("\\", "/").replace("\"", "'")+" dengan nomor kunjungan "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+"\""+
                                                 "}," +
                                                 "\"recordedDate\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                                 "\"recorder\": {" +
                                                     "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                                    "\"display\" : \""+rs.getString("nama")+"\"" +
+                                                    "\"display\" : \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}";
-                                    TeksArea.append("URL : "+link+"/AllergyIntolerance");
-                                    TeksArea.append("Request JSON : "+json);
-                                    requestEntity = new HttpEntity(json,headers);
-                                    json=api.getRest().exchange(link+"/AllergyIntolerance", HttpMethod.POST, requestEntity, String.class).getBody();
-                                    TeksArea.append("Result JSON : "+json);
+                                    json=kirimData("AllergyIntolerance",rs.getString("satu_sehat_allergy_intolerance"));
                                     root = mapper.readTree(json);
                                     response = root.path("id");
                                     if(!response.asText().equals("")){
@@ -8705,30 +7953,30 @@ public class frmUtama extends javax.swing.JFrame {
                    "inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik "+
                    "left join satu_sehat_allergy_intolerance on satu_sehat_allergy_intolerance.no_rawat=pemeriksaan_ranap.no_rawat "+
-                   "and satu_sehat_allergy_intolerance.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_allergy_intolerance.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "where pemeriksaan_ranap.alergi<>'' and reg_periksa.tgl_registrasi between ? and ? "
+                   "and satu_sehat_allergy_intolerance.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_allergy_intolerance.jam_rawat=pemeriksaan_ranap.jam_rawat and satu_sehat_allergy_intolerance.status='Ranap' "+
+                   "where pemeriksaan_ranap.alergi<>'' and (reg_periksa.tgl_registrasi between ? and ? or reg_periksa.no_rawat in ("+rawatinap+")) "
             );
             try {
                 ps.setString(1,Tanggal1.getText());
                 ps.setString(2,Tanggal2.getText());
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_allergy_intolerance").equals("")){
+                    if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&(modeupdate||rs.getString("satu_sehat_allergy_intolerance").equals(""))){
                         FileReader myObj=null;
                         try {
-                            String dicari=rs.getString("alergi"),category="",coding_system="",coding_code="",coding_display="",text="";
+                            String dicari=" "+rs.getString("alergi").toLowerCase().replaceAll("[^a-z0-9]+"," ")+" ",kunci="",category="",coding_system="",coding_code="",coding_display="",text="";
                             myObj = new FileReader("./cache/alergisatusehat.iyem");
                             root = mapper.readTree(myObj);
                             response = root.path("alergi");
-                            if(response.isArray()){
+                            if(response.isArray()&&(!dicari.trim().matches("(tidak|tdk|tak|belum|blm|bukan)( .*)?"))){
                                 for(JsonNode list:response){
-                                    if(dicari.contains(list.path("keyword").asText())){
+                                    if((list.path("keyword").asText().length()>kunci.length())&&dicari.contains(" "+list.path("keyword").asText().toLowerCase()+" ")){
+                                        kunci=list.path("keyword").asText();
                                         category=list.path("category").asText();
                                         coding_system=list.path("coding_system").asText();
                                         coding_code=list.path("coding_code").asText();
                                         coding_display=list.path("coding_display").asText();
                                         text=list.path("text").asText();
-                                        break;
                                     }
                                 }
                             }
@@ -8780,28 +8028,24 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "},"+
                                                 "\"patient\": {" +
                                                     "\"reference\" : \"Patient/"+idpasien+"\"," +
-                                                    "\"display\" : \""+rs.getString("nm_pasien")+"\"" +
+                                                    "\"display\" : \""+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}," +
                                                 "\"encounter\" : {" +
                                                     "\"reference\" : \"Encounter/"+rs.getString("id_encounter")+"\","+
-                                                    "\"display\" : \"Kunjungan "+rs.getString("nm_pasien")+" pada tanggal "+rs.getString("tgl_registrasi")+" "+rs.getString("jam_reg")+" dengan nomor kunjungan "+rs.getString("no_rawat")+"\""+
+                                                    "\"display\" : \"Kunjungan "+rs.getString("nm_pasien").replace("\\", "/").replace("\"", "'")+" pada tanggal "+rs.getString("tgl_registrasi").replace("\\", "/").replace("\"", "'")+" "+rs.getString("jam_reg").replace("\\", "/").replace("\"", "'")+" dengan nomor kunjungan "+rs.getString("no_rawat").replace("\\", "/").replace("\"", "'")+"\""+
                                                 "}," +
                                                 "\"recordedDate\": \""+rs.getString("tgl_perawatan")+"T"+rs.getString("jam_rawat")+"+07:00\"," +
                                                 "\"recorder\": {" +
                                                     "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                                    "\"display\" : \""+rs.getString("nama")+"\"" +
+                                                    "\"display\" : \""+rs.getString("nama").replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}";
-                                    TeksArea.append("URL : "+link+"/AllergyIntolerance");
-                                    TeksArea.append("Request JSON : "+json);
-                                    requestEntity = new HttpEntity(json,headers);
-                                    json=api.getRest().exchange(link+"/AllergyIntolerance", HttpMethod.POST, requestEntity, String.class).getBody();
-                                    TeksArea.append("Result JSON : "+json);
+                                    json=kirimData("AllergyIntolerance",rs.getString("satu_sehat_allergy_intolerance"));
                                     root = mapper.readTree(json);
                                     response = root.path("id");
                                     if(!response.asText().equals("")){
                                         Sequel.menyimpan2("satu_sehat_allergy_intolerance","?,?,?,?,?","Rencana Perawatan",5,new String[]{
-                                            rs.getString("no_rawat"),rs.getString("tgl_perawatan"),rs.getString("jam_rawat"),"Ralan",response.asText()
+                                            rs.getString("no_rawat"),rs.getString("tgl_perawatan"),rs.getString("jam_rawat"),"Ranap",response.asText()
                                         });
                                     }
                                 }catch(Exception e){
@@ -8863,5 +8107,151 @@ public class frmUtama extends javax.swing.JFrame {
         }catch(Exception ez){
             System.out.println("Notifikasi : "+ez);
         }
+    }
+
+    private void bacaSigna(String aturan) {
+        signa1="1";
+        signa2="1";
+        try {
+            aturan=aturan.toLowerCase().replace(",",".");
+            Matcher cocok=Pattern.compile("(\\d+)\\s*x\\s*(?:sehari|/\\s*hari)?\\s*(?:(\\d+)\\s+(?=\\d+\\s*/\\s*\\d))?(\\d+(?:\\.\\d+)?)?(?:\\s*/\\s*(\\d+)(?!\\d*\\s*jam))?\\s*(mg|mcg|gram|gr|iu|unit)?").matcher(aturan);
+            if(cocok.find()){
+                if(Integer.parseInt(cocok.group(1))>0){
+                    signa1=""+Integer.parseInt(cocok.group(1));
+                }
+                if((cocok.group(3)!=null)&&(cocok.group(5)==null)){
+                    double dosis=Double.parseDouble(cocok.group(3));
+                    if(cocok.group(4)!=null){
+                        dosis=dosis/Double.parseDouble(cocok.group(4));
+                    }
+                    if(cocok.group(2)!=null){
+                        dosis=dosis+Double.parseDouble(cocok.group(2));
+                    }
+                    if((dosis>0)&&(!Double.isInfinite(dosis))){
+                        signa2=new java.math.BigDecimal(dosis).setScale(3,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+                    }
+                }
+            }else{
+                cocok=Pattern.compile("(?:per|tiap|/)\\s*(\\d+)\\s*(?:-\\s*\\d+\\s*)?jam").matcher(aturan);
+                if(cocok.find()){
+                    int jeda=Integer.parseInt(cocok.group(1));
+                    if((jeda>0)&&(jeda<=24)){
+                        signa1=""+(24/jeda);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            signa1="1";
+            signa2="1";
+        }
+    }
+
+    private void episodeofcare(String norawat,String poli,String namapasien,String mulai) {
+        idepisode="";
+        if(poli.toLowerCase().matches("(.*[^a-z])?anc([^a-z].*)?")){
+            idepisode=Sequel.cariIsi("select satu_sehat_episodeofcare.id_encounter from satu_sehat_episodeofcare where satu_sehat_episodeofcare.no_rawat=?",norawat);
+            if(idepisode.equals("")){
+                try{
+                    headers = new HttpHeaders();
+                    headers.setContentType(MediaType.APPLICATION_JSON);
+                    headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
+                    json = "{" +
+                            "\"resourceType\": \"EpisodeOfCare\"," +
+                            "\"identifier\": [" +
+                                "{" +
+                                    "\"system\": \"http://sys-ids.kemkes.go.id/episode-of-care/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                    "\"value\": \""+norawat+"\"" +
+                                "}" +
+                            "]," +
+                            "\"status\": \"active\"," +
+                            "\"statusHistory\": [" +
+                                "{" +
+                                    "\"status\": \"active\"," +
+                                    "\"period\": {" +
+                                        "\"start\": \""+mulai+"\"" +
+                                    "}" +
+                                "}" +
+                            "]," +
+                            "\"type\": [" +
+                                "{" +
+                                    "\"coding\": [" +
+                                        "{" +
+                                            "\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare-type\"," +
+                                            "\"code\": \"ANC\"," +
+                                            "\"display\": \"Antenatal Care\"" +
+                                        "}" +
+                                    "]" +
+                                "}" +
+                            "]," +
+                            "\"patient\": {" +
+                                "\"reference\": \"Patient/"+idpasien+"\"," +
+                                "\"display\": \""+namapasien+"\"" +
+                            "}," +
+                            "\"period\": {" +
+                                "\"start\": \""+mulai+"\"" +
+                            "}," +
+                            "\"managingOrganization\": {" +
+                                "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
+                            "}" +
+                        "}";
+                    catat("URL : "+link+"/EpisodeOfCare"+"\n");
+                    catat("Request JSON : "+json+"\n");
+                    requestEntity = new HttpEntity(json,headers);
+                    json=api.getRest().exchange(link+"/EpisodeOfCare", HttpMethod.POST, requestEntity, String.class).getBody();
+                    catat("Result JSON : "+json+"\n");
+                    root = mapper.readTree(json);
+                    response = root.path("id");
+                    if(!response.asText().equals("")){
+                        idepisode=response.asText();
+                        Sequel.menyimpan2("satu_sehat_episodeofcare","?,?","No.Rawat",2,new String[]{
+                            norawat,idepisode
+                        });
+                    }
+                }catch(Exception e){
+                    catat("Notifikasi Bridging : "+e+"\n");
+                }
+            }
+        }
+    }
+
+    private String tandaKirim(Date waktu) {
+        return tanggalFormat.format(waktu)+" "+waktu.getHours();
+    }
+
+    private boolean jadwalKirim(Date waktu,String terakhir) {
+        return (waktu.getMinutes()>=1)&&(!terakhir.equals(tandaKirim(waktu)));
+    }
+
+    private boolean jadwalReset(Date waktu,String terakhir) {
+        return (((waktu.getHours()*60)+waktu.getMinutes())>=61)&&(!terakhir.equals(tanggalFormat.format(waktu)));
+    }
+
+    //pasien yang masih dirawat atau pulang pada tanggal pengiriman, tanggal registrasinya bisa hari sebelumnya
+    private String daftarRawatInap() {
+        StringBuilder daftar=new StringBuilder("''");
+        try{
+            ps=koneksi.prepareStatement(
+                   "select distinct kamar_inap.no_rawat from kamar_inap where kamar_inap.stts_pulang='-' or kamar_inap.tgl_keluar between ? and ?");
+            try {
+                ps.setString(1,Tanggal1.getText());
+                ps.setString(2,Tanggal2.getText());
+                rs=ps.executeQuery();
+                while(rs.next()){
+                    daftar.append(",'").append(rs.getString("no_rawat").replace("'","")).append("'");
+                }
+            } catch (Exception ex) {
+                System.out.println("Notif : "+ex);
+            } finally{
+                if(rs!=null){
+                    rs.close();
+                }
+                if(ps!=null){
+                    ps.close();
+                }
+            }
+        }catch(Exception ez){
+            System.out.println("Notifikasi : "+ez);
+        }
+        return daftar.toString();
     }
 }

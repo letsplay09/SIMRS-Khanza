@@ -39,6 +39,7 @@ public class ApiOrthanc {
     private SSLSocketFactory sslFactory;
     private Scheme scheme;
     private HttpComponentsClientHttpRequestFactory factory;
+    private RestTemplate rest;
     private String auth,authEncrypt,requestJson;
     private byte[] encodedBytes;
     private int i=1;
@@ -101,7 +102,6 @@ public class ApiOrthanc {
                  headers = new HttpHeaders();
                  headers.add("Authorization", "Basic "+authEncrypt);
                  headers.add("Accept","image/png");
-                 headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
                  headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
                  HttpEntity<String> entity = new HttpEntity<>(headers);
                  ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/instances/"+list.asText()+"/preview", HttpMethod.GET, entity, byte[].class);
@@ -133,7 +133,6 @@ public class ApiOrthanc {
                  headers = new HttpHeaders();
                  headers.add("Authorization", "Basic "+authEncrypt);
                  headers.add("Accept","image/jpeg");
-                 headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
                  headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
                  HttpEntity<String> entity = new HttpEntity<>(headers);
                  ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/instances/"+list.asText()+"/preview", HttpMethod.GET, entity, byte[].class);
@@ -163,7 +162,6 @@ public class ApiOrthanc {
                  headers = new HttpHeaders();
                  headers.add("Authorization", "Basic "+authEncrypt);
                  headers.add("Accept","image/jpeg");
-                 headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
                  headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
                  HttpEntity<String> entity = new HttpEntity<>(headers);
                  ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/instances/"+list.asText()+"/preview", HttpMethod.GET, entity, byte[].class);
@@ -193,7 +191,6 @@ public class ApiOrthanc {
                  headers = new HttpHeaders();
                  headers.add("Authorization", "Basic "+authEncrypt);
                  headers.add("Accept","image/bmp");
-                 headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
                  headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
                  HttpEntity<String> entity = new HttpEntity<>(headers);
                  ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/instances/"+list.asText()+"/preview", HttpMethod.GET, entity, byte[].class);
@@ -224,7 +221,6 @@ public class ApiOrthanc {
                  System.out.println("Mengambil Gambar DCM "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/instances/"+list.asText()+"/file");
                  headers = new HttpHeaders();
                  headers.add("Authorization", "Basic "+authEncrypt);
-                 headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
                  headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
                  HttpEntity<String> entity = new HttpEntity<>(headers);
                  ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/instances/"+list.asText()+"/file", HttpMethod.GET, entity, byte[].class);
@@ -249,7 +245,9 @@ public class ApiOrthanc {
                                 "\"Replace\": {" +
                                     "\"AccessionNumber\": \""+accessionBaru+"\"" +
                                 "}," +
-                                "\"KeepSource\": false"+
+                                "\"Keep\": [\"StudyInstanceUID\",\"SeriesInstanceUID\"]," +
+                                "\"KeepSource\": false," +
+                                "\"Force\": true"+
                             "}";
             System.out.println("Request JSON : " + requestJson);
             requestEntity = new HttpEntity(requestJson, headers);
@@ -285,20 +283,25 @@ public class ApiOrthanc {
         }
     }
     
-    public RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
-        sslContext = SSLContext.getInstance("SSL");
-        TrustManager[] trustManagers= {
-            new X509TrustManager() {
-                public X509Certificate[] getAcceptedIssuers() {return null;}
-                public void checkServerTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
-                public void checkClientTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
-            }
-        };
-        sslContext.init(null,trustManagers , new SecureRandom());
-        sslFactory=new SSLSocketFactory(sslContext,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-        scheme=new Scheme("https",443,sslFactory);
-        factory=new HttpComponentsClientHttpRequestFactory();
-        factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
-        return new RestTemplate(factory);
+    //koneksi dipakai ulang, sebelumnya setiap permintaan membuat HttpClient baru yang tidak pernah ditutup
+    public synchronized RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
+        if(rest==null){
+            sslContext = SSLContext.getInstance("SSL");
+            TrustManager[] trustManagers= {
+                new X509TrustManager() {
+                    public X509Certificate[] getAcceptedIssuers() {return null;}
+                    public void checkServerTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
+                    public void checkClientTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
+                }
+            };
+            sslContext.init(null,trustManagers , new SecureRandom());
+            sslFactory=new SSLSocketFactory(sslContext,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
+            scheme=new Scheme("https",443,sslFactory);
+            factory=new HttpComponentsClientHttpRequestFactory();
+            factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
+            factory.getHttpClient().getParams().setParameter("http.protocol.cookie-policy","ignoreCookies");
+            rest=new RestTemplate(factory);
+        }
+        return rest;
     }
 }

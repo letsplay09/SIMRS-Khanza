@@ -1,53 +1,34 @@
 <?php
-    include_once "conf/command.php";
-    include_once "conf/conf.php";
-    if (isset($_GET['act']) && ($_GET['act']=="login")){
-        $sql = "SELECT nip,usere,passwordte,type FROM user WHERE usere='".validTeks($_POST['usere'])."' AND passwordte=aes_encrypt('". validTeks($_POST['passwordte'])."','windi')";
-        $hasil=bukaquery($sql);
-        $baris=mysqli_fetch_row($hasil);
-
-        $nip            = $baris[0];
-        $usere          = $baris[1];
-        $passwordte     = $baris[2];
-        $type           = $baris[3];
-
-        $hasil=bukaquery($sql);
-        $baris=mysqli_fetch_row($hasil);
-        if (JumlahBaris($hasil)==0) {
-            $sql2   = "SELECT pegawai.id,user.password FROM user inner join pegawai
-                on pegawai.id=user.id
-                where pegawai.nik='".validTeks($_POST['usere'])."' AND 
-                user.password=aes_encrypt('".validTeks($_POST['passwordte'])."','windi')";
-            $hasil2  = bukaquery($sql2);
-            $baris2  = mysqli_fetch_row($hasil2);
-
-            $nip     = $baris2[0];
-
-            $hasil2=bukaquery($sql2);
-            $baris2=mysqli_fetch_row($hasil2);
-            if (JumlahBaris($hasil2)==0) {
-                header("Location:index.php");
-            }else{
-                session_start();
-                HapusAll(" sesion ");
-                InsertData(" sesion ","'$nip'");
-                $ses_pegawai = $hasil2[0];
-                session_register("ses_pegawai");
-                $url = "index.php?act=HomeAdmin";                            
-                header("Location:".$url);
-            }   
-        } else {
-             session_start();
-             HapusAll(" sesion ");
-             InsertData(" sesion ","'$nip'");
-             if($type=='ADMIN'){
-                 $ses_admin = $hasil[0];
-                 session_register("ses_admin");
-                 $url = "index.php?act=HomeAdmin";
-             }
-            header("Location:".$url);
-        }
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"login.php")){
+        exit(header("Location:index.php"));
     }
-
-    
 ?>
+<div id="post">
+    <h1 class="title">::[ Login Petugas Presensi ]::</h1>
+    <div class="entry">
+        <form name="frm_login" method="post" action="index.php?page=Login" autocomplete="off">
+            <table width="100%" align="center">
+                <tr class="head">
+                    <td width="31%">User</td><td>:</td>
+                    <td width="67%"><input name="usere" class="text" type="text" maxlength="30" size="30" required/></td>
+                </tr>
+                <tr class="head">
+                    <td width="31%">Password</td><td>:</td>
+                    <td width="67%"><input name="passwordte" class="text" type="password" maxlength="30" size="30" required/></td>
+                </tr>
+                <tr class="head">
+                    <td width="31%">Captcha</td><td>:</td>
+                    <td width="67%"><img src="captcha.php" alt="Captcha" width="200" height="50"/><br/>
+                        <input name="inputcaptcha" class="text" type="text" pattern="[0-9]{6}" title="6 digit angka sesuai gambar" maxlength="6" size="10" required/>
+                    </td>
+                </tr>
+            </table>
+            <div align="center"><input name="BtnLogin" type="submit" class="button" value="Login"/></div><br/>
+            <?php
+                if($pesanlogin!=""){
+                    echo "<center><b>".htmlspecialchars($pesanlogin)."</b></center>";
+                }
+            ?>
+        </form>
+    </div>
+</div>

@@ -127,7 +127,7 @@ public class frmUtama extends javax.swing.JFrame {
 
         Scroll.setOpaque(true);
 
-        tbTemporary.setAutoCreateRowSorter(true);
+        tbTemporary.setAutoCreateRowSorter(false);
         tbTemporary.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
         Scroll.setViewportView(tbTemporary);
 
@@ -302,6 +302,12 @@ public class frmUtama extends javax.swing.JFrame {
                         tampil();
                     } catch (Exception ez) {
                         textArea1.append("Notifikasi : "+ez+"  ");
+                    } finally{
+                        try {
+                            koneksi.setAutoCommit(true);
+                        } catch (Exception ez) {
+                            textArea1.append("Notifikasi : "+ez+"  ");
+                        }
                     }                                              
                 }
             }

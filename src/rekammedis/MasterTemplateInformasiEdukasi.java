@@ -81,8 +81,9 @@ public class MasterTemplateInformasiEdukasi extends javax.swing.JDialog {
         tbSpesialis.setDefaultRenderer(Object.class, new WarnaTable());
 
         KodeEdukasi.setDocument(new batasInput((byte)3).getKata(KodeEdukasi));
-        LamaEdukasi.setDocument(new batasInput((int)100).getKata(LamaEdukasi));
+        LamaEdukasi.setDocument(new batasInput((int)10).getKata(LamaEdukasi));
         TCari.setDocument(new batasInput((int)100).getKata(TCari));
+        Template.setDocument(new batasInput((int)1000).getKata(Template));
     }
 
     /** This method is called from within the constructor to
@@ -143,7 +144,7 @@ public class MasterTemplateInformasiEdukasi extends javax.swing.JDialog {
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
 
-        tbSpesialis.setAutoCreateRowSorter(true);
+        tbSpesialis.setAutoCreateRowSorter(false);
         tbSpesialis.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
         tbSpesialis.setName("tbSpesialis"); // NOI18N
         tbSpesialis.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -720,7 +721,7 @@ public class MasterTemplateInformasiEdukasi extends javax.swing.JDialog {
         Template.setText("");
         Metode.setSelectedIndex(0);
         KodeEdukasi.requestFocus();
-        Valid.autoNomer(tabMode,"E",3,KodeEdukasi);
+        Valid.autoNomer("template_pelaksanaan_informasi_edukasi","E",3,KodeEdukasi);
         KodeEdukasi.requestFocus();
     }
 

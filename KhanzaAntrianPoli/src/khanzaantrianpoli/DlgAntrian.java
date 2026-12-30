@@ -16,6 +16,7 @@ import fungsi.WarnaTable;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
 import fungsi.validasi;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import javax.swing.table.DefaultTableModel;
@@ -266,16 +267,16 @@ public class DlgAntrian extends javax.swing.JDialog implements ActionListener{
         labelpas6 = new widget.Label();
         labeldokter6 = new widget.Label();
         Popup1 = new javax.swing.JPopupMenu();
-        ppAntri1 = new javax.swing.JMenuItem();
-        ppUndo1 = new javax.swing.JMenuItem();
+        ppAntri1 = new widget.MenuItem();
+        ppUndo1 = new widget.MenuItem();
         Popup2 = new javax.swing.JPopupMenu();
-        ppAntri2 = new javax.swing.JMenuItem();
-        ppUndo2 = new javax.swing.JMenuItem();
+        ppAntri2 = new widget.MenuItem();
+        ppUndo2 = new widget.MenuItem();
         Popup3 = new javax.swing.JPopupMenu();
-        ppAntri3 = new javax.swing.JMenuItem();
-        ppUndo3 = new javax.swing.JMenuItem();
+        ppAntri3 = new widget.MenuItem();
+        ppUndo3 = new widget.MenuItem();
         Popup4 = new javax.swing.JPopupMenu();
-        ppClose = new javax.swing.JMenuItem();
+        ppClose = new widget.MenuItem();
         norawat1 = new widget.TextBox();
         norawat2 = new widget.TextBox();
         norawat3 = new widget.TextBox();
@@ -2486,7 +2487,10 @@ private void BtnBatal3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
     private void tampil1(){
         Valid.tabelKosong(tabMode1);
         try{     
-            ResultSet rs=koneksi.createStatement().executeQuery("select reg_periksa.no_reg,reg_periksa.no_rkm_medis, "+
+            PreparedStatement ps=null;
+            ResultSet rs=null;
+            try {
+                ps=koneksi.prepareStatement("select reg_periksa.no_reg,reg_periksa.no_rkm_medis, "+
                    "pasien.nm_pasien,reg_periksa.no_rawat,dokter.nm_dokter,reg_periksa.jam_reg "+
                    "from reg_periksa inner join dokter inner join pasien inner join poliklinik "+
                    "on reg_periksa.kd_dokter=dokter.kd_dokter "+
@@ -2514,7 +2518,10 @@ private void BtnBatal3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
     private void tampil2(){
         Valid.tabelKosong(tabMode2);
         try{     
-            ResultSet rs=koneksi.createStatement().executeQuery("select reg_periksa.no_reg,reg_periksa.no_rkm_medis, "+
+            PreparedStatement ps=null;
+            ResultSet rs=null;
+            try {
+                ps=koneksi.prepareStatement("select reg_periksa.no_reg,reg_periksa.no_rkm_medis, "+
                    "pasien.nm_pasien,reg_periksa.no_rawat,dokter.nm_dokter,reg_periksa.jam_reg "+
                    "from reg_periksa inner join dokter inner join pasien inner join poliklinik "+
                    "on reg_periksa.kd_dokter=dokter.kd_dokter "+
@@ -2542,7 +2549,10 @@ private void BtnBatal3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
     private void tampil3(){
         Valid.tabelKosong(tabMode3);
         try{
-            ResultSet rs=koneksi.createStatement().executeQuery("select reg_periksa.no_reg,reg_periksa.no_rkm_medis, "+
+            PreparedStatement ps=null;
+            ResultSet rs=null;
+            try {
+                ps=koneksi.prepareStatement("select reg_periksa.no_reg,reg_periksa.no_rkm_medis, "+
                    "pasien.nm_pasien,reg_periksa.no_rawat,dokter.nm_dokter,reg_periksa.jam_reg "+
                    "from reg_periksa inner join dokter inner join pasien inner join poliklinik "+
                    "on reg_periksa.kd_dokter=dokter.kd_dokter "+

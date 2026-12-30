@@ -1,9 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $iyem = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $iyem = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $iyem = json_decode(encrypt_decrypt($iyem,"d"),true); 
     if (isset($iyem["nopernyataan"])) {
         $nopernyataan    = validTeks3($iyem["nopernyataan"],20);
@@ -16,7 +16,7 @@
             "from surat_serah_terima_barang_anggota_tubuh where surat_serah_terima_barang_anggota_tubuh.no_pernyataan='$nopernyataan'"
         );
         if($rsquerypernyataan= mysqli_fetch_array($querypernyataan)){
-            @$src = 'data: image/jpeg;base64,'.base64_encode(file_get_contents("http://".$_SERVER['HTTP_HOST']."/webapps/pernyataanmenerimabarang/".$photo));
+            @$src = 'data: image/jpeg;base64,'.base64_encode(file_get_contents("http://".host()."/webapps/pernyataanmenerimabarang/".$photo));
             echo "<div class='row clearfix'>
                     <div class='col-lg-12 col-md-12 col-sm-12 col-xs-12'>
                         <div class='card'>
